@@ -1,0 +1,38 @@
+# Local configuration and deployment
+.env
+.env.local
+.env.*.local
+.env*
+!.env.example
+.vercel/
+*.pem
+*.key
+*.p12
+*.pfx
+.npmrc
+supabase/.temp/
+supabase/.branches/
+
+# Dependencies and build output
+node_modules/
+.next/
+out/
+dist/
+*.tsbuildinfo
+next-env.d.ts
+*.log
+
+# Temporary files and browser tests
+tmp/
+temp/
+.tmp/
+.temp/
+test-results/
+test-artifacts/
+playwright-report/
+blob-report/
+screenshots/
+.screenshots/
+coverage/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,113 @@
+import { supabase } from "./supabase";
+import { currentKey, epoch, hasHistory, parse } from "./storage";
+import type { UserProgress } from "@/types/learning";
+
+export type SyncState = "local" | "syncing" | "synced" | "error";
+export const syncLabels = {
+  local: "Local only",
+  syncing: "Syncing…",
+  synced: "Synced",
+  error: "Sync error",
+};
+
+// Postgres JSONB can reorder object keys.
+function canonical(value: unknown) {
+  return JSON.stringify(value, (_, v) =>
+    v && typeof v === "object" && !Array.isArray(v)
+      ? Object.fromEntries(
+          Object.keys(v)
+            .sort()
+            .map((k) => [k, v[k]]),
+        )
+      : v,
+  );
+}
+
+export function nextStamp(previous: string) {
+  return new Date(Math.max(Date.now(), Date.parse(previous) + 1)).toISOString();
+}
+export function sameProgress(a: UserProgress, b: UserProgress) {
+  return (
+    canonical({ ...a, updatedAt: null }) ===
+    canonical({ ...b, updatedAt: null })
+  );
+}
+// A newer whole-row timestamp can reflect an unrelated task. Compare each
+// prompt separately. An intentional clear has its own timestamp and empty text.
+export function mergeStudyHistory(base: UserProgress, other: UserProgress) {
+  const drafts = { ...base.outputDrafts };
+  let changed = false;
+  for (const [id, draft] of Object.entries(other.outputDrafts)) {
+    if (!drafts[id] || draft.updatedAt > drafts[id].updatedAt) {
+      drafts[id] = draft;
+      changed = true;
+    }
+  }
+  // Completion is additive, even when a different device last edited a draft.
+  const completed = new Set([...base.completedLessonIds, ...other.completedLessonIds]);
+  if (completed.size === base.completedLessonIds.length && !changed) return base;
+  return { ...base, outputDrafts: drafts, completedLessonIds: [...completed].sort() };
+}
+export async function reconcile(
+  userId: string,
+  local: UserProgress,
+  signal: AbortSignal,
+) {
+  if (!supabase) throw Error("Cloud unavailable");
+  const key = currentKey();
+  const { data, error } = await supabase
+    .from("user_progress")
+    .select("payload, updated_at")
+    .eq("user_id", userId)
+    .abortSignal(signal)
+    .maybeSingle();
+  signal.throwIfAborted();
+  if (error) throw error;
+  let notice = "";
+  let progress = local;
+  if (data) {
+    const remote = parse(JSON.stringify(data.payload)).progress;
+    remote.updatedAt = new Date(data.updated_at).toISOString();
+
+    const remoteWins = !hasHistory(local) || remote.updatedAt > local.updatedAt;
+    if (sameProgress(local, remote))
+      return { progress: remoteWins ? remote : local, notice };
+    if (hasHistory(local) && hasHistory(remote)) {
+      const last = localStorage.getItem(key + ".synced");
+      if (last !== remote.updatedAt && last !== local.updatedAt) {
+        try {
+          localStorage.setItem(
+            key + ".backup",
+            JSON.stringify(remoteWins ? local : remote),
+          );
+          notice = remoteWins
+            ? "Loaded the latest cloud progress. Your device copy was backed up."
+            : "Kept newer device progress. The previous cloud copy was backed up.";
+        } catch {
+          notice =
+            "Kept the newer progress. Browser storage was too full for a backup.";
+        }
+      }
+    }
+
+    const base = remoteWins ? remote : local;
+    progress = mergeStudyHistory(base, remoteWins ? local : remote);
+    if (progress === remote || sameProgress(progress, remote))
+      return { progress, notice };
+    if (progress !== base || local.updatedAt === remote.updatedAt)
+      progress = { ...progress, updatedAt: nextStamp(base.updatedAt) };
+  }
+  if (progress.updatedAt === epoch)
+    progress = { ...progress, updatedAt: nextStamp(epoch) };
+  signal.throwIfAborted();
+  const result = await supabase
+    .from("user_progress")
+    .upsert(
+      { user_id: userId, payload: progress, updated_at: progress.updatedAt },
+      { onConflict: "user_id" },
+    )
+    .abortSignal(signal);
+  signal.throwIfAborted();
+  if (result.error) throw result.error;
+  return { progress, notice };
+}

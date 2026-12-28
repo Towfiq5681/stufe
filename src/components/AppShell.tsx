@@ -1,0 +1,125 @@
+"use client";
+import ThemeToggle from "./ThemeToggle";
+import StufeMark from './StufeMark';
+import FloatingVoiceShortcut from "./FloatingVoiceShortcut";
+import { VoiceSession } from "./VoiceSession";
+import { useEffect } from "react";
+import { startProgress, useProgress } from "@/lib/use-progress";
+import { syncLabels } from "@/lib/cloud-sync";
+import { CircleUserRound } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+  CalendarDays,
+  BookOpen,
+  Map,
+  Layers,
+  PenLine,
+  ArrowLeft,
+  LockKeyhole,
+} from "lucide-react";
+const routes = [
+  ["/", "Today", CalendarDays],
+  ["/learn", "Learn", BookOpen],
+  ["/roadmap", "Roadmap", Map],
+  ["/review", "Review", Layers],
+  ["/practice", "Practice", PenLine],
+] as const;
+export default function AppShell({ children }: { children: React.ReactNode }) {
+  const path = usePathname();
+  useEffect(startProgress, []);
+  const { userEmail, syncState, notice, dismissNotice } = useProgress();
+  const showVoice = path !== "/login" && path !== "/auth/callback";
+  return (
+    <VoiceSession
+      signedIn={!!userEmail && showVoice}
+      key={userEmail ?? "guest"}
+    >
+      <aside className="md:w-[240px] md:fixed md:inset-y-0 md:flex md:flex-col md:border-r">
+        <div className="brand-row">
+          <Link href="/" className="brand flex items-center gap-3">
+            <StufeMark />
+            Stufe
+          </Link>
+          <ThemeToggle />
+        </div>
+        <nav
+          className="fixed bottom-0 inset-x-0 flex md:static md:flex-col"
+          aria-label="Study"
+        >
+          {routes.map(([href, title, Icon]) => (
+            <Link
+              key={href}
+              href={href}
+              aria-current={path === href || path.startsWith(href + "/") ? "page" : undefined}
+              className="flex flex-1 md:flex-none items-center flex-col md:flex-row"
+            >
+              <Icon size={21} />
+              {title}
+            </Link>
+          ))}
+        </nav>
+        <Link
+          className="account-link"
+          href="/login"
+          aria-current={path === "/login" ? "page" : undefined}
+        >
+          <CircleUserRound size={21} />
+          <div className="min-w-0">
+            {userEmail ? (
+              <>
+                <div className="truncate">{userEmail}</div>
+                <div className="flex items-center gap-2 text-xs mt-1">
+                  <span className="sync-dot" data-sync={syncState} />
+                  {syncLabels[syncState]}
+                </div>
+              </>
+            ) : (
+              "Sign in to sync"
+            )}
+          </div>
+        </Link>
+      </aside>
+      <main className="md:ml-[240px]">
+        <div className="workspace mx-auto">
+          {notice && (
+            <div className="sync-notice" role="status">
+              {notice}
+              <button className="font-semibold" onClick={dismissNotice}>
+                Dismiss
+              </button>
+            </div>
+          )}
+          {children}
+        </div>
+      </main>
+      {showVoice && <FloatingVoiceShortcut />}
+    </VoiceSession>
+  );
+}
+export function Placeholder({
+  title,
+  phase,
+  description,
+}: {
+  title: string;
+  phase: number;
+  description: string;
+}) {
+  return (
+    <section className="panel p-8">
+      <LockKeyhole className="text-accent mb-5" />
+      <h1>{title}</h1>
+      <p className="my-5 text-secondary">
+        {description} unlocks in Phase {phase}.
+      </p>
+      <Link
+        className="inline-flex items-center gap-2 text-accent font-bold"
+        href="/"
+      >
+        <ArrowLeft size={18} />
+        Back to Today
+      </Link>
+    </section>
+  );
+}

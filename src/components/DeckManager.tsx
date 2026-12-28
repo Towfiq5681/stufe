@@ -1,0 +1,180 @@
+"use client";
+import { useState } from "react";
+import { Search, Pencil, Trash2 } from "lucide-react";
+import type { LevelFilter, VocabCard } from "@/types/srs";
+import { isNewCard } from "@/lib/srs";
+import { vocabSeed } from "@/data/vocab-seed";
+import { stages } from "@/lib/curriculum-plan";
+import { spokenTerm } from "@/lib/speech";
+import { useProgress } from "@/lib/use-progress";
+import { caseHint } from "@/data/vocab/governance";
+import TopicDeck from "./TopicDeck";
+import Speaker from "./Speaker";
+
+const pageSize = 50;
+const levels: LevelFilter[] = ["All", ...stages.map((s) => s.level)];
+export default function DeckManager({
+  add,
+  edit,
+  remove,
+}: {
+  add: (cards: VocabCard[]) => void;
+  edit: (c: VocabCard) => void;
+  remove: (c: VocabCard) => void;
+}) {
+  const { state, userEmail } = useProgress();
+  const [visible, setVisible] = useState(pageSize);
+  const [search, setSearch] = useState("");
+  const [level, setLevel] = useState<LevelFilter>("All");
+  if (!state) return null;
+  const { progress, today } = state;
+  const query = search.trim().toLocaleLowerCase("de-DE");
+  const cards = [...progress.customCards, ...vocabSeed].filter(
+    (c) =>
+      (level === "All" || level === c.level) &&
+      [
+        spokenTerm(c),
+        c.english,
+        spokenTerm(c) + " " + caseHint(c),
+        caseHint(c),
+      ].some((t) => t.toLocaleLowerCase("de-DE").includes(query)),
+  );
+  return (
+    <>
+      <TopicDeck
+        signedIn={!!userEmail}
+        existing={progress.customCards}
+        add={(cards) => {
+          add(cards);
+          setSearch("");
+          setLevel("All");
+          setVisible(pageSize);
+        }}
+      />
+      <div className="review-tools">
+        <label className="deck-search">
+          <Search size={18} />
+          <input
+            type="search"
+            placeholder="Search German or English"
+            aria-label="Search German or English"
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setVisible(pageSize);
+            }}
+          />
+        </label>
+        <div className="filters" role="group" aria-label="Deck level">
+          {levels.map((l) => (
+            <button
+              key={l}
+              aria-pressed={level === l}
+              onClick={() => {
+                if (l !== level) {
+                  setLevel(l);
+                  setVisible(pageSize);
+                }
+              }}
+            >
+              {l}
+            </button>
+          ))}
+        </div>
+      </div>
+      <section className="panel deck">
+        <h2>
+          Vocabulary <span className="num">{cards.length}</span>
+        </h2>
+        {!cards.length && (
+          <p className="text-secondary mt-4">
+            No matching cards. Try another word or level.
+          </p>
+        )}
+        {cards.slice(0, visible).map((card) => {
+          const schedule = progress.schedules[card.id];
+          const due = !schedule || schedule.dueDate <= today;
+          const mastered = schedule?.intervalDays >= 21;
+          return (
+            <article key={card.id} className="deck-row">
+              <div className="deck-word">
+                <Speaker
+                  label={"Play " + spokenTerm(card)}
+                  text={spokenTerm(card)}
+                />
+                <div>
+                  <strong lang="de">
+                    {card.gender && (
+                      <span className="article" data-gender={card.gender}>
+                        {card.gender}
+                      </span>
+                    )}
+                    {card.german}
+                    {caseHint(card) && (
+                      <>
+                        {" "}
+                        <span className="case-hint">{caseHint(card)}</span>
+                      </>
+                    )}
+                  </strong>
+                  <p>{card.english}</p>
+                </div>
+              </div>
+              <div className="deck-meta">
+                <b className="level">{card.level}</b>
+                <span>{card.partOfSpeech}</span>
+              </div>
+              <div className="deck-status">
+                {isNewCard(schedule)
+                  ? "New"
+                  : due
+                    ? "Due"
+                    : !mastered
+                      ? "Scheduled"
+                      : null}
+                {mastered && <span>{due ? " · " : ""}Mastered</span>}
+                {schedule && !due && (
+                  <time className="num">{schedule.dueDate}</time>
+                )}
+              </div>
+              {card.isCustom ? (
+                <div className="deck-actions">
+                  <button
+                    aria-label={"Edit " + card.german}
+                    title="Edit"
+                    onClick={() => edit(card)}
+                  >
+                    <Pencil size={16} />
+                  </button>
+                  <button
+                    aria-label={"Delete " + card.german}
+                    title="Delete"
+                    onClick={() => remove(card)}
+                  >
+                    <Trash2 size={16} />
+                  </button>
+                </div>
+              ) : (
+                <span className="seed-label">Seed</span>
+              )}
+            </article>
+          );
+        })}
+        {cards.length > visible && (
+          <button
+            type="button"
+            className="show-more"
+            onClick={() => setVisible((n) => n + pageSize)}
+          >
+            Show{" "}
+            <span className="num">
+              {Math.min(pageSize, cards.length - visible)}
+            </span>{" "}
+            more (<span className="num">{cards.length - visible}</span>{" "}
+            remaining)
+          </button>
+        )}
+      </section>
+    </>
+  );
+}

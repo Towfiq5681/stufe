@@ -1,0 +1,266 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { ArrowLeft, ArrowRight, Check, CircleCheck, RotateCcw } from "lucide-react";
+import type { Lesson, LessonCell } from "@/data/lessons/types";
+import { useProgress } from "@/lib/use-progress";
+import { examModules } from "@/types/learning";
+import { warmups } from "@/data/lessons/practice";
+import { speakReply } from "@/lib/speech";
+import Speaker from "./Speaker";
+
+function AlphabetBoard({ letters }: { letters: NonNullable<Lesson["sections"][number]["alphabet"]> }) {
+  const [active, setActive] = useState<string>();
+  const [error, setError] = useState(false);
+  const timer = useRef<number>(undefined);
+  const current = useRef<SpeechSynthesisUtterance | null>(null);
+
+  useEffect(() => () => {
+    clearTimeout(timer.current);
+    current.current = null;
+  }, []);
+
+  function play(letter: string, spokenText: string) {
+    clearTimeout(timer.current);
+    current.current = null;
+    const speech = speakReply(spokenText, "de", 0.9);
+    setError(!speech);
+    setActive(speech ? letter : undefined);
+    if (!speech) return;
+    current.current = speech;
+    function finish() {
+      if (current.current !== speech) return;
+      clearTimeout(timer.current);
+      current.current = null;
+      setActive(undefined);
+    }
+    speech.onend = finish;
+    speech.onerror = event => {
+      if (current.current === speech && !["canceled", "interrupted"].includes(event.error)) {
+        setError(true);
+      }
+      finish();
+    };
+    // Some speech engines omit end events after an interruption.
+    timer.current = window.setTimeout(finish, 2500);
+  }
+
+  return (
+    <>
+      <p className="mt-4 mb-2 text-sm text-secondary" role="status">
+        {error ? "Audio unavailable. Check your device’s German speech voice." : "Tap any letter to hear it"}
+      </p>
+      <div className="alphabet-grid" role="group" aria-label="German alphabet">
+        {letters.map(([letter, name, spokenText]) => (
+          <button type="button" key={letter} aria-label={`Hear German letter ${letter} (${name})`}
+            data-playing={active === letter} onClick={() => play(letter, spokenText)}>
+            <strong lang="de">{letter}</strong>
+            <small lang="de">{name}</small>
+          </button>
+        ))}
+      </div>
+    </>
+  );
+}
+
+function CellContent({ cell }: { cell: LessonCell }) {
+  if (typeof cell === "string") return cell;
+  if ("nominative" in cell) {
+    return <><b data-gender={cell.nominative}>{cell.nominative}</b>{cell.noun && " " + cell.noun}</>;
+  }
+  return (
+    <div className="sound-list" lang="de">
+      {cell.sounds.map(word => (
+        <span key={word}>{word}<Speaker text={word} label={"Listen to " + word} /></span>
+      ))}
+    </div>
+  );
+}
+
+function ReadingProgress() {
+  const bar = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const measure = () => {
+      const length = document.documentElement.scrollHeight - innerHeight;
+      const fraction = length > 0 ? Math.min(1, Math.max(0, scrollY / length)) : 1;
+      if (bar.current) bar.current.style.transform = "scaleX(" + fraction + ")";
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(document.body);
+    window.addEventListener("scroll", measure, { passive: true });
+    window.addEventListener("resize", measure);
+    measure();
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", measure);
+      window.removeEventListener("resize", measure);
+    };
+  }, []);
+  return <div className="reading-track" aria-hidden><div ref={bar} /></div>;
+}
+
+function Checkpoint({ questions }: { questions: Lesson["checkpoint"] }) {
+  const [answers, setAnswers] = useState<number[]>([]);
+
+  const score = answers.filter((answer, n) => questions[n].correctIndex === answer).length;
+  const [step, setStep] = useState(0);
+  const question = questions[step];
+  const answered = answers.length > step;
+  const last = step === questions.length - 1;
+  return (
+    <section className="panel checkpoint">
+      <div className="flex items-center justify-between">
+        <h2>Checkpoint</h2>
+        <span className="num">{step + 1} / {questions.length}</span>
+      </div>
+      <fieldset key={step}>
+        <legend>{question.prompt}</legend>
+        <div className="options">
+          {question.options.map((option, n) => (
+            <button key={option} disabled={answered}
+              data-result={answered && n === question.correctIndex ? "right" :
+                answers[step] === n ? "wrong" : undefined}
+              onClick={() => setAnswers([...answers, n])}>
+              <kbd>{n + 1}</kbd>{option}
+              {answered && n === question.correctIndex && <Check size={17} />}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+      <div aria-live="polite">
+        {answered && (
+          <div className="fold result-fold">
+            <div>
+              <div className="feedback" data-answered="true">
+                <p><strong>{answers[step] === question.correctIndex ? "Correct." : "Answer: " + question.options[question.correctIndex] + "."}</strong>{" "}
+                  {question.explanation}
+                  {last && <b className="num block mt-2">{score} / {questions.length} correct</b>}
+                </p>
+                <button className="save" onClick={() => {
+                  if (last) setAnswers([]);
+                  setStep(last ? 0 : step + 1);
+                }}>
+                  {last ? <>Retry <RotateCcw size={15} /></> : <>Next question <ArrowRight size={16} /></>}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+export default function LessonViewer({ lesson, nextId }: { lesson: Lesson; nextId?: string }) {
+  const { id, level, order, title, estimatedMinutes, objective, sections, examples,
+    dialogue, commonMistake, checkpoint } = lesson;
+  const { state, update, unsaved, userEmail, syncState } = useProgress();
+  const exam = examModules.find((name) => name === lesson.nextPractice.drillTopic);
+  const examHref = exam ? "/practice?exam=" + encodeURIComponent(exam) : null;
+  const [english, setEnglish] = useState(false);
+  const complete = state?.progress.completedLessonIds.includes(id);
+  const visited = useRef<string | null>(null);
+  const ready = !!state && (!userEmail || syncState === "synced");
+  useEffect(() => {
+    const visit = (userEmail ?? "guest") + ":" + id;
+    if (!ready || visit === visited.current) return;
+    visited.current = visit;
+    update((p) => p.lastLessonId === id ? p : { ...p, lastLessonId: id });
+  }, [ready, userEmail, update, id]);
+
+  return (
+    <article className="lesson-reader">
+      <ReadingProgress />
+      <Link href="/learn" className="course-back"><ArrowLeft size={16} />Back to course index</Link>
+      <header>
+        <div className="num">{level}.{order} · {estimatedMinutes} min</div>
+        <h1>{title}</h1>
+        <p>{objective}</p>
+      </header>
+      {sections.map(({ heading, explanation, alphabet, table, bullets }) => (
+        <section className="panel" key={heading}>
+          <h2>{heading}</h2>
+          <p>{explanation}</p>
+          {alphabet && <AlphabetBoard letters={alphabet} />}
+          {table && (
+            <div className="lesson-table" tabIndex={0} role="region" aria-label={heading}>
+              <table className={table.stackOnMobile ? "wide-table stacked-model" : table.headers.length > 3 ? "wide-table" : undefined}>
+                <thead><tr>{table.headers.map(h => <th key={h} scope="col">{h}</th>)}</tr></thead>
+                <tbody>{table.rows.map((row, i) => (
+                  <tr key={i}>{row.map((cell, j) => (
+                    <td key={j} data-heading={table.headers[j]}><CellContent cell={cell} /></td>
+                  ))}</tr>
+                ))}</tbody>
+              </table>
+            </div>
+          )}
+          {bullets && <ul>{bullets.map(b => <li key={b}>{b}</li>)}</ul>}
+        </section>
+      ))}
+      <section className="panel">
+        <h2>Examples</h2>
+        {examples.map(({ de, en, note }, i) => (
+          <div className="lesson-line" key={de}>
+            <div><strong lang="de">{de}</strong><p>{en}</p>{note && <small>{note}</small>}</div>
+            <Speaker text={de} label={"Play example " + (i + 1)} />
+          </div>
+        ))}
+      </section>
+      <section className="panel">
+        <div className="lesson-heading">
+          <h2>{dialogue.title}</h2>
+          <button aria-pressed={english} onClick={() => setEnglish(!english)}>
+            {english ? "Hide" : "Show"} English
+          </button>
+        </div>
+        {dialogue.lines.map(({ speaker, de, en }, i) => (
+          <div className="lesson-line" key={i}>
+            <div>
+              <small>{speaker}</small>
+              <strong lang="de">{de}</strong>
+              <div className="fold" inert={!english}>
+                <div><p>{en}</p></div>
+              </div>
+            </div>
+            <Speaker text={de} label={"Play dialogue line " + (i + 1)} />
+          </div>
+        ))}
+      </section>
+      <section className="panel mistake">
+        <h2>Common mistake</h2>
+        <p><s>{commonMistake.wrong}</s></p>
+        <strong>{commonMistake.right}</strong>
+        <p>{commonMistake.why}</p>
+      </section>
+      <Checkpoint questions={checkpoint} />
+      {lesson.nextPractice.drillTopic && warmups[lesson.nextPractice.drillTopic]?.level === level && (
+        <Link className="course-back" href={"/practice?topic=" + encodeURIComponent(lesson.nextPractice.drillTopic)}>
+          Practice {lesson.nextPractice.drillTopic} <ArrowRight size={16} />
+        </Link>
+      )}
+      {examHref && (
+        <div className="flex flex-wrap items-center justify-between gap-x-4 mt-3">
+          {nextId && <Link className="course-back" href={examHref}>
+            Practice {exam} <ArrowRight size={16} />
+          </Link>}
+          <a href="https://www.goethe.de/de/spr/prf/ueb/pb2.html" target="_blank" rel="noopener noreferrer" className="course-back underline">
+            Goethe-Institut practice materials
+          </a>
+        </div>
+      )}
+      {unsaved && <p role="alert">Your progress could not be saved on this device.</p>}
+      <footer>
+        <button className="save lesson-completion" data-complete={!!complete} disabled={complete || !state} onClick={() =>
+          update(p => p.completedLessonIds.includes(id) ? p : {
+            ...p, lastLessonId: id, completedLessonIds: [...p.completedLessonIds, id].sort(),
+          })}>
+          <CircleCheck size={18} />{complete ? "Lesson completed" : "Mark lesson complete"}
+        </button>
+        <Link href={nextId ? "/learn/" + nextId : examHref ?? "/learn"}>
+          {nextId ? "Next lesson" : examHref ? "Goethe B2 exam" : "Course index"} <ArrowRight size={17} />
+        </Link>
+      </footer>
+    </article>
+  );
+}

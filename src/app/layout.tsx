@@ -1,0 +1,36 @@
+import { themeInit } from "@/lib/theme";
+import type { Metadata, Viewport } from "next";
+import "@fontsource-variable/plus-jakarta-sans";
+import "@fontsource-variable/jetbrains-mono";
+import "./globals.css";
+import AppShell from "@/components/AppShell";
+export const viewport: Viewport = {
+  viewportFit: "cover",
+};
+
+export const metadata: Metadata = {
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "Stufe",
+  },
+  title: "Stufe · German study planner",
+  description:
+    "Build a daily German study habit from beginner to B2 in 300 days.",
+};
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <html lang="en" data-theme="light" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInit }} />
+      </head>
+      <body>
+        <AppShell>{children}</AppShell>
+      </body>
+    </html>
+  );
+}

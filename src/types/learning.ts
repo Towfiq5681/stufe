@@ -1,0 +1,41 @@
+import type { CardSchedule, VocabCard } from "./srs";
+export type CEFRLevel = "A1" | "A2" | "B1" | "B2";
+export type NounGender = "der" | "die" | "das";
+export type MilestoneStage = { level: CEFRLevel; start: number; end: number };
+export type DailyTask = {
+  id: "vocab" | "grammar" | "listening" | "output";
+  title: string;
+  minutes: number;
+};
+export const newCardLimits = [10, 20, 30, 50] as const;
+export const goals = [45, 90, 120, 150, 180] as const;
+export const examModules = ["Lesen", "Hören", "Schreiben", "Sprechen"] as const;
+export type ExamModule = (typeof examModules)[number];
+export type ExamAttempt = {
+  id: string;
+  module: ExamModule;
+  date: string;
+  score: number;
+};
+export type GrammarStats = { attempted: number; correct: number };
+export type UserProgress = {
+  version: 3;
+  completedLessonIds: string[];
+  lastLessonId: string | null;
+  updatedAt: string;
+  grammarStats: GrammarStats;
+  examAttempts: ExamAttempt[];
+  schedules: Record<string, CardSchedule>;
+  customCards: VocabCard[];
+  outputDrafts: Record<string, { text: string; updatedAt: string }>;
+  dailyOutputCounts: Record<string, number>;
+  dailyGrammarCounts: Record<string, number>;
+  newCardsPerDay: (typeof newCardLimits)[number];
+  dailyNewCounts: Record<string, number>;
+  dailyNewExtras: Record<string, number>;
+  dailyReviewCounts: Record<string, number>;
+  gates: Record<string, boolean>;
+  startDate: string;
+  dailyGoal: (typeof goals)[number];
+  completed: Record<string, DailyTask["id"][]>;
+};
