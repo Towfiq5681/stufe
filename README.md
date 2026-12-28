@@ -108,3 +108,7 @@ npm run lint
 npx tsc --noEmit
 npm run build
 ```
+
+## License
+
+Copyright © 2026 MD Towfiq Hassan. All rights reserved. Source code is publicly visible for portfolio review only and may not be copied, redistributed, or used commercially without written permission. See [LICENSE](./LICENSE).
