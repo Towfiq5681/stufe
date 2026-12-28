@@ -1,41 +1,110 @@
-# Stufe
+<h1><img src="./src/app/icon.svg" width="48" height="48" align="absmiddle" alt=""> Stufe</h1>
 
-[Open Stufe](https://stufe-b2.vercel.app) · [Try the German alphabet](https://stufe-b2.vercel.app/learn/a1-01)
+Stufe is an installable German learning PWA that takes you from your first words (A0) to Goethe-Zertifikat B2 preparation.
 
-Stufe is an installable German study app that takes learners from their first words (A0) through Goethe-Zertifikat B2 preparation. A 300-day plan brings lessons, review, and speaking practice into one daily checklist.
+[**Live App**](https://stufe-b2.vercel.app) · [**Try A1.1 Alphabet**](https://stufe-b2.vercel.app/learn/a1-01)
 
-## Features
+## Core capabilities
 
-- **48 lessons across A1–B2** with a tap-to-speak alphabet, bilingual dialogues, and checkpoints.
-- **Spaced repetition** with 600 built-in flashcards, SM-2 scheduling, and CSV import for personal decks.
-- **Exam preparation** with timed modules and AI rubric feedback on writing and speaking. Scores are practice estimates.
-- **Live conversation** with a real-time Gemini Live voice assistant.
-- **Local progress** with optional Supabase Auth and cross-device sync.
-- **Editorial light and dark themes** with a saved preference and reduced-motion support.
+| Workspace | What you can do |
+| --- | --- |
+| [Learn](https://stufe-b2.vercel.app/learn) | Work through **48 A1–B2 lessons** with 103 grammar and reference tables, 202 bilingual dialogue lines, 500+ `de-DE` pronunciation buttons, and 144 checkpoint questions. Tap the 30 alphabet tiles (A–Z, Ä, Ö, Ü, ß) to hear each letter. Four B2 playbooks cover reading, listening, writing, and speaking. |
+| [Review](https://stufe-b2.vercel.app/review) | Review **600 A1–B2 flashcards for Goethe preparation** with SM-2 scheduling, noun gender badges, a **Test gender** mode, and 58 hints on which case a preposition takes. Manage cards in Deck Manager, import RFC 4180 CSV, or generate **10 cards on a topic** with AI and automatic duplicate detection. |
+| [Practice](https://stufe-b2.vercel.app/practice) | Start with **40 grammar drills** or use the AI drill generator for fresh exercises by topic. Complete 16 Goethe-style writing and speaking tasks and get AI rubric feedback. Scores are practice estimates. |
+| **Voice assistant** | Open **Gemini Live** from any study page. Choose **Deutsch only** for conversation or **English** for explanations with German examples. |
+| [Today](https://stufe-b2.vercel.app/) and [Roadmap](https://stufe-b2.vercel.app/roadmap) | Compare earned progress with calendar pace on the **300-day CEFR Transit Rail**. Check off stage gates and run focus timers that recalculate from wall-clock deadlines on `visibilitychange`. |
+| **Interface** | Install the PWA on your home screen. Light is the default. Switching to Dark uses a radial View Transition and respects reduced-motion preferences. |
 
-## Stack
+## Architecture and security
 
-Next.js App Router, React, TypeScript, Tailwind CSS, Supabase Auth and Postgres, and the Google Gemini API.
+- **Frontend** — Next.js App Router, React, TypeScript, and Tailwind CSS. CSS and the browser View Transition API handle motion without an animation library.
+- **Server-side AI** — `GEMINI_API_KEY` stays on the server. [`/api/ai`](./src/app/api/ai/route.ts) verifies the Supabase JWT before parsing the body, limits each user to 20 requests per 10 minutes per server instance, and calls `gemini-3.5-flash-lite`.
+- **Live audio** — [`/api/ai/live-token`](./src/app/api/ai/live-token/route.ts) issues a single-use ephemeral token. The browser streams PCM audio directly to Google over a WebSocket using `gemini-live-1`. Barge-in lets you interrupt a spoken reply.
+- **Offline-first progress** — Study without an account and save progress in `localStorage`. Optional Supabase Auth and Postgres sync use Row-Level Security (RLS) to restrict each user to their own `public.user_progress` row.
 
 ## Local setup
 
 Use Node.js 22 or 24 and npm.
 
-```sh
+```bash
 git clone https://github.com/Towfiq5681/stufe.git
 cd stufe
 npm ci
 npm run dev
 ```
 
-Open [localhost:3000](http://localhost:3000). Lessons, flashcards, and local progress work without credentials. Alphabet playback uses your browser’s speech synthesis and a German voice.
+Open [localhost:3000](http://localhost:3000). Local study works without credentials. For pronunciation, install a German speech voice on your device.
 
-### Optional cloud and AI features
+### Optional sync and AI coaching
 
-1. Copy `.env.example` to `.env.local`. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` to your project URL and public client key.
-2. Run the [progress migration](supabase/migrations/202612250001_user_progress.sql) in the Supabase SQL editor. Enable email sign-in and allow `http://localhost:3000/auth/callback` as an authentication redirect.
-3. Set `GEMINI_API_KEY` on the server for grading and tutoring. Restart the development server and sign in. Voice practice requires microphone access.
+Copy [`.env.example`](./.env.example) to `.env.local` and set the values for the features you want.
 
-## Checks
+| Variable | Value |
+| --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase publishable or anonymous client key |
+| `GEMINI_API_KEY` | Server-only Google Gemini API key for signed-in AI features |
 
-Run `npm run lint`, `npx tsc --noEmit`, and `npm run build` before deploying.
+Enable email/password sign-in in Supabase and allow `http://localhost:3000/auth/callback` as a redirect URL. Run the SQL below in the Supabase SQL Editor, restart the dev server, and sign in. Voice practice also requires microphone access.
+
+<details>
+<summary>Supabase SQL setup (table, RLS & grants)</summary>
+
+This setup splits the [repository migration](./supabase/migrations/202612250001_user_progress.sql) into separate read, insert, and update policies. The timestamp trigger prevents an older device snapshot from overwriting newer progress.
+
+```sql
+begin;
+
+create table if not exists public.user_progress (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  payload jsonb not null check (jsonb_typeof(payload) = 'object'),
+  updated_at timestamptz not null default now()
+);
+
+alter table public.user_progress enable row level security;
+revoke all on public.user_progress from public, anon, authenticated;
+grant select, insert, update on public.user_progress to authenticated;
+
+drop policy if exists "Own study progress" on public.user_progress;
+drop policy if exists "Read own progress" on public.user_progress;
+drop policy if exists "Insert own progress" on public.user_progress;
+drop policy if exists "Update own progress" on public.user_progress;
+
+create policy "Read own progress" on public.user_progress
+  for select to authenticated
+  using ((select auth.uid()) = user_id);
+
+create policy "Insert own progress" on public.user_progress
+  for insert to authenticated
+  with check ((select auth.uid()) = user_id);
+
+create policy "Update own progress" on public.user_progress
+  for update to authenticated
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
+
+create or replace function public.check_progress_timestamp()
+returns trigger language plpgsql set search_path = '' as $$
+begin
+ if new.updated_at < old.updated_at or
+    (new.updated_at = old.updated_at and new.payload <> old.payload) then
+    raise exception 'Progress changed on another device';
+ end if;
+ return new;
+end;
+$$;
+drop trigger if exists check_progress_timestamp on public.user_progress;
+create trigger check_progress_timestamp before update on public.user_progress
+ for each row execute function public.check_progress_timestamp();
+commit;
+```
+
+</details>
+
+## Verification
+
+```bash
+npm run lint
+npx tsc --noEmit
+npm run build
+```
