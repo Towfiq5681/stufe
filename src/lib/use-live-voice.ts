@@ -104,6 +104,7 @@ export function useLiveVoice(active: boolean) {
     level: CEFRLevel,
     scenario: Scenario,
     replyLanguage: ReplyLanguage,
+    weakSpots?: string[],
   ) {
     if (call.current || !active) return;
     if (
@@ -350,7 +351,7 @@ export function useLiveVoice(active: boolean) {
           Authorization: "Bearer " + data.session.access_token,
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ level, scenario, replyLanguage }),
+        body: JSON.stringify({ level, scenario, replyLanguage, weakSpots }),
         signal: controller.signal,
       });
       const result = await response.json();

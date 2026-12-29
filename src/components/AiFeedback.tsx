@@ -1,4 +1,7 @@
 "use client";
+import { capture } from "@/lib/mistakes";
+import { useProgress } from "@/lib/use-progress";
+import type { CEFRLevel } from "@/types/learning";
 import { recordingLimitMs, useAudioRecorder } from "@/lib/use-audio-recorder";
 import type { OutputPrompt } from "@/data/output-prompts";
 import RecorderControls from "./RecorderControls";
@@ -17,7 +20,11 @@ import type {
   AudioReply,
 } from "@/lib/ai-schema";
 
-type WritingRequest = { mode: "grade_writing"; promptId: string; draft: string };
+type WritingRequest = {
+  mode: "grade_writing";
+  promptId: string;
+  draft: string;
+};
 export async function requestAi(input: WritingRequest): Promise<Grade>;
 export async function requestAi(
   input: Extract<AiInput, { mode: "grade" }>,
@@ -87,11 +94,62 @@ export function Corrections({ items }: { items: Reply["corrections"] }) {
     </div>
   );
 }
+function SaveCorrections({
+  items,
+  level,
+}: {
+  level: CEFRLevel;
+  items: Array<
+    { original: string; corrected: string } & (
+      { reason: string } | { explanation: string }
+    )
+  >;
+}) {
+  const { update } = useProgress();
+  const [saved, setSaved] = useState<typeof items>();
+  if (!items.length) return null;
+  return (
+    <button
+      className="reset"
+      type="button"
+      disabled={saved === items}
+      onClick={() => {
+        update((p, stamp) => ({
+          ...p,
+          mistakes: capture(
+            p.mistakes,
+            Array.from(
+              new Map(items.map((c) => [c.original, c])).values(),
+              (c) => ({
+                source: "ai_grader",
+                category: "writing_speaking",
+                level,
+                prompt: c.original,
+                userAnswer: c.original,
+                correctAnswer: c.corrected,
+                ruleNote: "reason" in c ? c.reason : c.explanation,
+                right: false,
+              }),
+            ),
+            stamp,
+          ),
+        }));
+        setSaved(items);
+      }}
+    >
+      {saved === items
+        ? "Saved to Fehlerbuch"
+        : "Save corrections to Fehlerbuch"}
+    </button>
+  );
+}
 export function Grader({
+  level,
   promptId,
   text,
   signedIn,
 }: {
+  level: CEFRLevel;
   promptId: string;
   text: string;
   signedIn: boolean;
@@ -166,6 +224,7 @@ export function Grader({
                 </div>
               ))}
               <Corrections items={grade.corrections} />
+              <SaveCorrections level={level} items={grade.corrections} />
               <h3>Suggested upgrades</h3>
               <ol lang="de">
                 {grade.upgrades.map((u, i) => (
@@ -301,6 +360,7 @@ export function SpeakingGrader({
                   reason: c.explanation,
                 }))}
               />
+              <SaveCorrections level={prompt.level} items={grade.corrections} />
               <h3>
                 Model answer{" "}
                 <Speaker

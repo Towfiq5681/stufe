@@ -1,3 +1,4 @@
+import { type RecordDrill } from "@/lib/mistakes";
 import { LayoutGroup, motion } from "motion/react";
 import { snappySpring, tactileTap } from "@/lib/motion";
 import { Levels } from "./SegmentedControl";
@@ -24,7 +25,7 @@ export default function SentenceBuilder({
   save,
 }: {
   initialLevel?: LevelFilter;
-  save: (right: boolean) => void;
+  save: RecordDrill;
 }) {
   const [level, setLevel] = useState<LevelFilter>(initialLevel ?? "All");
   const [index, setIndex] = useState(0);
@@ -133,7 +134,18 @@ export default function SentenceBuilder({
               disabled={!!bank.length}
               onClick={() => {
                 setChecked(true);
-                save(right);
+                save([
+                  {
+                    source: "sentence",
+                    category: "word_order",
+                    level: item.level,
+                    prompt: item.english,
+                    userAnswer: placed.map((i) => chips[i]).join(" "),
+                    correctAnswer: target,
+                    ruleNote: item.explanation,
+                    right,
+                  },
+                ]);
               }}
             >
               Check answer

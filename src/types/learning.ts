@@ -1,3 +1,4 @@
+import type {MistakeEntry} from "@/lib/mistakes";
 import type { CardSchedule, VocabCard } from "./srs";
 export type CEFRLevel = "A1" | "A2" | "B1" | "B2";
 export type NounGender = "der" | "die" | "das";
@@ -22,6 +23,7 @@ export type ExamAttempt = {
 };
 export type GrammarStats = { attempted: number; correct: number };
 export type UserProgress = {
+  mistakes: MistakeEntry[];
   version: 3;
   dailyListeningCounts: Record<string,number>;
   completedPassageIds: string[];

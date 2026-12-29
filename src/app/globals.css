@@ -3220,3 +3220,82 @@ dialog { overscroll-behavior: contain; }
   /* iOS zooms focused text controls below this threshold. */
   :is(input, textarea, select) { font-size: max(16px, 1rem) !important; }
 }
+
+/* Fehlerbuch */
+.practice-tabs[aria-label="Vocabulary"] button {
+  position: relative;
+  isolation: isolate;
+}
+.weak-link, .weak-link > span, .fix-line, .fix-pair, .fix-filters,
+.fix-filters button, .focus-pill, .fix > button, .notebook header button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.weak-link, .fix-line { justify-content: space-between; flex-wrap: wrap; }
+.weak-link {
+  border-top: 1px solid var(--border-subtle);
+  margin-top: 16px;
+  padding-top: 14px;
+  font-size: 14px;
+}
+.weak-link > span:first-child { flex-wrap: wrap; gap: 3px 12px; }
+.weak-link > span:last-child { color: var(--accent-primary); font-weight: 700; }
+.weak-link small, .notebook p, .fix p {
+  color: var(--ink-secondary);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.fix-filters { margin: 18px 0; flex-wrap: wrap; }
+.fix-filters button, .focus-pill {
+  font-size: 13px;
+  font-weight: 650;
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 22px;
+  background: var(--bg-surface);
+}
+.fix-filters button[aria-pressed=true], .focus-pill[aria-pressed=true] {
+  background: var(--accent-soft);
+  color: var(--accent-primary);
+  border-color: var(--accent-primary);
+}
+.fix-filters .num, .fix-line .num {
+  font-size: 13px;
+  padding: 2px 6px;
+  background: var(--bg-subtle);
+  color: var(--ink-primary);
+  border-radius: 8px;
+}
+.focus-pill { margin-top: 10px; max-width: 100%; }
+.focus-pill b { border-left: 1px solid currentColor; padding-left: 8px; }
+.fix-list, .fix { display: grid; gap: 12px; position: relative; grid-template-columns: minmax(0,1fr); }
+.fix { margin: 0; overflow-wrap: anywhere; }
+.fix-line > strong { font-size: 14px; color: var(--accent-primary); }
+.fix-pair { flex-wrap: wrap; font-size: 18px; line-height: 1.55; }
+.fix-pair > * { min-width: 0; }
+.fix-good { color: var(--state-mastered); }
+.fix-miss { color: var(--alert-text); }
+.fix > button { justify-self: end; min-height: 40px; }
+.fix input {
+  min-width: 0;
+  width: 100%;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid var(--checkbox-border);
+  background: var(--bg-canvas);
+}
+@media (hover: hover) {
+  .weak-link:hover > span:last-child { text-decoration: underline; }
+  .fix-filters button:hover, .focus-pill:hover { border-color: var(--accent-primary); }
+}
+@media (max-width: 540px) {
+  .practice-tabs[aria-label="Vocabulary"] { justify-content: space-between; gap: 4px; }
+  .practice-tabs[aria-label="Vocabulary"] button { padding-inline: 0; font-size: clamp(11px,3.3vw,14px); }
+  .weak-link > span:first-child { display: grid; }
+  .weak-link > span:last-child { min-height: 40px; }
+  .fix-filters { gap: 6px; }
+  .fix-filters button { padding-inline: 9px; gap: 5px; }
+  .notebook header button { width: 100%; justify-content: center; }
+}

@@ -1,4 +1,7 @@
 "use client";
+import { LayoutGroup, motion } from "motion/react";
+import { snappySpring } from "@/lib/motion";
+import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
 import { stages } from "@/lib/curriculum-plan";
 import { vocabThemes } from "@/types/srs";
@@ -11,6 +14,7 @@ import CardEditor from "@/components/CardEditor";
 import { useProgress } from "@/lib/use-progress";
 import type { VocabCard, LevelFilter, ThemeFilter } from "@/types/srs";
 
+const MistakeNotebook = dynamic(() => import("@/components/MistakeNotebook"));
 type Modal =
   { kind: "import" | "add" } | { kind: "edit" | "delete"; card: VocabCard };
 
@@ -44,7 +48,9 @@ function ReviewWorkspace({
   const { state, update, unsaved } = useProgress();
   const [filter, setFilter] = useState<LevelFilter>(initialLevel);
   const [theme, setTheme] = useState<ThemeFilter>(initialTheme);
-  const [manager, setManager] = useState(false);
+  const params = useSearchParams();
+  const [tab, setTab] = useState(params.get("tab") === "mistakes" ? 2 : 0);
+  const manager = tab === 1;
   const [modal, setModal] = useState<Modal | null>(null);
   const [notice, setNotice] = useState("");
   const dialog = useRef<HTMLDialogElement>(null);
@@ -98,38 +104,58 @@ function ReviewWorkspace({
           Add card
         </button>
       </header>
-      <div className="practice-tabs" role="tablist" aria-label="Vocabulary">
-        {["Study queue", "Deck manager"].map((title, i) => {
-          const selected = manager === Boolean(i);
-          return (
-            <button
-              id={"review-tab-" + i}
-              key={title}
-              role="tab"
-              aria-selected={selected}
-              aria-controls={"review-pane-" + i}
-              tabIndex={selected ? 0 : -1}
-              onClick={(e) => {
-                setManager(!!i);
-                if (e.detail) e.currentTarget.blur();
-              }}
-              onKeyDown={(e) => {
-                if (
-                  ["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)
-                ) {
-                  e.preventDefault();
-                  const next =
-                    e.key === "Home" ? 0 : e.key === "End" ? 1 : 1 - i;
-                  setManager(!!next);
-                  document.getElementById("review-tab-" + next)?.focus();
-                }
-              }}
-            >
-              {title}
-            </button>
-          );
-        })}
-      </div>
+      <LayoutGroup id="review">
+        <div className="practice-tabs" role="tablist" aria-label="Vocabulary">
+          {[
+            "Study queue",
+            "Deck manager",
+            "Mistakes (" +
+              progress.mistakes.filter((m) => !m.resolved).length +
+              ")",
+          ].map((title, i) => {
+            const selected = tab === i;
+            return (
+              <button
+                id={"review-tab-" + i}
+                key={i}
+                role="tab"
+                aria-selected={selected}
+                aria-controls={"review-pane-" + i}
+                tabIndex={selected ? 0 : -1}
+                onClick={(e) => {
+                  setTab(i);
+                  if (e.detail) e.currentTarget.blur();
+                }}
+                onKeyDown={(e) => {
+                  if (
+                    ["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)
+                  ) {
+                    e.preventDefault();
+                    const next =
+                      e.key === "Home"
+                        ? 0
+                        : e.key === "End"
+                          ? 2
+                          : (i + (e.key === "ArrowRight" ? 1 : 2)) % 3;
+                    setTab(next);
+                    document.getElementById("review-tab-" + next)?.focus();
+                  }
+                }}
+              >
+                {selected && (
+                  <motion.span
+                    aria-hidden
+                    className="sliding-indicator"
+                    layoutId="active"
+                    transition={snappySpring}
+                  />
+                )}
+                {title}
+              </button>
+            );
+          })}
+        </div>
+      </LayoutGroup>
       {unsaved ? (
         <p role="alert">Changes could not be saved to browser storage.</p>
       ) : (
@@ -143,10 +169,10 @@ function ReviewWorkspace({
         id="review-pane-0"
         role="tabpanel"
         aria-labelledby="review-tab-0"
-        hidden={manager}
+        hidden={tab !== 0}
       >
         <FlashcardSession
-          active={!manager && !modal}
+          active={tab === 0 && !modal}
           theme={theme}
           setTheme={setTheme}
           filter={filter}
@@ -167,6 +193,14 @@ function ReviewWorkspace({
             remove={(card) => open({ kind: "delete", card })}
           />
         )}
+      </div>
+      <div
+        id="review-pane-2"
+        role="tabpanel"
+        aria-labelledby="review-tab-2"
+        hidden={tab !== 2}
+      >
+        {tab === 2 && <MistakeNotebook entries={progress.mistakes} />}
       </div>
       {modal && (
         <dialog

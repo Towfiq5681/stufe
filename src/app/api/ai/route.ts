@@ -1,3 +1,4 @@
+import { focusInstruction } from "@/lib/coaching";
 import { generatedPassage, passageSchema, ranges } from "@/lib/passage";
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
@@ -99,8 +100,6 @@ function validAudio(data: string, mime: string) {
   }
 }
 export async function POST(request: Request) {
-  const key = process.env.GEMINI_API_KEY?.trim();
-  if (!key) return error(503, "AI tutor is not configured on this server.");
   const token = request.headers
     .get("authorization")
     ?.match(/^Bearer (\S+)$/i)?.[1];
@@ -120,6 +119,8 @@ export async function POST(request: Request) {
   } catch {
     return denied();
   }
+  const key = process.env.GEMINI_API_KEY?.trim();
+  if (!key) return error(503, "AI tutor is not configured on this server.");
   let body: string;
   try {
     body = await readBody(request);
@@ -172,9 +173,9 @@ export async function POST(request: Request) {
     );
   const prompt =
     input.mode === "grade"
-      ? outputPrompts.find(
+      ? (outputPrompts.find(
           (p) => p.mode === "writing" && p.id === input.promptId,
-        ) ?? writingTasks.find((p) => p.id === input.promptId)
+        ) ?? writingTasks.find((p) => p.id === input.promptId))
       : undefined;
   if (
     input.mode === "grade" &&
@@ -204,7 +205,11 @@ export async function POST(request: Request) {
               history: input.history,
             }
           : input.mode === "tutor"
-            ? { ...input, history: input.history.slice(-10) }
+            ? {
+                ...input,
+                weakSpots: undefined,
+                history: input.history.slice(-10),
+              }
             : input;
   const parts = [
     { text: JSON.stringify(material) },
@@ -223,7 +228,8 @@ export async function POST(request: Request) {
             ? drillRules
             : input.mode === "generate_vocab_cards"
               ? cardRules
-              : coaching(input.replyLanguage, input.mode === "tutor_audio");
+              : coaching(input.replyLanguage, input.mode === "tutor_audio") +
+                focusInstruction(input.weakSpots);
   const schema = {
     generate_passage: generatedPassage,
     generate_grammar_drills: generatedDrills,

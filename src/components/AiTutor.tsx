@@ -97,7 +97,7 @@ function Conversation({
   scenario,
   active,
 }: Pick<Chat, "level" | "scenario"> & { active: boolean }) {
-  const { language } = useVoiceSession();
+  const { language, weakSpots } = useVoiceSession();
   const rec = useAudioRecorder(active);
   const [auto, setAuto] = useState(false);
   const supported = useSpeechSupported();
@@ -132,6 +132,7 @@ function Conversation({
         ? await requestAi({
             mode: "tutor_audio",
             replyLanguage: language,
+            weakSpots,
             level,
             tutorMode: scenario,
             history,
@@ -141,6 +142,7 @@ function Conversation({
         : await requestAi({
             mode: "tutor",
             replyLanguage: language,
+            weakSpots,
             level,
             scenario,
             history,

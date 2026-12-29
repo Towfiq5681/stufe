@@ -1,9 +1,11 @@
+import { weakSpots, focusInstruction } from "@/lib/coaching";
 import { GoogleGenAI, Modality } from "@google/genai";
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 
 const model = "gemini-live-1";
 const input = z.strictObject({
+  weakSpots,
   replyLanguage: z.enum(["de", "en"]).default("de"),
   level: z.enum(["A1", "A2", "B1", "B2"]),
   scenario: z.enum(["conversation", "debate", "roleplay", "pronunciation"]),
@@ -65,7 +67,7 @@ export async function POST(request: Request) {
     return error(503, "Live voice is not configured on this server.");
   let selection;
   try {
-    if (Number(request.headers.get("content-length")) > 1024) throw Error();
+    if (Number(request.headers.get("content-length")) > 4096) throw Error();
     selection = input.parse(await request.json());
   } catch {
     return error(400, "Choose a valid level and voice scenario.");
@@ -105,7 +107,8 @@ export async function POST(request: Request) {
                 : "Speak and reply in clear English. Explain German grammar, vocabulary and pronunciation or answer questions in English. Only use short German examples when helpful. Correct key mistakes gently in English. ") +
               levels[level] +
               " " +
-              tasks[scenario],
+              tasks[scenario] +
+              focusInstruction(selection.weakSpots),
           },
         },
       },

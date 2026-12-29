@@ -1,3 +1,4 @@
+import {weakSpots} from "./coaching";
 import { z } from "zod";
 const text = z.string().trim().min(1);
 const turn = z.strictObject({ role: z.enum(["user", "model"]), text });
@@ -37,6 +38,7 @@ export const aiInput = z.discriminatedUnion("mode", [
     ...audio,
     mode: z.literal("tutor_audio"),
     replyLanguage,
+    weakSpots,
     tutorMode: scenario,
     history: z.array(turn).max(10),
   }),
@@ -44,6 +46,7 @@ export const aiInput = z.discriminatedUnion("mode", [
   z.strictObject({
     mode: z.literal("tutor"),
     replyLanguage,
+    weakSpots,
     level,
     scenario,
     history: z.array(turn),

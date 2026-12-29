@@ -1,4 +1,5 @@
 "use client";
+import { grammarCategory, type RecordDrill } from "@/lib/mistakes";
 import { Levels, Switch } from "./SegmentedControl";
 import { useSearchParams } from "next/navigation";
 import { warmups } from "@/data/lessons/practice";
@@ -54,7 +55,7 @@ export default function GrammarDrill({
   active: boolean;
   stats: GrammarStats;
   initialLevel?: CEFRLevel;
-  save: (right: boolean) => void;
+  save: RecordDrill;
 }) {
   const requested = useSearchParams().get("topic") ?? "";
   const initialTopic = Object.hasOwn(warmups, requested) ? requested : "";
@@ -140,7 +141,18 @@ export default function GrammarDrill({
     const point = Number(q.answer === i);
     setChoice(i);
     setCorrect(correct + point);
-    save(Boolean(point));
+    save([
+      {
+        source: "grammar",
+        category: grammarCategory(q.rule),
+        level: q.level,
+        prompt: q.sentence,
+        userAnswer: typed ? input : q.options[i],
+        correctAnswer: q.options[q.answer],
+        ruleNote: q.rule,
+        right: Boolean(point),
+      },
+    ]);
   }
   function next() {
     if (answered && !loading) {

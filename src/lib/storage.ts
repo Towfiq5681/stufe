@@ -1,3 +1,4 @@
+import { notebook } from "./mistakes";
 import { outputPrompts } from "@/data/output-prompts";
 import { parts } from "@/types/srs";
 import { vocabSeed } from "@/data/vocab-seed";
@@ -53,6 +54,7 @@ export function hasHistory(p: UserProgress) {
     p.newCardsPerDay !== 20 ||
     !!(
       p.completedPassageIds.length ||
+      p.mistakes.length ||
       p.completedLessonIds.length ||
       p.lastLessonId ||
       p.grammarStats.attempted ||
@@ -298,7 +300,9 @@ export function parse(json: string): {
     (lastLessonId !== null && !validLesson(lastLessonId))
   )
     throw Error("Invalid course progress");
+  const mistakes = notebook.parse(data.mistakes === undefined ? [] : data.mistakes);
   let migrated =
+    data.mistakes === undefined ||
     data.completedPassageIds === undefined ||
     data.dailyListeningCounts === undefined ||
     data.completedLessonIds === undefined ||
@@ -333,6 +337,7 @@ export function parse(json: string): {
     migrated,
     progress: {
       version: 3,
+      mistakes,
       completedLessonIds,
       completedPassageIds,
       dailyListeningCounts,
@@ -372,6 +377,7 @@ export function loadProgress(today = localDate()): UserProgress {
   const seed: UserProgress = {
     version: 3,
     updatedAt: epoch,
+    mistakes: [],
     completedLessonIds: [],
     completedPassageIds: [],
     dailyListeningCounts: {},

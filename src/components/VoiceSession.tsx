@@ -1,4 +1,7 @@
 "use client";
+import { patterns } from "@/lib/mistakes";
+import { useProgress } from "@/lib/use-progress";
+import { useMemo } from "react";
 import { createContext, useContext, useState, type ReactNode } from "react";
 import {
   useLiveVoice,
@@ -12,8 +15,33 @@ function useSessionState(signedIn: boolean) {
   const [scenario, setScenario] = useState<Scenario>("conversation");
   const [language, setLanguage] = useState<ReplyLanguage>("de");
   const voice = useLiveVoice(signedIn);
+  const { state } = useProgress();
+  const items = state?.progress.mistakes;
+  const spots = useMemo(
+    () => (signedIn && items ? patterns(items) : []),
+    [signedIn, items],
+  );
+  const [adaptive, setAdaptive] = useState(() => {
+    try {
+      return localStorage.getItem("stufe-adaptive") !== "off";
+    } catch {
+      return true;
+    }
+  });
+  function toggle() {
+    try {
+      localStorage.setItem("stufe-adaptive", adaptive ? "off" : "on");
+    } catch {
+      /* Session only */
+    }
+    setAdaptive(!adaptive);
+  }
   return {
     signedIn,
+    adaptive,
+    toggle,
+    spots,
+    weakSpots: adaptive && spots.length ? spots : undefined,
     level,
     setLevel,
     scenario,
@@ -40,7 +68,8 @@ export function useVoiceSession() {
   return session;
 }
 export function ReplyLanguageToggle({ live = false }: { live?: boolean }) {
-  const { language, setLanguage, voice } = useVoiceSession();
+  const { language, setLanguage, voice, spots, adaptive, toggle } =
+    useVoiceSession();
   const pending =
     live && voice.status !== "Idle" && voice.sessionLanguage !== language;
   return (
@@ -71,6 +100,26 @@ export function ReplyLanguageToggle({ live = false }: { live?: boolean }) {
             ? "German replies, even if you ask in English."
             : "English explanations with short German examples."}
       </small>
+      {spots.length > 0 && (
+        <button
+          className="focus-pill"
+          type="button"
+          aria-label="Adaptive focus"
+          aria-pressed={adaptive}
+          onClick={toggle}
+        >
+          {adaptive
+            ? "Adapting to " +
+              spots.length +
+              " weak spot" +
+              (spots.length === 1 ? "" : "s")
+            : "Adaptive focus off"}{" "}
+          <b>{adaptive ? "On" : "Off"}</b>
+        </button>
+      )}
+      {live && voice.status !== "Idle" && spots.length > 0 && (
+        <small>Focus changes apply on your next call.</small>
+      )}
     </div>
   );
 }

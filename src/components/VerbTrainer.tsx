@@ -1,3 +1,4 @@
+import { type RecordDrill } from "@/lib/mistakes";
 import { Levels, Switch } from "./SegmentedControl";
 import { useRef, useState } from "react";
 import { verbs } from "@/data/irregular-verbs";
@@ -75,7 +76,7 @@ export default function VerbTrainer({
   save,
 }: {
   initialLevel?: LevelFilter;
-  save: (right: boolean) => void;
+  save: RecordDrill;
 }) {
   const [view, setView] = useState<"Drill mode" | "Reference table">(
     "Drill mode",
@@ -136,7 +137,18 @@ export default function VerbTrainer({
               e.preventDefault();
               if (checked || !ready) return;
               setChecked(true);
-              save(fields.every((k, i) => matches(answers[i], verb[k])));
+              save(
+                fields.map((k, i) => ({
+                  source: "verb",
+                  category: "verb",
+                  level: verb.level,
+                  prompt: verb.infinitive + " · " + labels[i],
+                  userAnswer: answers[i],
+                  correctAnswer: verb[k],
+                  ruleNote: verb.exampleDe,
+                  right: matches(answers[i], verb[k]),
+                })),
+              );
             }}
           >
             <div className="gym-forms">

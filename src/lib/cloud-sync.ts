@@ -1,3 +1,4 @@
+import {mergeMistakes} from "./mistakes";
 import { supabase } from "./supabase";
 import { currentKey, epoch, hasHistory, parse } from "./storage";
 import type { UserProgress } from "@/types/learning";
@@ -36,7 +37,8 @@ export function sameProgress(a: UserProgress, b: UserProgress) {
 // prompt separately. An intentional clear has its own timestamp and empty text.
 export function mergeStudyHistory(base: UserProgress, other: UserProgress) {
   const drafts = { ...base.outputDrafts };
-  let changed = false;
+  const mistakes=mergeMistakes(base.mistakes,other.mistakes);
+  let changed = mistakes!==base.mistakes;
   for (const [id, draft] of Object.entries(other.outputDrafts)) {
     if (!drafts[id] || draft.updatedAt > drafts[id].updatedAt) {
       drafts[id] = draft;
@@ -67,6 +69,7 @@ export function mergeStudyHistory(base: UserProgress, other: UserProgress) {
     return base;
   return {
     ...base,
+    mistakes,
     dailyListeningCounts,
     completedPassageIds: [...passages].sort(),
     outputDrafts: drafts,

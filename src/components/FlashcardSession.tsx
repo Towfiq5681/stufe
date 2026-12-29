@@ -1,4 +1,5 @@
 "use client";
+import { capture } from "@/lib/mistakes";
 import {
   AnimatePresence,
   motion,
@@ -108,20 +109,49 @@ export default function FlashcardSession({
   }
   function rate(rating: ReviewRating) {
     if (!back || !schedule || !progress) return;
-    update({
-      ...progress,
+    update((current, stamp) => ({
+      ...current,
+      mistakes:
+        rating === 2
+          ? current.mistakes
+          : capture(
+              current.mistakes,
+              [
+                {
+                  source: "flashcard",
+                  key: card.german,
+                  level: card.level,
+                  category: card.gender && test ? "gender" : "vocab",
+                  prompt: card.english,
+                  userAnswer:
+                    card.gender && test
+                      ? "Article not recalled"
+                      : "Not recalled",
+                  correctAnswer: spokenTerm(card),
+                  ruleNote:
+                    caseHint(card) ||
+                    card.exampleDe ||
+                    "Recall the German word with its article, if applicable.",
+                  right: rating >= 3,
+                },
+              ],
+              stamp,
+            ),
       schedules: {
-        ...schedules,
+        ...current.schedules,
         [card.id]: scheduleCard(schedule, rating, today),
       },
-      dailyNewCounts: isNewCard(schedules[card.id])
-        ? { ...progress.dailyNewCounts, [today]: studied + 1 }
-        : progress.dailyNewCounts,
+      dailyNewCounts: isNewCard(current.schedules[card.id])
+        ? {
+            ...current.dailyNewCounts,
+            [today]: (current.dailyNewCounts[today] ?? 0) + 1,
+          }
+        : current.dailyNewCounts,
       dailyReviewCounts: {
-        ...progress.dailyReviewCounts,
-        [today]: reviewed + 1,
+        ...current.dailyReviewCounts,
+        [today]: (current.dailyReviewCounts[today] ?? 0) + 1,
       },
-    });
+    }));
     setRevealed("");
     setAdvance(({ turn }) => ({
       turn: turn + 1,

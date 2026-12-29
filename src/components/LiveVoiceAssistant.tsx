@@ -30,7 +30,7 @@ export default function LiveVoiceAssistant({
 }: {
   visible?: boolean;
 }) {
-  const { level, setLevel, scenario, setScenario, language, signedIn, voice } =
+  const { level, setLevel, scenario, setScenario, language, signedIn, voice, weakSpots } =
     useVoiceSession();
   const {
     status,
@@ -121,7 +121,7 @@ export default function LiveVoiceAssistant({
             {idle ? (
               <button
                 className="save"
-                onClick={() => void connect(level, scenario, language)}
+                onClick={() => void connect(level, scenario, language, weakSpots)}
               >
                 <Phone size={17} />
                 Start voice session

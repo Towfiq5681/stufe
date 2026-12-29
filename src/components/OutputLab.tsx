@@ -264,6 +264,7 @@ function Exercise({
           <Grader
             key={userEmail ?? "guest"}
             promptId={p.id}
+            level={p.level}
             text={text}
             signedIn={!!userEmail}
           />

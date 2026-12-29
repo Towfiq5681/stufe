@@ -29,6 +29,7 @@ import {
   getPaceStatus,
 } from "@/lib/curriculum-plan";
 import { useProgress } from "@/lib/use-progress";
+import { activeMistakes, categories, countsFor } from "@/lib/mistakes";
 import DailyChecklist from "@/components/DailyChecklist";
 import CefrTimeline from "@/components/CefrTimeline";
 
@@ -43,6 +44,8 @@ export default function Today({ lessons }: { lessons: typeof course }) {
     );
   const { today, progress } = state;
   const { startDate, dailyGoal, completed } = progress;
+  const active = activeMistakes(progress.mistakes);
+  const top = [...countsFor(active)].sort((a, b) => b[1] - a[1])[0]?.[0];
   const next = lessons.find((l) => !progress.completedLessonIds.includes(l.id));
   const ready = stages.filter(({ level }) => {
     const stage = lessons.filter((l) => l.level === level);
@@ -162,6 +165,24 @@ export default function Today({ lessons }: { lessons: typeof course }) {
             <ArrowRight size={16} />
           </Link>
         ))}
+        <Link className="weak-link" href="/review?tab=mistakes">
+          <span>
+            <strong>Weak spots</strong>
+            <small>
+              {active.length
+                ? active.length +
+                  " active mistake" +
+                  (active.length === 1 ? "" : "s") +
+                  " · Top: " +
+                  categories[top]
+                : "No active mistakes"}
+            </small>
+          </span>
+          <span>
+            {active.length ? "Drill mistakes" : "Fehlerbuch"}{" "}
+            <ArrowRight size={16} />
+          </span>
+        </Link>
       </section>
       <DailyChecklist
         reviewed={progress.dailyReviewCounts[today] ?? 0}

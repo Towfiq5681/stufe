@@ -1,4 +1,5 @@
 "use client";
+import { capture, type Attempt } from "@/lib/mistakes";
 import { Switch } from "./SegmentedControl";
 import type { DrillMode } from "@/data/lessons/pipeline";
 import type { CEFRLevel } from "@/types/learning";
@@ -24,10 +25,12 @@ export default function GrammarDrills({
   );
   const { state, update } = useProgress();
   if (!state) return null;
-  function record(right: boolean) {
+  function record(attempts: Attempt[]) {
+    const right = attempts.every((a) => a.right);
     const day = localDate();
-    update((p) => ({
+    update((p, stamp) => ({
       ...p,
+      mistakes: capture(p.mistakes, attempts, stamp),
       grammarStats: {
         attempted: p.grammarStats.attempted + 1,
         correct: p.grammarStats.correct + Number(right),
