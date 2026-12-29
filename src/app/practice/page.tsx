@@ -5,7 +5,7 @@ import { useSlidingIndicator } from "@/lib/use-sliding-indicator";
 import { useSearchParams } from "next/navigation";
 import { stages } from "@/lib/curriculum-plan";
 import { examModules, type ExamModule } from "@/types/learning";
-import { Suspense, useState } from "react";
+import { Suspense, useLayoutEffect, useState } from "react";
 import { useProgress } from "@/lib/use-progress";
 import GrammarDrills from "@/components/GrammarDrills";
 import ReadingListeningLab from "@/components/ReadingListeningLab";
@@ -53,6 +53,42 @@ function PracticeTabs({ exam }: { exam?: ExamModule }) {
   const [live, setLive] = useState(true);
   const [tab, setTab] = useState(initialTab);
   const tabList = useSlidingIndicator(tab);
+  useLayoutEffect(() => {
+    const bar = tabList.current;
+    const selected = bar?.querySelector('[aria-selected="true"]');
+    if (!bar || !selected) return;
+
+    const updateEdges = () => {
+      const remaining = bar.scrollWidth - bar.clientWidth - bar.scrollLeft;
+      bar.toggleAttribute("data-more-left", bar.scrollLeft > 1);
+      bar.toggleAttribute("data-more-right", remaining > 1);
+    };
+    const center = () => {
+      if (
+        bar.clientWidth < bar.scrollWidth &&
+        matchMedia("(width < 640px)").matches
+      ) {
+        selected.scrollIntoView({
+          inline: "center",
+          block: "nearest",
+          behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+            ? "auto"
+            : "smooth",
+        });
+      }
+      updateEdges();
+    };
+    // Observe layout changes independently of manual swipes.
+    const observer = new ResizeObserver(center);
+    observer.observe(bar);
+    observer.observe(selected);
+    bar.addEventListener("scroll", updateEdges, { passive: true });
+    return () => {
+      observer.disconnect();
+      bar.removeEventListener("scroll", updateEdges);
+    };
+  }, [tab, tabList]);
+
   const { state, update, unsaved, userEmail } = useProgress();
   return (
     <>
@@ -84,7 +120,9 @@ function PracticeTabs({ exam }: { exam?: ExamModule }) {
                       : (i + tabs.length + (e.key === "ArrowRight" ? 1 : -1)) %
                         tabs.length;
                 setTab(next);
-                document.getElementById("mode-" + next)?.focus();
+                document
+                  .getElementById("mode-" + next)
+                  ?.focus({ preventScroll: true });
               }
             }}
           >

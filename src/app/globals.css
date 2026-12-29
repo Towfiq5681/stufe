@@ -159,7 +159,8 @@ nav a[aria-current] {
 .workspace {
   width: 89%;
   max-width: 960px;
-  padding: clamp(36px, 5vh, 64px) 0 110px;
+  /* Reserve the floating control, its inset and a clear focus margin. */
+  padding: clamp(36px, 5vh, 64px) 0 calc(112px + env(safe-area-inset-bottom, 0px));
 }
 h1,
 h2 {
@@ -307,7 +308,7 @@ select {
   translate: -50% 0;
   padding: 6px 12px;
   background: var(--ink-primary);
-  color: var(--bg-surface);
+  color: var(--bg-canvas);
   font-size: 13px;
   font-weight: 650;
   font-variant-numeric: tabular-nums;
@@ -577,7 +578,7 @@ dialog select {
     padding: 8px 0;
   }
   .workspace {
-    padding: 19px 0 calc(95px + env(safe-area-inset-bottom, 0px));
+    padding-top: 19px;
   }
 }
 @media (max-width: 700px) {
@@ -1189,7 +1190,14 @@ kbd {
   margin-top: 7px;
   font-weight: 650;
 }
-.modules [data-status="pass"] {
+.modules .module-score:is([data-status="pass"], [data-status="fail"]) {
+  justify-self: start;
+  padding: 3px 8px;
+  border-radius: 12px;
+  background: var(--alert-soft);
+}
+.modules .module-score[data-status="pass"] {
+  background: var(--mastered-soft);
   color: var(--state-mastered);
 }
 .modules [data-status="fail"],
@@ -1269,7 +1277,7 @@ kbd {
   padding: 6px 10px;
   border-radius: 7px;
 }
-.attempts button:is(:hover, :focus-visible) {
+.attempts button:is(:hover, :focus-visible, :active) {
   background: var(--alert-soft);
   color: var(--alert-text);
   border-color: var(--alert-text);
@@ -1929,14 +1937,6 @@ kbd {
   }
 }
 @media (max-width: 540px) {
-  .practice-tabs[aria-label="Practice modes"] {
-    justify-content: space-between;
-    gap: 4px;
-  }
-  .practice-tabs[aria-label="Practice modes"] button {
-    padding-inline: 0;
-    font-size: clamp(11px, 3.35vw, 14px);
-  }
   .output-lab .review-tools {
     margin: 16px 0;
   }
@@ -2130,19 +2130,6 @@ kbd {
   }
   .ai-tutor select {
     padding-inline: 6px;
-  }
-}
-@media (max-width: 465px) {
-  .practice-tabs[aria-label="Practice modes"] {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 0;
-  }
-  .practice-tabs[aria-label="Practice modes"] button {
-    font-size: 13px;
-    line-height: 1.4;
-    padding: 8px 4px;
-    text-wrap: balance;
   }
 }
 
@@ -2584,7 +2571,7 @@ body:has(#voice-drawer[open]) {
   margin-top: 14px;
 }
 @media (min-width: 768px) and (max-width: 1023px) {
-  .workspace { width: 94%; padding-bottom: 120px; }
+  .workspace { width: 94%; }
   .voice-shortcut { right: auto; left: 32px; bottom: 116px; }
   aside { overflow-y: auto; }
   @media (max-height: 640px) {
@@ -2596,9 +2583,6 @@ body:has(#voice-drawer[open]) {
   .voice-shortcut {
     bottom: calc(80px + env(safe-area-inset-bottom, 0px));
     right: 16px;
-  }
-  .workspace {
-    padding-bottom: calc(178px + env(safe-area-inset-bottom, 0px));
   }
   #voice-drawer {
     inset: auto 0 0;
@@ -2892,9 +2876,6 @@ body:has(#voice-drawer[open]) {
       right: 7px;
       bottom: calc(8px + env(safe-area-inset-bottom, 0px));
     }
-    & .workspace {
-      padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px));
-    }
   }
   .preview-actions {
     padding-right: 0;
@@ -2923,13 +2904,26 @@ button, .save, nav a, .task, .box, .topics label, .task strong, .status-dot {
 button:enabled:active:not(.voice-shortcut), a.save:active {
   transform: scale(.985);
 }
-:is(button, a, select, textarea, input):focus-visible,
+:is(button, a, summary, label, select, textarea, input, [role="button"]) {
+  touch-action: manipulation;
+}
+:is(button, a, summary, select, textarea, input):focus-visible,
 .topics label:has(input:focus-visible) {
   outline: 2px solid var(--accent-primary);
   outline-offset: 2px;
 }
 @media (max-width: 767px) {
-  button, .save, .topics label, select { min-height: 40px; }
+  button, .save, .topics label, select, summary, .stage-resources a,
+  main label:has(input[type="checkbox"]) { min-height: 40px; }
+  main :is(.ai-link, .studio-generator a, .module-work a) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+  }
+  main :is(.speaker, .deck-actions button, .timer-controls button) {
+    min-width: 40px;
+    min-height: 40px;
+  }
   .drawer-body header button { width: 40px; }
 }
 .lab-bar select {

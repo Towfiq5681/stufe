@@ -73,7 +73,7 @@
 .gym-bank button,
 .gym-slot button,
 .gym-letters button {
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--checkbox-border);
   background: var(--bg-surface);
   color: var(--ink-primary);
   font-size: 16px;
@@ -128,7 +128,7 @@
   width: 100%;
   background: var(--bg-surface);
   color: var(--ink-primary);
-  border: 1px solid var(--checkbox-border);
+  border: 1px solid color-mix(in srgb, var(--ink-secondary) 78%, var(--bg-surface));
   border-radius: 10px;
   min-height: 46px;
   padding: 8px 12px;
@@ -144,9 +144,21 @@
 }
 .gym [data-result="correct"]:is(.gym-field, .gym-slot) {
   color: var(--state-mastered);
+  --result-bg: var(--mastered-soft);
 }
 .gym [data-result="wrong"]:is(.gym-field, .gym-slot) {
   color: var(--alert-text);
+  --result-bg: var(--alert-soft);
+}
+.gym-field[data-result] p, .gym .gym-slot[data-result] button {
+  color: inherit;
+  background: var(--result-bg);
+  border-color: currentColor;
+}
+.gym-field[data-result] p {
+  width: fit-content;
+  border-radius: 6px;
+  padding: 4px 8px;
 }
 .gym-field[data-result] input,
 .gym-slot[data-result] {

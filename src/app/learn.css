@@ -34,7 +34,7 @@
   background: var(--accent-faint);
   border: 1px solid var(--accent-border);
 }
-.apply-lesson .study-links a:not(.gate-link):hover {
+.apply-lesson .study-links a:not(.gate-link):is(:hover, :focus-visible, :active) {
   background: var(--accent-soft);
   border-color: var(--accent-primary);
 }

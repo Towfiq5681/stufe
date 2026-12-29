@@ -86,6 +86,8 @@
 }
 .studio-reader h2 {
   margin: 12px 0 20px;
+  padding-left: 12px;
+  border-left: 3px solid var(--state-mastered);
   font-size: clamp(22px, 3vw, 30px);
   scroll-margin-top: 64px;
 }
@@ -182,9 +184,7 @@
   justify-content: center;
   flex-shrink: 0;
   width: 32px;
-  min-width: 32px;
   height: 32px;
-  min-height: 32px;
   padding: 0;
   vertical-align: middle;
   margin-left: 6px;
@@ -197,7 +197,29 @@
   color: var(--alert-text);
   margin-top: 10px;
 }
-@media (max-width: 960px) {
+@media (width < 640px) {
+  .practice-tabs[aria-label="Practice modes"] {
+    flex-wrap: nowrap;
+    gap: 18px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    padding: 4px 5px;
+    /* Transparent edges reveal the underlying canvas in either theme. */
+    mask-image: linear-gradient(to right, transparent, black var(--fade-left, 0px),
+      black calc(100% - var(--fade-right, 0px)), transparent);
+  }
+  .practice-tabs[data-more-left] { --fade-left: 24px; }
+  .practice-tabs[data-more-right] { --fade-right: 24px; }
+  .practice-tabs[aria-label="Practice modes"] button {
+    flex: none;
+    min-height: 44px;
+    white-space: nowrap;
+    font-size: 14px;
+    padding: 10px 2px;
+  }
+}
+@media (min-width: 640px) and (max-width: 960px) {
   .practice-tabs[aria-label="Practice modes"] {
     display: grid;
     gap: 0 4px;
@@ -253,7 +275,7 @@
   width: 3px;
   background: var(--accent-primary);
   border-radius: 2px;
-  opacity: .5;
+  opacity: .78;
   transform: scaleY(.16);
 }
 .equalizer[data-speaking="true"] i { opacity: 1; }
