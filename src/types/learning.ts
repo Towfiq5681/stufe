@@ -12,6 +12,9 @@ export const goals = [45, 90, 120, 150, 180] as const;
 export const examModules = ["Lesen", "Hören", "Schreiben", "Sprechen"] as const;
 export type ExamModule = (typeof examModules)[number];
 export type ExamAttempt = {
+  level: CEFRLevel;
+  source: "manual" | "mock";
+  passed: boolean;
   id: string;
   module: ExamModule;
   date: string;

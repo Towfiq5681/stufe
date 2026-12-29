@@ -17,6 +17,8 @@ import type {
   AudioReply,
 } from "@/lib/ai-schema";
 
+type WritingRequest = { mode: "grade_writing"; promptId: string; draft: string };
+export async function requestAi(input: WritingRequest): Promise<Grade>;
 export async function requestAi(
   input: Extract<AiInput, { mode: "grade" }>,
 ): Promise<Grade>;
@@ -38,7 +40,7 @@ export async function requestAi(
 export async function requestAi(
   input: Extract<AiInput, { mode: "generate_passage" }>,
 ): Promise<import("@/lib/passage").Passage>;
-export async function requestAi(input: AiInput) {
+export async function requestAi(input: AiInput | WritingRequest) {
   if (input.mode === "tutor") {
     input = { ...input, history: input.history.slice(-10) };
     while (input.history.length && JSON.stringify(input).length > 3000)

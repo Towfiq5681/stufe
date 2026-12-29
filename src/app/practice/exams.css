@@ -1,0 +1,209 @@
+.exam-tools,
+.exam-line,
+.exam-time {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.exam-tools .gym-switch button {
+  font-size: 13px;
+  padding-inline: 11px;
+}
+.exam-run {
+  margin-top: 20px;
+  padding: clamp(16px, 3vw, 32px);
+  scroll-margin-top: 80px;
+  overflow-wrap: anywhere;
+}
+.exam-run .save,
+.exam-run .reset {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: center;
+  font-size: 14px;
+  margin: 0;
+  min-height: 40px;
+  width: auto;
+}
+.exam-run .reset {
+  padding: 8px 12px;
+}
+.exam-run > p,
+.exam-run small,
+.exam-player {
+  font-size: 14px;
+  color: var(--ink-secondary);
+}
+.exam-run > p,
+.exam-run h3 {
+  margin-top: 14px;
+}
+.exam-run h3 {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.45;
+  margin-bottom: 12px;
+}
+.exam-time {
+  position: sticky;
+  top: 8px;
+  z-index: 2;
+  margin: 16px 0;
+  background: var(--accent-soft);
+  color: var(--accent-primary);
+  font-weight: 650;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 14px;
+}
+.exam-time b {
+  font-size: 18px;
+}
+.exam-run button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.exam-part,
+.exam-output {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 32px;
+  margin: 20px 0;
+  padding: 14px 0;
+  border-block: 1px solid var(--border-subtle);
+}
+.exam-part article {
+  align-self: start;
+  line-height: 1.75;
+}
+.exam-part:not(.blind) article {
+  position: sticky;
+  top: 78px;
+  max-height: 70vh;
+  overflow: auto;
+}
+.exam-text p + p {
+  margin-top: 10px;
+}
+.exam-part.blind,
+.exam-output {
+  display: block;
+}
+.exam-part.blind > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 24px;
+}
+.exam-part fieldset {
+  min-width: 0;
+  margin: 14px 0 24px;
+}
+.exam-part legend {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.55;
+  margin-bottom: 10px;
+}
+.exam-part label {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  line-height: 1.5;
+  font-size: 15px;
+  cursor: pointer;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  margin-bottom: 6px;
+}
+.exam-part label:has(:checked) {
+  border-color: var(--accent-primary);
+  background: var(--accent-faint);
+}
+.exam-part input {
+  accent-color: var(--accent-primary);
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+.exam-proof {
+  font-size: 14px;
+  line-height: 1.6;
+  margin-top: 12px;
+}
+.exam-proof p {
+  margin: 6px 0;
+}
+.exam-proof mark {
+  background: var(--accent-soft);
+  color: var(--accent-primary);
+  font-weight: 600;
+}
+.exam-run [data-right="true"] {
+  color: var(--state-mastered);
+}
+.exam-run [data-right="false"],
+.exam-run [role="alert"] {
+  color: var(--alert-text);
+}
+.exam-line + .exam-line,
+.exam-output .exam-line {
+  margin-top: 12px;
+}
+.exam-output p,
+.exam-output li {
+  line-height: 1.7;
+}
+.exam-output ul {
+  list-style: disc;
+  padding-left: 20px;
+  margin: 12px 0 20px;
+}
+.exam-output label {
+  font-size: 14px;
+  font-weight: 600;
+}
+.exam-output textarea,
+.exam-output input {
+  display: block;
+  background: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-size: 16px;
+  font-weight: 450;
+  line-height: 1.6;
+  border: 1px solid var(--checkbox-border);
+  border-radius: 10px;
+  padding: 10px;
+  margin: 8px 0;
+  width: 100%;
+}
+.exam-output input {
+  width: 110px;
+}
+@media (max-width: 1050px) {
+  .exam-part,
+  .exam-part.blind > div {
+    display: block;
+  }
+  .exam-part:not(.blind) article {
+    position: static;
+    max-height: none;
+  }
+}
+@media (max-width: 767px) {
+  .exam-tools .gym-switch button {
+    font-size: 12px;
+    flex: 1 1 auto;
+    padding-inline: 4px;
+  }
+  .exam-time {
+    top: 68px;
+  }
+  .exam-run .exam-line {
+    font-size: 14px;
+  }
+}

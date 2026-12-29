@@ -257,7 +257,14 @@ export function parse(json: string): {
     examAttempts.some(
       (a) =>
         !record(a) ||
-        Object.keys(a).length !== ("id" in a ? 4 : 3) ||
+        Object.keys(a).some(
+          key => !["id", "level", "source", "passed", "module", "date", "score"].includes(key),
+        ) ||
+        (("level" in a || "source" in a || "passed" in a) &&
+          ((a.level !== "A1" && a.level !== "A2" && a.level !== "B1" && a.level !== "B2") ||
+            (a.source !== "mock" && a.source !== "manual") ||
+            typeof a.score !== "number" ||
+            a.passed !== (a.score >= 60))) ||
         !examModules.some((m) => m === a.module) ||
         !validDate(a.date) ||
         !count(a.score) ||
@@ -306,6 +313,10 @@ export function parse(json: string): {
     data.updatedAt === undefined;
   const attemptIds = new Set<string>();
   for (const attempt of examAttempts) {
+    if (!("level" in attempt)) {
+      Object.assign(attempt, { level: "B2", source: "manual", passed: attempt.score >= 60 });
+      migrated = true;
+    }
     if (!("id" in attempt)) {
       attempt.id = crypto.randomUUID();
       migrated = true;

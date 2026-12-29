@@ -1,4 +1,7 @@
 "use client";
+import MockExamRunner from "./MockExamRunner";
+import { mocks } from "@/data/mock-exams";
+import type { CEFRLevel } from "@/types/learning";
 import { useEffect, useState } from "react";
 import { ArrowUpRight, Pause, Play, RotateCcw } from "lucide-react";
 import {
@@ -142,6 +145,9 @@ function LogForm({
         log({
           id: crypto.randomUUID(),
           module: name,
+          level: "B2",
+          source: "manual",
+          passed: score >= 60,
           date: String(new FormData(e.currentTarget).get("date")),
           score,
         });
@@ -198,12 +204,14 @@ function LogForm({
   );
 }
 export default function ExamSimulator({
+  active,
   initialModule = "Lesen",
   today,
   attempts,
   remove,
   log,
 }: {
+  active: boolean;
   initialModule?: ExamModule;
   today: string;
   attempts: ExamAttempt[];
@@ -211,8 +219,13 @@ export default function ExamSimulator({
   log: (attempt: ExamAttempt) => void;
 }) {
   const [name, setName] = useState<ExamModule>(initialModule);
+  const [level, setLevel] = useState<CEFRLevel>("B2");
+  const [manual, setManual] = useState(false);
+  const [running, setRunning] = useState(false);
+  const mock = mocks[level];
   // Stable sorting preserves the most recent entry first for ties.
-  const history = [...attempts]
+  const history = attempts
+    .filter((a) => a.level === level)
     .reverse()
     .sort((a, b) => b.date.localeCompare(a.date));
   const results = examModules.map((module) => ({
@@ -223,9 +236,46 @@ export default function ExamSimulator({
   const spec = specs[name];
   return (
     <section className="exam">
+      <div className="exam-tools">
+        <div role="group" className="gym-switch" aria-label="Exam format">
+          <button
+            disabled={running}
+            aria-pressed={!manual}
+            onClick={() => setManual(false)}
+          >
+            Interactive mock
+          </button>
+          <button
+            disabled={running}
+            aria-pressed={manual}
+            onClick={() => {
+              setLevel("B2");
+              setManual(true);
+            }}
+          >
+            Official PDF timer &amp; logger
+          </button>
+        </div>
+        {!manual && (
+          <div className="gym-switch" role="group" aria-label="Exam level">
+            {(["A1", "A2", "B1", "B2"] as const).map((l, i) => (
+              <button
+                key={l}
+                aria-pressed={level === l}
+                disabled={running}
+                onClick={() => setLevel(l)}
+              >
+                {[l, l, "B1 Gate", "B2 Exam"][i]}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
       <div className="mock-header">
         <div>
-          <h2>Goethe-Zertifikat B2</h2>
+          <h2>
+            {mock.title} · {manual ? "PDF practice" : "Practice mock"}
+          </h2>
           <p>
             Each module needs <span className="num">60/100</span>. The latest
             dated score counts.
@@ -241,11 +291,17 @@ export default function ExamSimulator({
           <button
             key={module}
             aria-pressed={name === module}
+            disabled={running}
             onClick={() => setName(module)}
           >
             <strong>{module}</strong>
             <span className="num">
-              {module === "Sprechen" ? "15 + 15" : specs[module].minutes} min
+              {module === "Sprechen" && level === "B2"
+                ? "15 + 15"
+                : manual
+                  ? specs[module].minutes
+                  : mock.minutes[module]}{" "}
+              min
             </span>
             <span
               className="module-score"
@@ -263,32 +319,50 @@ export default function ExamSimulator({
           </button>
         ))}
       </div>
-      <section className="panel module-work">
-        <div>
-          <h2>
-            {name}{" "}
-            <span className="text-secondary font-medium">· {spec.english}</span>
-          </h2>
-          <p className="num text-sm text-secondary mt-2">{spec.task}</p>
-          <ModuleClock key={name} name={name} />
-          <a
-            className="inline-flex gap-1 items-center text-accent font-semibold text-sm"
-            href="https://www.goethe.de/de/spr/prf/ueb/pb2.html"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Official practice materials <ArrowUpRight size={16} />
-          </a>
-        </div>
-        <LogForm key={name} name={name} today={today} log={log} />
-      </section>
+      {!manual ? (
+        <MockExamRunner
+          key={level + name}
+          level={level}
+          name={name}
+          active={active}
+          onRunning={setRunning}
+          log={log}
+        />
+      ) : (
+        <section className="panel module-work">
+          <div>
+            <h2>
+              {name}{" "}
+              <span className="text-secondary font-medium">
+                · {spec.english}
+              </span>
+            </h2>
+            <p className="num text-sm text-secondary mt-2">{spec.task}</p>
+            <ModuleClock key={name} name={name} />
+            <a
+              className="inline-flex gap-1 items-center text-accent font-semibold text-sm"
+              href="https://www.goethe.de/de/spr/prf/ueb/pb2.html"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Official practice materials <ArrowUpRight size={16} />
+            </a>
+          </div>
+          <LogForm key={name} name={name} today={today} log={log} />
+        </section>
+      )}
       {history.length > 0 && (
         <section className="panel attempts">
           <h2>Attempt history</h2>
-          {history.map(({ id, date, module, score }) => (
+          {history.map(({ id, date, module, score, source }) => (
             <div key={id}>
               <time className="num">{date}</time>
-              <b>{module}</b>
+              <b>
+                {module}
+                <small className="block text-secondary">
+                  {level} · {source}
+                </small>
+              </b>
               <span className="num">{score}/100</span>
               <span>{score >= 60 ? "Pass" : "Retake needed"}</span>
               <button

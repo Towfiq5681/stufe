@@ -1,4 +1,5 @@
 "use client";
+import "./exams.css";
 import "./gym.css";
 import { useSearchParams } from "next/navigation";
 import { examModules, type ExamModule } from "@/types/learning";
@@ -16,7 +17,7 @@ const tabs = [
   "Grammar drills",
   "Output lab",
   "AI tutor",
-  "Goethe B2 exam",
+  "Exams",
   "Read & Listen",
 ];
 export default function Practice() {
@@ -128,22 +129,22 @@ function PracticeTabs({ exam }: { exam?: ExamModule }) {
             hidden={tab !== 3}
           >
             <ExamSimulator
+              key={userEmail ?? "guest"}
+              active={tab === 3}
               initialModule={exam}
               today={state.today}
               attempts={state.progress.examAttempts}
               remove={(id) =>
-                update({
-                  ...state.progress,
-                  examAttempts: state.progress.examAttempts.filter(
-                    (attempt) => attempt.id !== id,
-                  ),
-                })
+                update((p) => ({
+                  ...p,
+                  examAttempts: p.examAttempts.filter((a) => a.id !== id),
+                }))
               }
               log={(attempt) =>
-                update({
-                  ...state.progress,
-                  examAttempts: [...state.progress.examAttempts, attempt],
-                })
+                update((p) => ({
+                  ...p,
+                  examAttempts: [...p.examAttempts, attempt],
+                }))
               }
             />
           </div>

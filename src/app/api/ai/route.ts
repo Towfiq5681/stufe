@@ -10,6 +10,7 @@ import {
   generatedDrills,
   generatedCards,
 } from "@/lib/ai-schema";
+import { writingTasks } from "@/data/mock-exams";
 import { outputPrompts } from "@/data/output-prompts";
 
 const generationRules =
@@ -141,7 +142,9 @@ export async function POST(request: Request) {
       body.length > 3000
     )
       return error(400, "Send at most 3,000 characters.");
-    const parsed = aiInput.safeParse(raw);
+    const parsed = aiInput.safeParse(
+      raw?.mode === "grade_writing" ? { ...raw, mode: "grade" } : raw,
+    );
     if (!parsed.success)
       return error(
         400,
@@ -171,7 +174,7 @@ export async function POST(request: Request) {
     input.mode === "grade"
       ? outputPrompts.find(
           (p) => p.mode === "writing" && p.id === input.promptId,
-        )
+        ) ?? writingTasks.find((p) => p.id === input.promptId)
       : undefined;
   if (
     input.mode === "grade" &&
