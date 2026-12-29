@@ -12,7 +12,14 @@ const limit = 150;
 const line = z.string().trim().min(1).max(1200);
 const entry = z.strictObject({
   id: z.string().min(1).max(2400),
-  source: z.enum(["flashcard", "grammar", "sentence", "verb", "ai_grader"]),
+  source: z.enum([
+    "flashcard",
+    "grammar",
+    "sentence",
+    "verb",
+    "ai_grader",
+    "dictation",
+  ]),
   category: z.enum([
     "gender",
     "case",

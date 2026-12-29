@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Reveal from "./Reveal";
 import Disclosure from "./Disclosure";
 import { Levels, Switch } from "./SegmentedControl";
@@ -28,15 +29,47 @@ import Speaker from "./Speaker";
 const levels = ["A1", "A2", "B1", "B2"] as const;
 type Level = (typeof levels)[number];
 
-export default function ReadingListeningLab({
-  active,
-  initialLevel,
-  passageId,
-}: {
+const DictationLab = dynamic(() => import("./DictationLab"));
+const ShadowingLab = dynamic(() => import("./ShadowingLab"));
+const modes = {
+  passages: "Passages",
+  dictation: "Dictation",
+  shadowing: "Shadowing",
+} as const;
+type Props = {
   active: boolean;
   initialLevel?: Level;
   passageId: string | null;
-}) {
+};
+export default function ReadingListeningLab({
+  initialMode,
+  ...props
+}: Props & { initialMode: keyof typeof modes }) {
+  const [mode, setMode] = useState(initialMode);
+  return (
+    <>
+      <div className="listen-modes">
+        <Switch
+          label="Listening mode"
+          items={["passages", "dictation", "shadowing"] as const}
+          caption={(m) => modes[m]}
+          value={mode}
+          change={setMode}
+        />
+      </div>
+      <div hidden={mode !== "passages"}>
+        <PassageLab {...props} active={props.active && mode === "passages"} />
+      </div>
+      {mode === "dictation" && (
+        <DictationLab active={props.active} initialLevel={props.initialLevel} />
+      )}
+      {mode === "shadowing" && (
+        <ShadowingLab active={props.active} initialLevel={props.initialLevel} />
+      )}
+    </>
+  );
+}
+function PassageLab({ active, initialLevel, passageId }: Props) {
   const { state, userEmail } = useProgress();
   const [extra, setExtra] = useState<Passage[]>([]);
   const [current, select] = useState(
@@ -392,7 +425,8 @@ function Study({
           </div>
         )}
         <Reveal open={!hidden && english}>
-          <div className="studio-copy translation">{p.englishSummary}</div></Reveal>
+          <div className="studio-copy translation">{p.englishSummary}</div>
+        </Reveal>
       </article>
       <section className="panel studio-check">
         <div className="studio-row">
@@ -468,7 +502,10 @@ function Study({
           </div>
         )}
       </section>
-      <Disclosure className="panel studio-glossary" title={"Glossary · "+p.glossary.length+" words"}>
+      <Disclosure
+        className="panel studio-glossary"
+        title={"Glossary · " + p.glossary.length + " words"}
+      >
         {p.glossary.map((word) => {
           const draft = { ...word, level: p.level };
           const key = cardKey(draft);

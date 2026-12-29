@@ -24,6 +24,7 @@ export type ExamAttempt = {
 export type GrammarStats = { attempted: number; correct: number };
 export type UserProgress = {
   mistakes: MistakeEntry[];
+  shadowingCounts: Record<string, number>;
   version: 3;
   dailyListeningCounts: Record<string,number>;
   completedPassageIds: string[];

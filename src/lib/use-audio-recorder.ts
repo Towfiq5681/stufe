@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 type Clip = {
   audioUrl: string;
@@ -45,7 +45,11 @@ function release(stream: MediaStream) {
   stream.getTracks().forEach((track) => track.stop());
 }
 
-export function useAudioRecorder(active: boolean) {
+export function useAudioRecorder(
+  active: boolean,
+  limitMs = recordingLimitMs,
+  localOnly = false,
+) {
   const [phase, setPhase] = useState<
     "idle" | "opening" | "recording" | "encoding"
   >("idle");
@@ -58,16 +62,16 @@ export function useAudioRecorder(active: boolean) {
   const url = useRef("");
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const started = useRef(0);
-  function stop() {
+  const stop = useCallback(() => {
     const device = recorder.current;
     if (!device) return;
     recorder.current = null;
     clearTimeout(timer.current);
-    setElapsed(Math.min(recordingLimitMs, Date.now() - started.current));
+    setElapsed(Math.min(limitMs, Date.now() - started.current));
     setPhase("encoding");
     if (device.state !== "inactive") device.stop();
     release(device.stream);
-  }
+  }, [limitMs]);
   function cancelOpening() {
     if (!opening.current) return;
     generation.current++;
@@ -91,7 +95,7 @@ export function useAudioRecorder(active: boolean) {
       cancelOpening();
       stop();
     };
-  }, [active]);
+  }, [active, stop]);
   useEffect(
     () => () => {
       generation.current++;
@@ -165,6 +169,12 @@ export function useAudioRecorder(active: boolean) {
           return fail();
         const blob = new Blob(chunks, { type: mimeType });
         if (!blob.size) return fail();
+        if (localOnly) {
+          url.current = URL.createObjectURL(blob);
+          setClip({ audioUrl: url.current, audioBase64: "", mimeType });
+          setPhase("idle");
+          return;
+        }
         const upload =
           blob.size > maxAudioBytes
             ? await compactSpeech(blob).catch(() => null)
@@ -191,7 +201,7 @@ export function useAudioRecorder(active: boolean) {
       setPhase("recording");
       function tick() {
         const ms = Date.now() - started.current;
-        if (ms >= recordingLimitMs) {
+        if (ms >= limitMs) {
           stop();
           return;
         }

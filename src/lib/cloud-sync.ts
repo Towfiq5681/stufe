@@ -54,6 +54,13 @@ export function mergeStudyHistory(base: UserProgress, other: UserProgress) {
     ...base.completedPassageIds,
     ...other.completedPassageIds,
   ]);
+  const shadowingCounts = { ...base.shadowingCounts };
+  for (const [line, count] of Object.entries(other.shadowingCounts)) {
+    if ((shadowingCounts[line] ?? 0) < count) {
+      shadowingCounts[line] = count;
+      changed = true;
+    }
+  }
   const dailyListeningCounts = { ...base.dailyListeningCounts };
   for (const [date, count] of Object.entries(other.dailyListeningCounts)) {
     if ((dailyListeningCounts[date] ?? 0) < count) {
@@ -71,6 +78,7 @@ export function mergeStudyHistory(base: UserProgress, other: UserProgress) {
     ...base,
     mistakes,
     dailyListeningCounts,
+    shadowingCounts,
     completedPassageIds: [...passages].sort(),
     outputDrafts: drafts,
     completedLessonIds: [...completed].sort(),

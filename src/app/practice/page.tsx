@@ -241,6 +241,9 @@ function PracticeTabs({ exam }: { exam?: ExamModule }) {
             hidden={tab !== 4}
           >
             <ReadingListeningLab
+              initialMode={
+                mode === "dictation" || mode === "shadowing" ? mode : "passages"
+              }
               initialLevel={initialTab === 4 ? level : undefined}
               passageId={params.get("passage")}
               active={tab === 4}

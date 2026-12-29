@@ -68,6 +68,7 @@ export function hasHistory(p: UserProgress) {
         p.dailyNewCounts,
         p.dailyNewExtras,
         p.dailyListeningCounts,
+        p.shadowingCounts,
         p.dailyGrammarCounts,
         p.outputDrafts,
         p.dailyOutputCounts,
@@ -103,6 +104,11 @@ function record(v: unknown): v is Record<string, unknown> {
 }
 function count(v: unknown): v is number {
   return typeof v === "number" && Number.isSafeInteger(v) && v >= 0;
+}
+function validShadowingCounts(value: unknown): value is Record<string, number> {
+  return record(value) && Object.entries(value).every(
+    ([id, n]) => /^shadowing-[ab][12]-0[1-6]$/.test(id) && count(n),
+  );
 }
 function dailyCounts(value: unknown): value is Record<string, number> {
   return (
@@ -276,8 +282,9 @@ export function parse(json: string): {
     throw Error("Invalid exam attempts");
   if (data.updatedAt !== undefined && !validTimestamp(data.updatedAt))
     throw Error("Invalid progress timestamp");
-  const { dailyListeningCounts = {}, completedPassageIds = [] } = data;
+  const { shadowingCounts = {}, dailyListeningCounts = {}, completedPassageIds = [] } = data;
   if (
+    !validShadowingCounts(shadowingCounts) ||
     !dailyCounts(dailyListeningCounts) ||
     !Array.isArray(completedPassageIds) ||
     new Set(completedPassageIds).size !== completedPassageIds.length ||
@@ -305,6 +312,7 @@ export function parse(json: string): {
     data.mistakes === undefined ||
     data.completedPassageIds === undefined ||
     data.dailyListeningCounts === undefined ||
+    data.shadowingCounts === undefined ||
     data.completedLessonIds === undefined ||
     data.lastLessonId === undefined ||
     data.outputDrafts === undefined ||
@@ -341,6 +349,7 @@ export function parse(json: string): {
       completedLessonIds,
       completedPassageIds,
       dailyListeningCounts,
+      shadowingCounts,
       lastLessonId,
       updatedAt: data.updatedAt ?? epoch,
       grammarStats: {
@@ -381,6 +390,7 @@ export function loadProgress(today = localDate()): UserProgress {
     completedLessonIds: [],
     completedPassageIds: [],
     dailyListeningCounts: {},
+    shadowingCounts: {},
     lastLessonId: null,
     ...initialPractice(),
     ...initialReview(),

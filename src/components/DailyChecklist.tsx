@@ -39,7 +39,7 @@ export default function DailyChecklist({
     vocab: [reviewed, "reviewed"],
     grammar: [drilled, "drilled"],
     output: [practiced, "practiced"],
-    listening: [listened, listened === 1 ? "passage" : "passages"],
+    listening: [listened, listened === 1 ? "session" : "sessions"],
   };
   const minutes = tasks.reduce(
     (sum, t) => sum + (checked.includes(t.id) ? t.minutes : 0),

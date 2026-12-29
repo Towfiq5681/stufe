@@ -109,7 +109,7 @@ function SmartFix({
             ? "Correct the German."
             : current.source === "verb"
               ? "Conjugate in the third person singular."
-              : current.source === "sentence"
+              : current.source === "sentence" || current.source === "dictation"
                 ? "Rebuild the German sentence."
                 : "Recall the German, including any article."}
       </p>
