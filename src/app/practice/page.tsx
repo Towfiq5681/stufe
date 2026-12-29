@@ -1,6 +1,7 @@
 "use client";
 import "./exams.css";
 import "./gym.css";
+import { useSlidingIndicator } from "@/lib/use-sliding-indicator";
 import { useSearchParams } from "next/navigation";
 import { stages } from "@/lib/curriculum-plan";
 import { examModules, type ExamModule } from "@/types/learning";
@@ -51,11 +52,18 @@ function PracticeTabs({ exam }: { exam?: ExamModule }) {
           : 0;
   const [live, setLive] = useState(true);
   const [tab, setTab] = useState(initialTab);
+  const tabList = useSlidingIndicator(tab);
   const { state, update, unsaved, userEmail } = useProgress();
   return (
     <>
       <h1>Practice</h1>
-      <div className="practice-tabs" role="tablist" aria-label="Practice modes">
+      <div
+        ref={tabList}
+        className="practice-tabs"
+        role="tablist"
+        aria-label="Practice modes"
+      >
+        <span aria-hidden className="sliding-indicator" />
         {tabs.map((name, i) => (
           <button
             key={name}

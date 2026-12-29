@@ -12,7 +12,8 @@ import { speakReply } from "@/lib/speech";
 import Speaker from "./Speaker";
 
 function AlphabetBoard({ letters }: { letters: NonNullable<Lesson["sections"][number]["alphabet"]> }) {
-  const [active, setActive] = useState<string>();
+  const [active, setActive] = useState<{letter:string;turn:number}>();
+  const turn = useRef(0);
   const [error, setError] = useState(false);
   const timer = useRef<number>(undefined);
   const current = useRef<SpeechSynthesisUtterance | null>(null);
@@ -27,7 +28,7 @@ function AlphabetBoard({ letters }: { letters: NonNullable<Lesson["sections"][nu
     current.current = null;
     const speech = speakReply(spokenText, "de", 0.9);
     setError(!speech);
-    setActive(speech ? letter : undefined);
+    setActive(speech ? {letter,turn:++turn.current} : undefined);
     if (!speech) return;
     current.current = speech;
     function finish() {
@@ -55,7 +56,8 @@ function AlphabetBoard({ letters }: { letters: NonNullable<Lesson["sections"][nu
       <div className="alphabet-grid" role="group" aria-label="German alphabet">
         {letters.map(([letter, name, spokenText]) => (
           <button type="button" key={letter} aria-label={`Hear German letter ${letter} (${name})`}
-            data-special={"ÄÖÜß".includes(letter)} data-playing={active === letter} onClick={() => play(letter, spokenText)}>
+            data-special={"ÄÖÜß".includes(letter)} data-playing={active?.letter === letter} onClick={() => play(letter, spokenText)}>
+            {active?.letter === letter && <span className="sound-ring" aria-hidden key={active.turn} />}
             <strong lang="de">{letter}</strong>
             <small lang="de">{name}</small>
           </button>

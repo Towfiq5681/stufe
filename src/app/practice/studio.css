@@ -234,3 +234,59 @@
     width: 100%;
   }
 }
+
+.listening-meter {
+  display: flex;
+  align-items: center;
+  flex: 1 1 130px;
+  gap: 12px;
+}
+.listening-meter .num { white-space: nowrap; }
+.equalizer {
+  display: inline-flex;
+  gap: 3px;
+  height: 22px;
+  align-items: center;
+}
+.equalizer i {
+  height: 100%;
+  width: 3px;
+  background: var(--accent-primary);
+  border-radius: 2px;
+  opacity: .5;
+  transform: scaleY(.16);
+}
+.equalizer[data-speaking="true"] i { opacity: 1; }
+.segment-track {
+  height: 5px;
+  border-radius: 8px;
+  background: var(--border-subtle);
+  flex: 1;
+}
+.segment-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  transform-origin: left;
+  background: var(--accent-primary);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .segment-track span { transition: transform 260ms var(--ease-out-expo); }
+  .equalizer i { transition: transform 140ms var(--ease-out-expo), opacity 140ms; }
+  .equalizer[data-speaking="true"] i { animation-name: voice-level; animation-duration: 780ms; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
+  .equalizer i:nth-child(2) { animation-delay: -370ms; }
+  .equalizer i:nth-child(3) { animation-delay: -160ms; }
+  .equalizer i:nth-child(4) { animation-delay: -550ms; }
+  .equalizer[data-hidden="true"] i { animation-play-state: paused; }
+}
+@keyframes voice-level {
+  0%, 100% { transform: scaleY(.2); }
+  32% { transform: scaleY(.95); }
+  65% { transform: scaleY(.42); }
+  82% { transform: scaleY(.58); }
+}
+@media (max-width: 700px), (min-width: 768px) and (max-width: 1000px) {
+  .listening-meter { flex-basis: 100px; gap: 7px; }
+  .studio-player .segments { width: 100%; }
+  .studio-player .segments button { flex: 1; }
+}

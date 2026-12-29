@@ -15,6 +15,7 @@ export default function CefrTimeline({
 }) {
   // The start of today's interval is the number of sessions due.
   const position = ((day - 1) / 300) * 100;
+  const status = pace === "On track" ? "On pace" : pace;
   const earned = (finished / 300) * 100;
   const Icon =
     pace === "Behind" ? Clock3 : pace === "Ahead" ? TrendingUp : CircleCheck;
@@ -30,7 +31,10 @@ export default function CefrTimeline({
         )}
       </div>
       <div className="track" data-started={day > 0}>
-        <div className="earned" style={{ transform: "scaleX(" + earned / 100 + ")" }} />
+        <div
+          className="earned"
+          style={{ transform: "scaleX(" + earned / 100 + ")" }}
+        />
         {stages.map(({ end }) => (
           <div
             key={end}
@@ -40,7 +44,26 @@ export default function CefrTimeline({
         ))}
         {day > 0 && (
           <>
-            <div className="calendar-marker" style={{ left: position + "%" }} />
+            <button
+              type="button"
+              className="calendar-marker"
+              aria-label={"Day " + day + " calendar pace"}
+              aria-describedby="calendar-tip"
+              style={{ left: position + "%" }}
+              onClick={(e) => e.currentTarget.focus()}
+              onKeyDown={(e) => {
+                if (e.key === "Escape") e.currentTarget.blur();
+              }}
+            />
+            <span
+              id="calendar-tip"
+              role="tooltip"
+              style={{
+                left: "clamp(5.5rem, " + position + "%, 100% - 5.5rem)",
+              }}
+            >
+              Day {day} · {status}
+            </span>
             <span
               className="calendar-label"
               style={{ left: "clamp(4ch, " + position + "%, 100% - 4ch)" }}

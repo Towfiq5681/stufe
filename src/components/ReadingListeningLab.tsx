@@ -164,6 +164,9 @@ export default function ReadingListeningLab({
 function Player({ passage, active }: { passage: Passage; active: boolean }) {
   const [speed, setSpeed] = useState(1);
   const [playing, setPlaying] = useState(false);
+  const [speaking, setSpeaking] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  const [progress, setProgress] = useState(0);
   const [position, setPosition] = useState(0);
   const [error, setError] = useState(false);
   const voice = useRef<SpeechSynthesisUtterance | null>(null);
@@ -180,18 +183,27 @@ function Player({ passage, active }: { passage: Passage; active: boolean }) {
       voice.current = null;
       window.speechSynthesis.cancel();
     }
+    setSpeaking(false);
     setPlaying(false);
   }
   useEffect(() => {
     if (!active) return;
-    return () => stop();
+    const visibility = () => setHidden(document.hidden);
+    visibility();
+    document.addEventListener("visibilitychange", visibility);
+    return () => {
+      document.removeEventListener("visibilitychange", visibility);
+      stop();
+    };
   }, [active]);
 
   function play(i: number, rate = speed) {
     voice.current = null;
+    if (i === 0) setProgress(0);
     const u = speakReply(segments[i].text, "de", rate);
     setError(!u);
     if (!u) {
+      setSpeaking(false);
       setPlaying(false);
       return;
     }
@@ -199,20 +211,30 @@ function Player({ passage, active }: { passage: Passage; active: boolean }) {
     voice.current = u;
     setPosition(segments[i].index);
     setPlaying(true);
+    u.onstart = u.onresume = () => {
+      if (voice.current !== u) return;
+      setSpeaking(true);
+      setProgress((segments[i].index + 1) / passage.paragraphs.length);
+    };
+    u.onpause = () => {
+      if (voice.current === u) setSpeaking(false);
+    };
     u.onerror = (e) => {
       if (voice.current !== u) return;
       voice.current = null;
       setPlaying(false);
+      setSpeaking(false);
       setError(!["interrupted", "canceled"].includes(e.error));
     };
     u.onend = () => {
       if (voice.current !== u) return;
+      setSpeaking(false);
       if (i + 1 < segments.length) play(i + 1, rate);
       else {
         cursor.current = 0;
         voice.current = null;
         setPlaying(false);
-        setPosition(0);
+        setProgress(1);
       }
     };
   }
@@ -230,9 +252,32 @@ function Player({ passage, active }: { passage: Passage; active: boolean }) {
           <RotateCcw size={15} />
           Replay
         </button>
-        <span className="num">
-          {position + 1} / {passage.paragraphs.length}
-        </span>
+        <div className="listening-meter">
+          <span
+            aria-hidden
+            className="equalizer"
+            data-speaking={speaking}
+            data-hidden={hidden}
+          >
+            <i />
+            <i />
+            <i />
+            <i />
+          </span>
+          <span
+            className="segment-track"
+            role="progressbar"
+            aria-label="Passage segments"
+            aria-valuenow={Math.round(progress * passage.paragraphs.length)}
+            aria-valuemin={0}
+            aria-valuemax={passage.paragraphs.length}
+          >
+            <span style={{ transform: "scaleX(" + progress + ")" }} />
+          </span>
+          <span className="num">
+            {position + 1} / {passage.paragraphs.length}
+          </span>
+        </div>
         <Switch
           label="Playback speed"
           value={speed}

@@ -275,21 +275,51 @@ select {
   background: var(--accent-primary);
   height: 100%;
 }
-.station,
-.calendar-marker {
+.station {
   position: absolute;
   top: -4px;
   bottom: -4px;
   width: 1px;
   background: var(--ink-secondary);
 }
-.calendar-marker {
-  top: -11px;
-  bottom: -6px;
-  width: 2px;
-  transform: translateX(-50%);
+.track .calendar-marker {
+  position: absolute;
+  z-index: 1;
+  top: -18px;
+  margin-left: -16px;
+  width: 32px;
+  height: 40px;
+  border-radius: 6px;
+}
+.calendar-marker::before {
+  content: "";
+  position: absolute;
+  inset: 7px 15px;
   background: var(--state-alert);
   box-shadow: 0 0 0 1px var(--bg-surface);
+}
+#calendar-tip {
+  position: absolute;
+  top: -44px;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  translate: -50% 0;
+  padding: 6px 12px;
+  background: var(--ink-primary);
+  color: var(--bg-surface);
+  font-size: 13px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  border-radius: 99px;
+  white-space: nowrap;
+  transition: opacity 160ms;
+}
+.calendar-marker:is(:focus,:hover) + #calendar-tip { opacity: 1; }
+.calendar-marker:is(:focus,:hover) ~ .calendar-label { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  #calendar-tip { transform: translateY(4px); transition: opacity 160ms, transform 160ms var(--ease-out-expo); }
+  .calendar-marker:is(:focus,:hover) + #calendar-tip { transform: none; }
 }
 .calendar-label {
   position: absolute;
@@ -694,7 +724,9 @@ kbd,
   font: 650 14px/1.25 var(--font-sans);
 }
 .segments button:enabled:hover { color: var(--accent-primary); }
-.segments button[aria-pressed="true"] {
+.segments button[aria-pressed="true"] { color: var(--accent-primary); }
+.segments:not([data-indicator]) button[aria-pressed="true"],
+.segments .sliding-indicator {
   background: var(--bg-surface);
   color: var(--accent-primary);
   box-shadow: 0 1px 4px color-mix(in srgb, var(--ink-primary) 12%, transparent);
@@ -1027,8 +1059,8 @@ kbd {
   font-size: 15px;
   font-weight: 650;
 }
+.practice-tabs:not([data-indicator]) [aria-selected="true"] { border-color: var(--accent-primary); }
 .practice-tabs [aria-selected="true"] {
-  border-color: var(--accent-primary);
   color: var(--accent-primary);
 }
 .drill h2 {
@@ -2994,7 +3026,7 @@ input:checked + .box svg path { stroke-dashoffset: 0; }
 }
 @keyframes fill-score { from { transform: scaleX(0); } }
 .checklist circle[pathLength] {
-  transition: stroke-dashoffset var(--dur-progress) var(--ease-out-expo);
+  transition: stroke-dashoffset 420ms var(--ease-out-expo);
 }
 
 /* Voice session */
@@ -3144,4 +3176,33 @@ dialog { background-color: var(--bg-surface); }
 }
 @media (forced-colors: active) {
   .pack-filter select { appearance: auto; background-image: none; }
+}
+
+/* A 100px base lets transform scale the indicator independently of layout. */
+.segments, .practice-tabs[aria-label="Practice modes"] {
+  position: relative;
+  isolation: isolate;
+}
+.sliding-indicator {
+  display: none;
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  top: 0;
+  left: 0;
+  width: 100px;
+  height: var(--indicator-height);
+  transform-origin: left top;
+  transform: var(--indicator-transform);
+}
+[data-indicator] > .sliding-indicator { display: block; }
+.segments .sliding-indicator { border-radius: 12% / 10px; }
+.practice-tabs .sliding-indicator {
+  height: 3px;
+  background: var(--accent-primary);
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-indicator="slide"] > .sliding-indicator {
+    transition: transform var(--dur-state) var(--ease-out-expo);
+  }
 }

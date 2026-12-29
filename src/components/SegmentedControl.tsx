@@ -1,3 +1,4 @@
+import { useSlidingIndicator } from "@/lib/use-sliding-indicator";
 import type { LevelFilter } from "@/types/srs";
 export function Switch<T extends string | number>({
   label,
@@ -14,8 +15,10 @@ export function Switch<T extends string | number>({
   value: T;
   change: (v: T) => void;
 }) {
+  const track = useSlidingIndicator(value);
   return (
-    <div className="segments" role="group" aria-label={label}>
+    <div ref={track} className="segments" role="group" aria-label={label}>
+      <span aria-hidden className="sliding-indicator" />
       {items.map((item) => (
         <button
           type="button"
