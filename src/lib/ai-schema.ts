@@ -1,4 +1,4 @@
-import {weakSpots} from "./coaching";
+import { weakSpots } from "./coaching";
 import { z } from "zod";
 const text = z.string().trim().min(1);
 const turn = z.strictObject({ role: z.enum(["user", "model"]), text });
@@ -13,8 +13,59 @@ const audio = {
 const topic = text
   .max(80)
   .refine((value) => /\p{L}/u.test(value) && !/[\r\n]/.test(value));
+const callTurn = z.strictObject({
+  role: z.enum(["user", "assistant"]),
+  text: z
+    .string()
+    .max(6000)
+    .refine((value) => !!value.trim()),
+});
+const reportNote = text.max(500);
+export const liveReport = z.strictObject({
+  overallScore: z.number().min(0).max(100),
+  objectivesCompleted: z
+    .array(
+      z.strictObject({
+        objective: reportNote,
+        met: z.boolean(),
+        note: reportNote,
+      }),
+    )
+    .max(3),
+  strengths: z.array(reportNote).min(1).max(2),
+  corrections: z
+    .array(
+      z.strictObject({
+        original: reportNote,
+        corrected: reportNote,
+        explanation: reportNote,
+      }),
+    )
+    .max(3),
+  nativeUpgrades: z.array(reportNote).length(2),
+});
+export type LiveReport = z.infer<typeof liveReport>;
+export type CallTurn = z.infer<typeof callTurn>;
 export const aiInput = z.discriminatedUnion("mode", [
-  z.strictObject({mode:z.literal("generate_passage"), level, topic:topic.min(2)}),
+  z.strictObject({
+    mode: z.literal("grade_live_call"),
+    level,
+    missionId: text.max(64).optional(),
+    transcript: z
+      .array(callTurn)
+      .min(2)
+      .max(40)
+      .refine(
+        (lines) =>
+          lines.filter((t) => t.role === "user").length >= 2 &&
+          lines.reduce((sum, t) => sum + t.text.length, 0) <= 6000,
+      ),
+  }),
+  z.strictObject({
+    mode: z.literal("generate_passage"),
+    level,
+    topic: topic.min(2),
+  }),
   z.strictObject({
     mode: z.literal("generate_grammar_drills"),
     level,

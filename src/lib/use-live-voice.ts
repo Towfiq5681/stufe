@@ -1,5 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import type { LiveReport } from "./ai-schema";
+import { missionPassed, reportTurns } from "./call-report";
 import type { CEFRLevel } from "@/types/learning";
 import { supabase } from "./supabase";
 import { currentKey } from "./storage";
@@ -89,6 +91,14 @@ export function useLiveVoice(active: boolean) {
   const [status, setStatus] = useState<Status>("Idle");
   const [elapsed, setElapsed] = useState(0);
   const [transcript, setTranscript] = useState<Line[]>([]);
+  const [session, setSession] = useState<{
+    level: CEFRLevel;
+    missionId?: string;
+  }>();
+  const [report, setReport] = useState<LiveReport>();
+  const [grading, setGrading] = useState(false);
+  const [gradeError, setGradeError] = useState("");
+  const [saved, setSaved] = useState(false);
   const [notice, setNotice] = useState("");
   useEffect(() => {
     if (!active) return;
@@ -100,13 +110,48 @@ export function useLiveVoice(active: boolean) {
     };
   }, [active]);
 
+  async function gradeCall() {
+    if (!session || call.current || grading || report) return;
+    const account = currentKey();
+    const turns = reportTurns(transcript);
+    if (turns.filter((t) => t.role === "user").length < 2) return;
+    setGrading(true);
+    setGradeError("");
+    try {
+      const { requestAi } = await import("@/components/AiFeedback");
+      if (currentKey() !== account) return;
+      const result = await requestAi({
+        mode: "grade_live_call",
+        ...session,
+        transcript: turns,
+      });
+      if (currentKey() !== account) return;
+      setReport(result);
+      const id = session.missionId;
+      if (id && missionPassed(result))
+        update((p) =>
+          p.completedMissionIds.includes(id)
+            ? p
+            : { ...p, completedMissionIds: [...p.completedMissionIds, id] },
+        );
+    } catch (e) {
+      setGradeError(
+        e instanceof Error
+          ? e.message
+          : "Could not grade this call. Try again.",
+      );
+    } finally {
+      setGrading(false);
+    }
+  }
   async function connect(
     level: CEFRLevel,
     scenario: Scenario,
     replyLanguage: ReplyLanguage,
     weakSpots?: string[],
+    missionId?: string,
   ) {
-    if (call.current || !active) return;
+    if (call.current || !active || grading) return;
     if (
       !navigator.mediaDevices?.getUserMedia ||
       typeof AudioContext === "undefined" ||
@@ -246,7 +291,19 @@ export function useLiveVoice(active: boolean) {
       if (packet.setupComplete && !started) {
         clearTimeout(timeout);
         started = lastActivity = Date.now();
+        setSession({ level, missionId });
+        setReport(undefined);
+        setGradeError("");
+        setSaved(false);
         setTranscript([]);
+        if (missionId)
+          socket?.send(
+            JSON.stringify({
+              realtimeInput: {
+                text: "Start the assigned roleplay now with the opening line in the selected reply language.",
+              },
+            }),
+          );
         refresh();
         ticker = setInterval(() => {
           const now = Date.now();
@@ -351,7 +408,13 @@ export function useLiveVoice(active: boolean) {
           Authorization: "Bearer " + data.session.access_token,
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ level, scenario, replyLanguage, weakSpots }),
+        body: JSON.stringify({
+          level,
+          scenario,
+          replyLanguage,
+          weakSpots,
+          missionId,
+        }),
         signal: controller.signal,
       });
       const result = await response.json();
@@ -393,6 +456,13 @@ export function useLiveVoice(active: boolean) {
   }
   return {
     sessionLanguage,
+    session,
+    report,
+    grading,
+    gradeCall,
+    gradeError,
+    saved,
+    setSaved,
     connect,
     disconnect: () => call.current?.end(),
     mute: () => call.current?.mute(),

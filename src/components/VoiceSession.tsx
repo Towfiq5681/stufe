@@ -1,4 +1,5 @@
 "use client";
+import { voiceMissions } from "@/data/voice-missions";
 import { patterns } from "@/lib/mistakes";
 import { useProgress } from "@/lib/use-progress";
 import { useMemo } from "react";
@@ -14,6 +15,13 @@ function useSessionState(signedIn: boolean) {
   const [level, setLevel] = useState<CEFRLevel>("A1");
   const [scenario, setScenario] = useState<Scenario>("conversation");
   const [language, setLanguage] = useState<ReplyLanguage>("de");
+  const [checked, setChecked] = useState<string[]>([]);
+  const [missions, setMissions] = useState(false);
+  const [selected, select] = useState("");
+  const choices = voiceMissions.filter((m) => m.level === level);
+  const mission = missions
+    ? (choices.find((m) => m.id === selected) ?? choices[0])
+    : undefined;
   const voice = useLiveVoice(signedIn);
   const { state } = useProgress();
   const items = state?.progress.mistakes;
@@ -37,7 +45,15 @@ function useSessionState(signedIn: boolean) {
     setAdaptive(!adaptive);
   }
   return {
+    checked,
+    setChecked,
     signedIn,
+    missions,
+    setMissions,
+    mission,
+    select,
+    choices,
+    completed: state?.progress.completedMissionIds ?? [],
     adaptive,
     toggle,
     spots,

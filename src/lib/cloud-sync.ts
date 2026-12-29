@@ -50,6 +50,10 @@ export function mergeStudyHistory(base: UserProgress, other: UserProgress) {
     ...base.completedLessonIds,
     ...other.completedLessonIds,
   ]);
+  const missions = new Set([
+    ...base.completedMissionIds,
+    ...other.completedMissionIds,
+  ]);
   const passages = new Set([
     ...base.completedPassageIds,
     ...other.completedPassageIds,
@@ -69,6 +73,7 @@ export function mergeStudyHistory(base: UserProgress, other: UserProgress) {
     }
   }
   if (
+    missions.size === base.completedMissionIds.length &&
     passages.size === base.completedPassageIds.length &&
     completed.size === base.completedLessonIds.length &&
     !changed
@@ -79,6 +84,7 @@ export function mergeStudyHistory(base: UserProgress, other: UserProgress) {
     mistakes,
     dailyListeningCounts,
     shadowingCounts,
+    completedMissionIds: [...missions].sort(),
     completedPassageIds: [...passages].sort(),
     outputDrafts: drafts,
     completedLessonIds: [...completed].sort(),

@@ -1,3 +1,4 @@
+import { findMission } from "@/data/voice-missions";
 import { notebook } from "./mistakes";
 import { outputPrompts } from "@/data/output-prompts";
 import { parts } from "@/types/srs";
@@ -54,6 +55,7 @@ export function hasHistory(p: UserProgress) {
     p.newCardsPerDay !== 20 ||
     !!(
       p.completedPassageIds.length ||
+      p.completedMissionIds.length ||
       p.mistakes.length ||
       p.completedLessonIds.length ||
       p.lastLessonId ||
@@ -307,8 +309,16 @@ export function parse(json: string): {
     (lastLessonId !== null && !validLesson(lastLessonId))
   )
     throw Error("Invalid course progress");
+  const { completedMissionIds = [] } = data;
+  if (
+    !Array.isArray(completedMissionIds) ||
+    new Set(completedMissionIds).size !== completedMissionIds.length ||
+    !completedMissionIds.every((id) => typeof id === "string" && findMission(id))
+  )
+    throw Error("Invalid voice mission history");
   const mistakes = notebook.parse(data.mistakes === undefined ? [] : data.mistakes);
   let migrated =
+    data.completedMissionIds === undefined ||
     data.mistakes === undefined ||
     data.completedPassageIds === undefined ||
     data.dailyListeningCounts === undefined ||
@@ -345,6 +355,7 @@ export function parse(json: string): {
     migrated,
     progress: {
       version: 3,
+      completedMissionIds,
       mistakes,
       completedLessonIds,
       completedPassageIds,
@@ -386,6 +397,7 @@ export function loadProgress(today = localDate()): UserProgress {
   const seed: UserProgress = {
     version: 3,
     updatedAt: epoch,
+    completedMissionIds: [],
     mistakes: [],
     completedLessonIds: [],
     completedPassageIds: [],

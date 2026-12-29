@@ -12,6 +12,7 @@ import { Check, Minus } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import type {
   AiInput,
+  LiveReport,
   GeneratedCard,
   GeneratedDrill,
   Grade,
@@ -25,6 +26,9 @@ type WritingRequest = {
   promptId: string;
   draft: string;
 };
+export async function requestAi(
+  input: Extract<AiInput, { mode: "grade_live_call" }>,
+): Promise<LiveReport>;
 export async function requestAi(input: WritingRequest): Promise<Grade>;
 export async function requestAi(
   input: Extract<AiInput, { mode: "grade" }>,
@@ -56,6 +60,7 @@ export async function requestAi(input: AiInput | WritingRequest) {
   const body = JSON.stringify(input);
   if (
     !("audioBase64" in input) &&
+    input.mode !== "grade_live_call" &&
     !input.mode.startsWith("generate_") &&
     body.length > 3000
   )
@@ -94,11 +99,15 @@ export function Corrections({ items }: { items: Reply["corrections"] }) {
     </div>
   );
 }
-function SaveCorrections({
+export function SaveCorrections({
+  alreadySaved,
+  onSave,
   items,
   level,
 }: {
   level: CEFRLevel;
+  alreadySaved?: boolean;
+  onSave?: () => void;
   items: Array<
     { original: string; corrected: string } & (
       { reason: string } | { explanation: string }
@@ -107,12 +116,13 @@ function SaveCorrections({
 }) {
   const { update } = useProgress();
   const [saved, setSaved] = useState<typeof items>();
+  const done = alreadySaved || saved === items;
   if (!items.length) return null;
   return (
     <button
       className="reset"
       type="button"
-      disabled={saved === items}
+      disabled={done}
       onClick={() => {
         update((p, stamp) => ({
           ...p,
@@ -135,11 +145,10 @@ function SaveCorrections({
           ),
         }));
         setSaved(items);
+        onSave?.();
       }}
     >
-      {saved === items
-        ? "Saved to Fehlerbuch"
-        : "Save corrections to Fehlerbuch"}
+      {done ? "Saved to Fehlerbuch" : "Save corrections to Fehlerbuch"}
     </button>
   );
 }

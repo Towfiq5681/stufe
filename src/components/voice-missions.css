@@ -1,0 +1,163 @@
+.live-voice {
+  container-type: inline-size;
+  overflow-wrap: anywhere;
+}
+.live-voice > .segments {
+  margin-bottom: 16px;
+}
+.live-voice .voice-options .filters:only-child {
+  display: flex;
+}
+.mission-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.mission-grid button {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  text-align: left;
+  padding: 14px;
+  font-weight: 650;
+  min-height: 44px;
+}
+.mission-grid button[aria-pressed="true"] {
+  color: var(--accent-primary);
+  background: var(--accent-soft);
+  border-color: currentColor;
+}
+.live-voice .mission-grid small,
+.mission-score,
+.mission-change,
+.mission-phrase,
+.mission-result,
+.mission-brief label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.live-voice .mission-grid small,
+.mission-change strong,
+.call-report [data-met="true"] {
+  color: var(--state-mastered);
+}
+.mission-brief,
+.call-report {
+  font-size: 14px;
+  line-height: 1.6;
+}
+.mission-brief p,
+.call-report p {
+  color: var(--ink-secondary);
+}
+.mission-brief h3,
+.call-report h3 {
+  margin-top: 12px;
+  font-weight: 750;
+  font-size: 15px;
+}
+.mission-brief label {
+  min-height: 40px;
+  cursor: pointer;
+}
+.mission-brief input {
+  accent-color: var(--button-fill);
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+.mission-brief .disclosure {
+  border-block: 1px solid var(--border-subtle);
+  margin-top: 8px;
+}
+.mission-brief .disclosure > button {
+  min-height: 44px;
+  font-weight: 700;
+  color: var(--accent-primary);
+}
+.mission-phrase {
+  justify-content: space-between;
+  padding-block: 4px;
+}
+.mission-login {
+  margin-top: 16px;
+  display: inline-flex;
+}
+.call-report {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-subtle);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.call-report button {
+  justify-self: start;
+  min-height: 40px;
+}
+.call-report .reset {
+  white-space: normal;
+}
+.call-report .mission-score,
+.mission-change {
+  flex-wrap: wrap;
+}
+.mission-score strong {
+  font-size: 22px;
+}
+.mission-score b {
+  border-radius: 18px;
+  padding: 3px 10px;
+  background: var(--bg-subtle);
+}
+.call-report ul {
+  padding-left: 20px;
+  list-style: disc;
+}
+.mission-change del,
+.call-report [data-met="false"],
+.call-report [role="alert"] {
+  color: var(--alert-text);
+}
+.mission-result {
+  align-items: flex-start;
+}
+.mission-result span {
+  margin-top: 2px;
+}
+@media (hover: hover) {
+  .mission-grid button:hover {
+    border-color: var(--accent-primary);
+  }
+}
+@container (max-width: 540px) {
+  .live-voice > .segments {
+    width: 100%;
+  }
+  .live-voice > .segments button {
+    flex: 1;
+    padding-inline: 4px;
+  }
+  .mission-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  .mission-grid button {
+    padding: 8px 12px;
+    font-size: 14px;
+  }
+  .live-voice .mission-grid small {
+    display: inline-flex;
+    margin: 0 0 0 8px;
+    vertical-align: middle;
+  }
+  .mission-brief h2,
+  .call-report h2 {
+    font-size: 18px;
+  }
+  .call-report > button {
+    width: 100%;
+  }
+}

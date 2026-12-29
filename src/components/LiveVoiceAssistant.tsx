@@ -1,5 +1,8 @@
 "use client";
+import "./voice-missions.css";
 import Disclosure from "./Disclosure";
+import { Switch } from "./SegmentedControl";
+import { MissionPicker, MissionBrief, PostCallReport } from "./VoiceMissions";
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { Mic, MicOff, Phone, PhoneOff } from "lucide-react";
@@ -30,8 +33,19 @@ export default function LiveVoiceAssistant({
 }: {
   visible?: boolean;
 }) {
-  const { level, setLevel, scenario, setScenario, language, signedIn, voice, weakSpots } =
-    useVoiceSession();
+  const {
+    level,
+    setLevel,
+    scenario,
+    setScenario,
+    language,
+    signedIn,
+    voice,
+    weakSpots,
+    missions,
+    setMissions,
+    mission,
+  } = useVoiceSession();
   const {
     status,
     elapsed,
@@ -47,7 +61,9 @@ export default function LiveVoiceAssistant({
   useEffect(() => {
     const dot = statusDot.current;
     if (!dot) return;
-    const sync = () => { dot.dataset.hidden = String(document.hidden); };
+    const sync = () => {
+      dot.dataset.hidden = String(document.hidden);
+    };
     sync();
     document.addEventListener("visibilitychange", sync);
     return () => document.removeEventListener("visibilitychange", sync);
@@ -58,19 +74,16 @@ export default function LiveVoiceAssistant({
   useEffect(() => {
     if (feed.current) feed.current.scrollTop = feed.current.scrollHeight;
   }, [transcript, visible]);
-  if (!signedIn)
-    return (
-      <section className="panel ai-empty">
-        <h2>Live voice</h2>
-        <p>Practice speaking German with live feedback and a transcript.</p>
-        <Link href="/login" className="save">
-          Sign in to start a live voice session
-        </Link>
-      </section>
-    );
   return (
     <div className="live-voice">
-      <ReplyLanguageToggle live />
+      <Switch
+        label="Voice practice"
+        items={["Free talk", "Missions (12)"] as const}
+        value={missions ? "Missions (12)" : "Free talk"}
+        disabled={!idle}
+        change={(v) => setMissions(v === "Missions (12)")}
+      />
+      {signedIn && <ReplyLanguageToggle live />}
       <div className="voice-options">
         <div className="filters" role="group" aria-label="Live voice level">
           {(["A1", "A2", "B1", "B2"] as const).map((l) => (
@@ -88,92 +101,131 @@ export default function LiveVoiceAssistant({
             </button>
           ))}
         </div>
-        <div className="filters" role="group" aria-label="Live voice scenario">
-          {scenarios.map(([id, label]) => (
-            <button
-              key={id}
-              disabled={!idle}
-              aria-pressed={scenario === id}
-              onClick={() => {
-                setScenario(id);
-                if (id === "debate") setLevel("B2");
-              }}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      </div>
-      <section className="panel">
-        <h2>German voice coach</h2>
-        <p>{scenarios.find(([id]) => id === scenario)?.[2]}</p>
-        <div className="call-bar">
-          <div className="call-status">
-            <span role="status" data-status={status}>
-              <span aria-hidden className="status-dot" ref={statusDot} />
-              {status}
-            </span>
-            <span className="num" role="timer">
-              {clockLabel(Math.floor(elapsed / 1000) * 1000)}
-            </span>
-          </div>
-          <div className="call-buttons">
-            {idle ? (
-              <button
-                className="save"
-                onClick={() => void connect(level, scenario, language, weakSpots)}
-              >
-                <Phone size={17} />
-                Start voice session
-              </button>
-            ) : (
-              <>
-                <button
-                  className="ai-reset"
-                  disabled={connecting}
-                  onClick={mute}
-                >
-                  {muted ? <Mic size={16} /> : <MicOff size={16} />}
-                  {muted ? "Unmute" : "Mute"}
-                </button>
-                <button className="save hangup" onClick={disconnect}>
-                  <PhoneOff size={16} />
-                  {connecting ? "Cancel" : "End call"}
-                </button>
-              </>
-            )}
-          </div>
-        </div>
-        {notice && <p role="status">{notice}</p>}
-        <small>
-          {idle
-            ? "Microphone audio streams to Gemini during the call. Sessions of 30 seconds or more count as practice."
-            : connecting
-              ? "Allow microphone access to connect."
-              : muted
-                ? "Your microphone is muted."
-                : "Speak when ready. You can interrupt the coach at any time."}
-        </small>
-        <Disclosure initial className="voice-transcript" title="Live transcript">
+        {!missions && (
           <div
-            className="ai-log"
-            ref={feed}
-            role="log"
-            aria-label="Live transcript"
+            className="filters"
+            role="group"
+            aria-label="Live voice scenario"
           >
-            {!transcript.length && <p>Your conversation will appear here.</p>}
-            {transcript.map((line, index) => (
-              <article key={index}>
-                <h3>{line.speaker}</h3>
-                <p
-                  lang={line.speaker === "Coach" ? sessionLanguage : undefined}
-                >
-                  {line.text}
-                </p>
-              </article>
+            {scenarios.map(([id, label]) => (
+              <button
+                key={id}
+                disabled={!idle}
+                aria-pressed={scenario === id}
+                onClick={() => {
+                  setScenario(id);
+                  if (id === "debate") setLevel("B2");
+                }}
+              >
+                {label}
+              </button>
             ))}
           </div>
-        </Disclosure>
+        )}
+      </div>
+      {mission && idle && <MissionPicker />}
+      <section className="panel">
+        {mission ? (
+          <MissionBrief key={mission.id} mission={mission} />
+        ) : (
+          <>
+            <h2>German voice coach</h2>
+            <p>{scenarios.find(([id]) => id === scenario)?.[2]}</p>
+          </>
+        )}
+        {!signedIn ? (
+          <Link className="save mission-login" href="/login">
+            Sign in to start a live voice session
+          </Link>
+        ) : (
+          <>
+            <div className="call-bar">
+              <div className="call-status">
+                <span role="status" data-status={status}>
+                  <span aria-hidden className="status-dot" ref={statusDot} />
+                  {status}
+                </span>
+                <span className="num" role="timer">
+                  {clockLabel(Math.floor(elapsed / 1000) * 1000)}
+                </span>
+              </div>
+              <div className="call-buttons">
+                {idle ? (
+                  <button
+                    className="save"
+                    disabled={voice.grading}
+                    onClick={() =>
+                      void connect(
+                        level,
+                        mission ? "roleplay" : scenario,
+                        language,
+                        weakSpots,
+                        mission?.id,
+                      )
+                    }
+                  >
+                    <Phone size={17} />
+                    Start voice session
+                  </button>
+                ) : (
+                  <>
+                    <button
+                      className="ai-reset"
+                      disabled={connecting}
+                      onClick={mute}
+                    >
+                      {muted ? <Mic size={16} /> : <MicOff size={16} />}
+                      {muted ? "Unmute" : "Mute"}
+                    </button>
+                    <button className="save hangup" onClick={disconnect}>
+                      <PhoneOff size={16} />
+                      {connecting ? "Cancel" : "End call"}
+                    </button>
+                  </>
+                )}
+              </div>
+            </div>
+            {notice && <p role="status">{notice}</p>}
+            <small>
+              {idle
+                ? "Microphone audio streams to Gemini during the call. Sessions of 30 seconds or more count as practice."
+                : connecting
+                  ? "Allow microphone access to connect."
+                  : muted
+                    ? "Your microphone is muted."
+                    : "Speak when ready. You can interrupt the coach at any time."}
+            </small>
+            {idle && <PostCallReport />}
+            <Disclosure
+              initial
+              className="voice-transcript"
+              title="Live transcript"
+            >
+              <div
+                className="ai-log"
+                ref={feed}
+                role="log"
+                aria-label="Live transcript"
+              >
+                {!transcript.length && (
+                  <p>Your conversation will appear here.</p>
+                )}
+                {transcript.map((line, index) => (
+                  <article key={index}>
+                    <h3>{line.speaker}</h3>
+                    <p
+                      lang={
+                        line.speaker === "Coach" ? sessionLanguage : undefined
+                      }
+                    >
+                      {line.text}
+                    </p>
+                  </article>
+                ))}
+              </div>
+            </Disclosure>
+          </>
+        )}
       </section>
     </div>
   );

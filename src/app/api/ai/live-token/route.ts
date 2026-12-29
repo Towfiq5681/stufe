@@ -1,3 +1,4 @@
+import { findMission } from "@/data/voice-missions";
 import { weakSpots, focusInstruction } from "@/lib/coaching";
 import { GoogleGenAI, Modality } from "@google/genai";
 import { createClient } from "@supabase/supabase-js";
@@ -6,6 +7,7 @@ import { z } from "zod";
 const model = "gemini-live-1";
 const input = z.strictObject({
   weakSpots,
+  missionId: z.string().min(1).max(64).optional(),
   replyLanguage: z.enum(["de", "en"]).default("de"),
   level: z.enum(["A1", "A2", "B1", "B2"]),
   scenario: z.enum(["conversation", "debate", "roleplay", "pronunciation"]),
@@ -72,6 +74,9 @@ export async function POST(request: Request) {
   } catch {
     return error(400, "Choose a valid level and voice scenario.");
   }
+  const mission = findMission(selection.missionId);
+  if (selection.missionId && mission?.level !== selection.level)
+    return error(400, "Choose a mission at the selected level.");
   if (limited(id))
     return error(
       429,
@@ -107,7 +112,18 @@ export async function POST(request: Request) {
                 : "Speak and reply in clear English. Explain German grammar, vocabulary and pronunciation or answer questions in English. Only use short German examples when helpful. Correct key mistakes gently in English. ") +
               levels[level] +
               " " +
-              tasks[scenario] +
+              (mission
+                ? [
+                    "Stay in this fictional role. Ask one question at a time and let the learner accomplish the objectives independently. Never request real personal information. Do not list goals aloud.",
+                    mission.aiRolePersonaDe,
+                    replyLanguage === "de"
+                      ? "Begin with this exact German line:"
+                      : "Begin with an English translation of this line. Keep the roleplay in English:",
+                    mission.openingLineDe,
+                    "Learner objectives:",
+                    ...mission.objectives,
+                  ].join(" ")
+                : tasks[scenario]) +
               focusInstruction(selection.weakSpots),
           },
         },
