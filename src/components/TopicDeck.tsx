@@ -32,6 +32,7 @@ function asCard(item: GeneratedCard, level: CEFRLevel) {
     caseHint: item.caseHint ?? undefined,
   });
 }
+const builtInWords = new Set(vocabSeed.map(c => word(c.german)));
 export default function TopicDeck({
   signedIn,
   existing,
@@ -47,7 +48,7 @@ export default function TopicDeck({
   const [error, setError] = useState("");
   const [preview, setPreview] = useState<VocabCard[]>([]);
   const [excluded, setExcluded] = useState<Set<string>>(new Set());
-  const known = new Set([...existing, ...vocabSeed].map((c) => word(c.german)));
+  const known = new Set([...existing.map(c => word(c.german)), ...builtInWords]);
   const duplicate = (c: VocabCard) => known.has(word(c.german));
   const selected = preview.filter((c) => !duplicate(c) && !excluded.has(c.id));
   async function generate() {

@@ -1,7 +1,23 @@
 import type { CEFRLevel, NounGender } from "./learning";
 export const parts = ["noun", "verb", "adj", "phrase", "adverb"] as const;
 export type PartOfSpeech = (typeof parts)[number];
+export const vocabThemes = [
+  "People & Daily Life",
+  "Home & City",
+  "Food & Services",
+  "Work & Career",
+  "Travel & Transit",
+  "Health & Wellbeing",
+  "Media & Society",
+  "Nature & Economy",
+  "Grammar & Connectors",
+  "Exam & Argumentation",
+] as const;
+export type VocabTheme = typeof vocabThemes[number];
+export type ThemeFilter = VocabTheme | "All" | "Custom";
+export type BuiltInCard = VocabCard & { theme: VocabTheme };
 export type VocabCard = {
+  theme?: VocabTheme;
   id: string;
   german: string;
   partOfSpeech: PartOfSpeech;

@@ -1,7 +1,8 @@
 "use client";
 import { useState } from "react";
+import VocabThemeFilter, { matchesTheme } from "./VocabThemeFilter";
 import { Search, Pencil, Trash2 } from "lucide-react";
-import type { LevelFilter, VocabCard } from "@/types/srs";
+import type { LevelFilter, ThemeFilter, VocabCard } from "@/types/srs";
 import { isNewCard } from "@/lib/srs";
 import { vocabSeed } from "@/data/vocab-seed";
 import { stages } from "@/lib/curriculum-plan";
@@ -10,6 +11,19 @@ import { useProgress } from "@/lib/use-progress";
 import { caseHint } from "@/data/vocab/governance";
 import TopicDeck from "./TopicDeck";
 import Speaker from "./Speaker";
+
+const searchIndex = new WeakMap<VocabCard, string>();
+function searchable(card: VocabCard) {
+  let value = searchIndex.get(card);
+  if (value === undefined) {
+    value = [spokenTerm(card), caseHint(card), card.english]
+      .join(" ")
+      .normalize("NFC")
+      .toLowerCase();
+    searchIndex.set(card, value);
+  }
+  return value;
+}
 
 const pageSize = 50;
 const levels: LevelFilter[] = ["All", ...stages.map((s) => s.level)];
@@ -24,20 +38,17 @@ export default function DeckManager({
 }) {
   const { state, userEmail } = useProgress();
   const [visible, setVisible] = useState(pageSize);
+  const [theme, setTheme] = useState<ThemeFilter>("All");
   const [search, setSearch] = useState("");
   const [level, setLevel] = useState<LevelFilter>("All");
   if (!state) return null;
   const { progress, today } = state;
-  const query = search.trim().toLocaleLowerCase("de-DE");
+  const query = search.trim().normalize("NFC").toLowerCase();
   const cards = [...progress.customCards, ...vocabSeed].filter(
     (c) =>
       (level === "All" || level === c.level) &&
-      [
-        spokenTerm(c),
-        c.english,
-        spokenTerm(c) + " " + caseHint(c),
-        caseHint(c),
-      ].some((t) => t.toLocaleLowerCase("de-DE").includes(query)),
+      matchesTheme(c, theme) &&
+      (!query || searchable(c).includes(query)),
   );
   return (
     <>
@@ -47,6 +58,7 @@ export default function DeckManager({
         add={(cards) => {
           add(cards);
           setSearch("");
+          setTheme("All");
           setLevel("All");
           setVisible(pageSize);
         }}
@@ -81,14 +93,25 @@ export default function DeckManager({
             </button>
           ))}
         </div>
+        <VocabThemeFilter
+          value={theme}
+          custom={!!progress.customCards.length}
+          onChange={(value) => {
+            setTheme(value);
+            setVisible(pageSize);
+          }}
+        />
       </div>
       <section className="panel deck">
         <h2>
-          Vocabulary <span className="num">{cards.length}</span>
+          Vocabulary{" "}
+          <span aria-live="polite" className="num">
+            {cards.length.toLocaleString("en-US")}
+          </span>
         </h2>
         {!cards.length && (
           <p className="text-secondary mt-4">
-            No matching cards. Try another word or level.
+            No matching cards. Try another word, level or theme.
           </p>
         )}
         {cards.slice(0, visible).map((card) => {
@@ -118,6 +141,9 @@ export default function DeckManager({
                     )}
                   </strong>
                   <p>{card.english}</p>
+                  {card.theme && (
+                    <small className="pack-name">{card.theme}</small>
+                  )}
                 </div>
               </div>
               <div className="deck-meta">

@@ -1,5 +1,6 @@
 "use client";
 import { useEffectEvent, useEffect, useState } from "react";
+import VocabThemeFilter, { matchesTheme } from "./VocabThemeFilter";
 import { CheckCircle2 } from "lucide-react";
 import { caseHint } from "@/data/vocab/governance";
 import Speaker, { useSpeechSupported } from "./Speaker";
@@ -14,7 +15,11 @@ import {
   scheduleCard,
 } from "@/lib/srs";
 import { useProgress } from "@/lib/use-progress";
-import { type LevelFilter, type ReviewRating } from "@/types/srs";
+import {
+  type LevelFilter,
+  type ThemeFilter,
+  type ReviewRating,
+} from "@/types/srs";
 
 const ratings = ["Again", "Hard", "Good", "Easy"];
 const levels: LevelFilter[] = ["All", ...stages.map((s) => s.level)];
@@ -30,9 +35,13 @@ export default function FlashcardSession({
   active,
   filter,
   setFilter,
+  theme,
+  setTheme,
   open,
 }: {
   active: boolean;
+  theme: ThemeFilter;
+  setTheme: (theme: ThemeFilter) => void;
   filter: LevelFilter;
   setFilter: (level: LevelFilter) => void;
   open: () => void;
@@ -49,7 +58,7 @@ export default function FlashcardSession({
   const today = state?.today ?? "";
   const schedules = progress?.schedules ?? {};
   const cards = [...(progress?.customCards ?? []), ...vocabSeed].filter(
-    (c) => filter === "All" || c.level === filter,
+    (c) => (filter === "All" || c.level === filter) && matchesTheme(c, theme),
   );
   const studied = progress?.dailyNewCounts[today] ?? 0;
   const allowance =
@@ -70,7 +79,7 @@ export default function FlashcardSession({
         schedules[id].repetitions === 0,
     ),
   );
-  const available = new Map(cards.map((c) => [c.id, c]));
+  const available = new Map(ahead.length ? cards.map((c) => [c.id, c] as const) : []);
   const nextAhead = ahead.find((id) => available.has(id));
   const card =
     due[0] ??
@@ -168,6 +177,15 @@ export default function FlashcardSession({
             </button>
           ))}
         </div>
+        <VocabThemeFilter
+          value={theme}
+          custom={!!progress.customCards.length}
+          onChange={(value) => {
+            setTheme(value);
+            setAhead([]);
+            setRevealed("");
+          }}
+        />
         <div className="counts">
           <span>
             <b>{due.length + retryCards.length}</b> due
@@ -226,7 +244,7 @@ export default function FlashcardSession({
                     <p className="text-secondary mt-2 text-sm">
                       Plural{" "}
                       <span lang="de" className="font-bold">
-                        die {card.plural}
+                        {card.plural === "—" ? "—" : "die " + card.plural}
                       </span>
                     </p>
                   )}
@@ -280,13 +298,15 @@ export default function FlashcardSession({
           <div className="term">
             <CheckCircle2 className="mb-4 text-accent" size={32} />
             <h2>
-              {remaining > 0 && studied >= allowance
-                ? "New-card limit reached"
-                : "All caught up"}
+              {!cards.length
+                ? "No cards in this pack"
+                : remaining > 0 && studied >= allowance
+                  ? "New-card limit reached"
+                  : "All caught up"}
             </h2>
             <p className="my-4 text-secondary">
               <b className="num">{reviewed}</b>{" "}
-              {reviewed === 1 ? "review" : "reviews"} today across all levels.
+              {reviewed === 1 ? "review" : "reviews"} today across all packs.
             </p>
             <div className="flex gap-4 flex-wrap items-center justify-center">
               {remaining > 0 && studied >= allowance && (

@@ -9,7 +9,7 @@ Stufe is an installable German learning PWA that takes you from your first words
 | Workspace | What you can do |
 | --- | --- |
 | [Learn](https://stufe-b2.vercel.app/learn) | Work through **48 A1–B2 lessons** with 103 grammar and reference tables, 202 bilingual dialogue lines, 500+ `de-DE` pronunciation buttons, and 144 checkpoint questions. Tap the 30 alphabet tiles (A–Z, Ä, Ö, Ü, ß) to hear each letter. Four B2 playbooks cover reading, listening, writing, and speaking. |
-| [Review](https://stufe-b2.vercel.app/review) | Review **600 A1–B2 flashcards for Goethe preparation** with SM-2 scheduling, noun gender badges, a **Test gender** mode, and 58 hints on which case a preposition takes. Manage cards in Deck Manager, import RFC 4180 CSV, or generate **10 cards on a topic** with AI and automatic duplicate detection. |
+| [Review](https://stufe-b2.vercel.app/review) | Review **2,400 A1–B2 flashcards across 10 themes** with SM-2 scheduling, noun gender badges, a **Test gender** mode, and 126 hints on which case a preposition takes. Filter the study queue and Deck Manager by level and theme, import RFC 4180 CSV, or generate **10 cards on a topic** with AI and automatic duplicate detection. |
 | [Practice](https://stufe-b2.vercel.app/practice) | Start with **40 grammar drills** or use the AI drill generator for fresh exercises by topic. Complete 16 Goethe-style writing and speaking tasks and get AI rubric feedback. Scores are practice estimates. |
 | **Voice assistant** | Open **Gemini Live** from any study page. Choose **Deutsch only** for conversation or **English** for explanations with German examples. |
 | [Today](https://stufe-b2.vercel.app/) and [Roadmap](https://stufe-b2.vercel.app/roadmap) | Compare earned progress with calendar pace on the **300-day CEFR Transit Rail**. Check off stage gates and run focus timers that recalculate from wall-clock deadlines on `visibilitychange`. |
@@ -104,6 +104,7 @@ commit;
 ## Verification
 
 ```bash
+node scripts/validate-vocab.mjs
 npm run lint
 npx tsc --noEmit
 npm run build

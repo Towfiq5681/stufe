@@ -75,5 +75,5 @@ export function caseHint(card: VocabCard) {
   const term = card.german.trim().toLowerCase();
   if (accusative.has(term)) return "+ Akk.";
   if (dative.has(term)) return "+ Dat.";
-  return card.caseHint ?? complements.get(term) ?? "";
+  return complements.get(term) ?? card.caseHint ?? "";
 }

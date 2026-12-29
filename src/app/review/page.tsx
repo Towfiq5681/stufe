@@ -6,7 +6,7 @@ import DeckManager from "@/components/DeckManager";
 import CsvImporter from "@/components/CsvImporter";
 import CardEditor from "@/components/CardEditor";
 import { useProgress } from "@/lib/use-progress";
-import type { VocabCard, LevelFilter } from "@/types/srs";
+import type { VocabCard, LevelFilter, ThemeFilter } from "@/types/srs";
 
 type Modal =
   { kind: "import" | "add" } | { kind: "edit" | "delete"; card: VocabCard };
@@ -14,6 +14,7 @@ type Modal =
 export default function Review() {
   const { state, update, unsaved } = useProgress();
   const [filter, setFilter] = useState<LevelFilter>("All");
+  const [theme, setTheme] = useState<ThemeFilter>("All");
   const [manager, setManager] = useState(false);
   const [modal, setModal] = useState<Modal | null>(null);
   const [notice, setNotice] = useState("");
@@ -34,6 +35,7 @@ export default function Review() {
       customCards: [...cards, ...current.customCards],
     }));
     setFilter("All");
+    setTheme("All");
     setNotice(
       cards.length === 1 ? "1 card added." : cards.length + " cards added.",
     );
@@ -116,6 +118,8 @@ export default function Review() {
       >
         <FlashcardSession
           active={!manager && !modal}
+          theme={theme}
+          setTheme={setTheme}
           filter={filter}
           setFilter={setFilter}
           open={() => open({ kind: "add" })}
