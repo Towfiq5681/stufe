@@ -1,4 +1,5 @@
 "use client";
+import { Switch } from "./SegmentedControl";
 import type { DrillMode } from "@/data/lessons/pipeline";
 import type { CEFRLevel } from "@/types/learning";
 import { useState } from "react";
@@ -7,7 +8,6 @@ import { useProgress } from "@/lib/use-progress";
 import GrammarDrill from "./GrammarDrill";
 import SentenceBuilder from "./SentenceBuilder";
 import VerbTrainer from "./VerbTrainer";
-import { Switch } from "./GymControls";
 
 const modes = ["Cloze & MC", "Sentence builder", "Verb trainer"] as const;
 export default function GrammarDrills({

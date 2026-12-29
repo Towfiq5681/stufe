@@ -1,16 +1,33 @@
 "use client";
+import { Switch } from "./SegmentedControl";
 import { examResults } from "@/lib/exam-results";
 import MockExamRunner from "./MockExamRunner";
 import { mocks } from "@/data/mock-exams";
 import type { CEFRLevel } from "@/types/learning";
 import { useEffect, useState } from "react";
-import { ArrowUpRight, Pause, Play, RotateCcw } from "lucide-react";
+import {
+  BookOpen,
+  Headphones,
+  PenLine,
+  Mic,
+  Trash2,
+  ArrowUpRight,
+  Pause,
+  Play,
+  RotateCcw,
+} from "lucide-react";
 import {
   examModules,
   type ExamAttempt,
   type ExamModule,
 } from "@/types/learning";
 
+const icons = {
+  Lesen: BookOpen,
+  Hören: Headphones,
+  Schreiben: PenLine,
+  Sprechen: Mic,
+};
 const specs = {
   Lesen: {
     english: "Reading",
@@ -231,38 +248,25 @@ export default function ExamSimulator({
   return (
     <section className="exam">
       <div className="exam-tools">
-        <div role="group" className="gym-switch" aria-label="Exam format">
-          <button
-            disabled={running}
-            aria-pressed={!manual}
-            onClick={() => setManual(false)}
-          >
-            Interactive mock
-          </button>
-          <button
-            disabled={running}
-            aria-pressed={manual}
-            onClick={() => {
-              setLevel("B2");
-              setManual(true);
-            }}
-          >
-            Official PDF timer &amp; logger
-          </button>
-        </div>
+        <Switch
+          label="Exam format"
+          items={["Interactive mock", "Official PDF timer & logger"]}
+          value={manual ? "Official PDF timer & logger" : "Interactive mock"}
+          disabled={running}
+          change={(format) => {
+            const pdf = format === "Official PDF timer & logger";
+            if (pdf) setLevel("B2");
+            setManual(pdf);
+          }}
+        />
         {!manual && (
-          <div className="gym-switch" role="group" aria-label="Exam level">
-            {(["A1", "A2", "B1", "B2"] as const).map((l, i) => (
-              <button
-                key={l}
-                aria-pressed={level === l}
-                disabled={running}
-                onClick={() => setLevel(l)}
-              >
-                {[l, l, "B1 Gate", "B2 Exam"][i]}
-              </button>
-            ))}
-          </div>
+          <Switch<CEFRLevel>
+            label="Exam level"
+            items={["A1", "A2", "B1", "B2"]}
+            value={level}
+            disabled={running}
+            change={setLevel}
+          />
         )}
       </div>
       <div className="mock-header">
@@ -281,37 +285,43 @@ export default function ExamSimulator({
         </div>
       </div>
       <div className="modules" role="group" aria-label="Exam module">
-        {results.map(({ module, score }) => (
-          <button
-            key={module}
-            aria-pressed={name === module}
-            disabled={running}
-            onClick={() => setName(module)}
-          >
-            <strong>{module}</strong>
-            <span className="num">
-              {module === "Sprechen" && level === "B2"
-                ? "15 + 15"
-                : manual
-                  ? specs[module].minutes
-                  : mock.minutes[module]}{" "}
-              min
-            </span>
-            <span
-              className="module-score"
-              data-status={
-                score === undefined ? "empty" : score >= 60 ? "pass" : "fail"
-              }
+        {results.map(({ module, score }) => {
+          const Icon = icons[module];
+          return (
+            <button
+              key={module}
+              aria-pressed={name === module}
+              disabled={running}
+              onClick={() => setName(module)}
             >
-              {score !== undefined && <b className="num">{score} </b>}
-              {score === undefined
-                ? "No score"
-                : score >= 60
-                  ? "Pass"
-                  : "Retake needed"}
-            </span>
-          </button>
-        ))}
+              <strong>
+                <Icon size={18} aria-hidden />
+                {module}
+              </strong>
+              <span className="num">
+                {module === "Sprechen" && level === "B2"
+                  ? "15 + 15"
+                  : manual
+                    ? specs[module].minutes
+                    : mock.minutes[module]}{" "}
+                min
+              </span>
+              <span
+                className="module-score"
+                data-status={
+                  score === undefined ? "empty" : score >= 60 ? "pass" : "fail"
+                }
+              >
+                {score !== undefined && <b className="num">{score} </b>}
+                {score === undefined
+                  ? "No score"
+                  : score >= 60
+                    ? "Pass"
+                    : "Retake needed"}
+              </span>
+            </button>
+          );
+        })}
       </div>
       {!manual ? (
         <MockExamRunner
@@ -366,6 +376,7 @@ export default function ExamSimulator({
                 )}
                 onClick={() => remove(id)}
               >
+                <Trash2 size={14} aria-hidden />
                 Remove
               </button>
             </div>

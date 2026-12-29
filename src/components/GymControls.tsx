@@ -1,54 +1,9 @@
 import { useRef, useLayoutEffect } from "react";
-import type { LevelFilter } from "@/types/srs";
 
 export function matches(value: string, target: string) {
   const normalize = (s: string) =>
     s.normalize("NFC").trim().replace(/\s+/g, " ").toLocaleLowerCase("de-DE");
   return normalize(value) === normalize(target);
-}
-
-export function Switch<T extends string>({
-  label,
-  items,
-  value,
-  change,
-}: {
-  label: string;
-  items: readonly T[];
-  value: T;
-  change: (v: T) => void;
-}) {
-  return (
-    <div className="gym-switch" role="group" aria-label={label}>
-      {items.map((item) => (
-        <button
-          type="button"
-          key={item}
-          aria-pressed={value === item}
-          onClick={() => change(item)}
-        >
-          {item}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-export function Levels({
-  value,
-  change,
-}: {
-  value: LevelFilter;
-  change: (v: LevelFilter) => void;
-}) {
-  return (
-    <Switch<LevelFilter>
-      label="Level"
-      items={["All", "A1", "A2", "B1", "B2"]}
-      value={value}
-      change={change}
-    />
-  );
 }
 
 export function GermanInput({
@@ -57,36 +12,24 @@ export function GermanInput({
   change,
   locked,
   expected,
+  shared,
 }: {
   label: string;
   value: string;
   change: (v: string) => void;
   locked: boolean;
   expected?: string;
+  shared?: {
+    register: (node: HTMLInputElement | null) => void;
+    activate: () => void;
+  };
 }) {
   const ref = useRef<HTMLInputElement>(null);
-  const caret = useRef<number | null>(null);
-  useLayoutEffect(() => {
-    if (caret.current !== null) {
-      ref.current?.setSelectionRange(caret.current, caret.current);
-      caret.current = null;
-    }
-  });
   const result = expected
     ? matches(value, expected)
       ? "correct"
       : "wrong"
     : undefined;
-  function insert(letter: string) {
-    const input = ref.current!;
-    const pos = input.selectionStart ?? value.length;
-    change(
-      value.slice(0, pos) + letter + value.slice(input.selectionEnd ?? pos),
-    );
-    input.focus();
-    caret.current = pos + 1;
-    input.setSelectionRange(pos + 1, pos + 1);
-  }
   return (
     <div className="gym-field" data-result={result}>
       <label>
@@ -99,7 +42,8 @@ export function GermanInput({
           autoComplete="off"
           spellCheck={false}
           autoCorrect="off"
-          ref={ref}
+          ref={shared?.register ?? ref}
+          onFocus={shared?.activate}
           value={value}
           readOnly={locked}
           onChange={(e) => change(e.target.value)}
@@ -111,21 +55,70 @@ export function GermanInput({
           <b lang="de">{expected}</b>
         </p>
       ) : (
-        <div className="gym-letters">
-          {[..."äöüß"].map((c) => (
-            <button
-              type="button"
-              key={c}
-              disabled={locked}
-              aria-label={"Insert " + c + " in " + label}
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={() => insert(c)}
-            >
-              {c}
-            </button>
-          ))}
-        </div>
+        !shared && (
+          <GermanLetters
+            input={() => ref.current}
+            label={label}
+            locked={locked}
+            change={change}
+          />
+        )
       )}
+    </div>
+  );
+}
+
+export function GermanLetters({
+  input,
+  label,
+  change,
+  locked = false,
+}: {
+  input: () => HTMLInputElement | null;
+  label: string;
+  change: (value: string) => void;
+  locked?: boolean;
+}) {
+  const caret = useRef<{ node: HTMLInputElement; pos: number } | null>(null);
+  useLayoutEffect(() => {
+    if (caret.current) {
+      const { node, pos } = caret.current;
+      node.setSelectionRange(pos, pos);
+      caret.current = null;
+    }
+  });
+  function insert(c: string) {
+    const node = input();
+    if (!node || node.readOnly) return;
+    const pos = node.selectionStart ?? node.value.length;
+    const end = node.selectionEnd ?? pos;
+    const next = node.value.slice(0, pos) + c + node.value.slice(end);
+    node.focus();
+    if (next === node.value) {
+      node.setSelectionRange(pos + 1, pos + 1);
+      return;
+    }
+    caret.current = { node, pos: pos + 1 };
+    change(next);
+  }
+  return (
+    <div
+      className="gym-letters"
+      role="group"
+      aria-label={"German characters for " + label}
+    >
+      {[..."äöüß"].map((c) => (
+        <button
+          type="button"
+          key={c}
+          disabled={locked}
+          aria-label={"Insert " + c + " in " + label}
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => insert(c)}
+        >
+          {c}
+        </button>
+      ))}
     </div>
   );
 }

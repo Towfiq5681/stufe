@@ -1,5 +1,6 @@
 "use client";
 
+import { Levels, Switch } from "./SegmentedControl";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
@@ -50,7 +51,8 @@ export default function ReadingListeningLab({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const all = [...extra, ...passages];
-  const list = all.filter((p) => p.level === current.level);
+  const [showAll, setShowAll] = useState(false);
+  const list = showAll ? all : all.filter((p) => p.level === current.level);
   const done = state?.progress.completedPassageIds ?? [];
   async function generate() {
     setBusy(true);
@@ -79,21 +81,16 @@ export default function ReadingListeningLab({
         </span>
       </div>
       <div className="studio-picker">
-        <div className="filters" aria-label="Passage level" role="group">
-          {levels.map((l) => (
-            <button
-              key={l}
-              aria-pressed={current.level === l}
-              onClick={() => {
-                if (l !== current.level)
-                  select(all.find((p) => p.level === l)!);
-                setLevel(l);
-              }}
-            >
-              {l}
-            </button>
-          ))}
-        </div>
+        <Levels
+          label="Passage level"
+          value={showAll ? "All" : current.level}
+          change={(l) => {
+            setShowAll(l === "All");
+            if (l === "All") return;
+            if (l !== current.level) select(all.find((p) => p.level === l)!);
+            setLevel(l);
+          }}
+        />
         <select
           aria-label="Passage"
           value={current.id}
@@ -102,7 +99,8 @@ export default function ReadingListeningLab({
           {list.map((p, i) => (
             <option key={p.id} value={p.id}>
               {done.includes(p.id) ? "✓ " : ""}
-              {i + 1}. {p.title}
+              {i + 1}. {showAll && p.level + " · "}
+              {p.title}
             </option>
           ))}
         </select>
@@ -235,20 +233,16 @@ function Player({ passage, active }: { passage: Passage; active: boolean }) {
         <span className="num">
           {position + 1} / {passage.paragraphs.length}
         </span>
-        <div className="filters" role="group" aria-label="Playback speed">
-          {[0.8, 1].map((rate) => (
-            <button
-              key={rate}
-              aria-pressed={speed === rate}
-              onClick={() => {
-                setSpeed(rate);
-                if (playing && rate !== speed) play(cursor.current, rate);
-              }}
-            >
-              {rate === 1 ? "1.0x Normal" : "0.8x Slow"}
-            </button>
-          ))}
-        </div>
+        <Switch
+          label="Playback speed"
+          value={speed}
+          items={[0.8, 1]}
+          caption={(r) => (r === 1 ? "1.0x Normal" : "0.8x Slow")}
+          change={(rate) => {
+            setSpeed(rate);
+            if (playing && rate !== speed) play(cursor.current, rate);
+          }}
+        />
       </div>
       {error && (
         <p role="alert">
@@ -323,13 +317,18 @@ function Study({
             <input
               type="checkbox"
               checked={hidden}
-              onChange={(e) => hide(e.target.checked)}
+              onChange={(e) => {
+                hide(e.target.checked);
+                translate(false);
+              }}
             />{" "}
             Hide text (Listening mode)
           </label>
-          <button aria-expanded={english} onClick={() => translate(!english)}>
-            {english ? "Hide English" : "Show English"}
-          </button>
+          {!hidden && (
+            <button aria-expanded={english} onClick={() => translate(!english)}>
+              {english ? "Hide English" : "Show English"}
+            </button>
+          )}
         </div>
         {hidden ? (
           <button className="studio-reveal" onClick={() => hide(false)}>
@@ -345,7 +344,7 @@ function Study({
             ))}
           </div>
         )}
-        {english && (
+        {!hidden && english && (
           <div className="studio-copy translation">{p.englishSummary}</div>
         )}
       </article>
@@ -434,7 +433,12 @@ function Study({
             <div className="studio-word" key={key}>
               <div>
                 <strong lang="de">
-                  {term} {word.caseHint}
+                  {word.gender && (
+                    <span className="article" data-gender={word.gender}>
+                      {word.gender}
+                    </span>
+                  )}
+                  {word.german} {word.caseHint}
                 </strong>
                 <Speaker text={term} label={"Listen to " + term} />
                 <p>

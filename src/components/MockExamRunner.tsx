@@ -1,4 +1,5 @@
 "use client";
+import { Switch } from "./SegmentedControl";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { Headphones, Play } from "lucide-react";
 import type { CEFRLevel, ExamAttempt, ExamModule } from "@/types/learning";
@@ -67,18 +68,14 @@ function useTracks({ parts, active }: { parts: ExamPart[]; active: boolean }) {
     <div className="exam-player">
       <div className="exam-line">
         <b>Listening speed</b>
-        <div className="gym-switch">
-          {[0.8, 1].map((s) => (
-            <button
-              key={s}
-              disabled={playing !== null}
-              aria-pressed={s === speed}
-              onClick={() => setSpeed(s)}
-            >
-              {s.toFixed(1)}x
-            </button>
-          ))}
-        </div>
+        <Switch
+          label="Listening speed"
+          items={[0.8, 1]}
+          value={speed}
+          change={setSpeed}
+          disabled={playing !== null}
+          caption={(s) => s.toFixed(1) + "x"}
+        />
       </div>
       {!supported && (
         <p>Use a browser with German speech synthesis to play these tracks.</p>

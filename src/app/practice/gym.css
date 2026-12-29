@@ -1,4 +1,3 @@
-.gym-switch,
 .gym-actions,
 .gym-letters,
 .gym-row,
@@ -10,16 +9,6 @@
   gap: 8px;
   flex-wrap: wrap;
 }
-.gym-switch {
-  width: fit-content;
-  max-width: 100%;
-  flex-wrap: nowrap;
-  background: var(--bg-subtle);
-  padding: 4px;
-  border-radius: 12px;
-  gap: 2px;
-}
-.gym-switch button,
 .gym-reset,
 .gym-bank button,
 .gym-slot button,
@@ -34,18 +23,15 @@
     background-color var(--dur-fast),
     color var(--dur-fast);
 }
-.gym-switch button[aria-pressed="true"] {
-  color: var(--accent-primary);
-  background: var(--bg-surface);
-  box-shadow: 0 1px 3px var(--panel-shadow);
-}
+.gym-reset:disabled { opacity: .45; cursor: default; }
+.gym-forms + .gym-letters { justify-content: center; margin-top: 8px; }
 .gym-row {
   justify-content: space-between;
   margin: 18px 0;
   font-size: 14px;
   color: var(--ink-secondary);
 }
-.gym .drill .gym-switch {
+.gym .drill .segments {
   margin: 0 auto 20px;
 }
 .gym-card {
@@ -199,14 +185,7 @@
   }
 }
 @media (max-width: 700px) {
-  .gym-switch {
-    width: 100%;
-  }
-  .gym-switch button {
-    flex: 1 0 auto;
-    padding: 5px 4px;
-    font-size: 12px;
-  }
+
   .gym-table,
   .gym-table tbody,
   .gym-table tr,

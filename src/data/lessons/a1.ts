@@ -38,12 +38,12 @@ export const a1: Lesson[] = [
           ["V", "vau", "Fau"],
           ["W", "we", "Weh"],
           ["X", "iks", "Iks"],
-          ["Y", "Ypsilon", "Ypsilon"],
+          ["Y", "ypsilon", "Ypsilon"],
           ["Z", "zett", "Zett"],
           ["Ä", "ä", "Äh"],
           ["Ö", "ö", "Öh"],
           ["Ü", "ü", "Üh"],
-          ["ß", "Eszett", "Eszett"],
+          ["ß", "eszett", "Eszett"],
         ],
         bullets: [
           "Say Müller slowly as M, Ü, L, L, E, R. You can call the second letter U-Umlaut."

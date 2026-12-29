@@ -1,11 +1,11 @@
 "use client";
+import { Levels } from "./SegmentedControl";
 import { useState } from "react";
 import VocabThemeFilter, { matchesTheme } from "./VocabThemeFilter";
 import { Search, Pencil, Trash2 } from "lucide-react";
 import type { LevelFilter, ThemeFilter, VocabCard } from "@/types/srs";
 import { isNewCard } from "@/lib/srs";
 import { vocabSeed } from "@/data/vocab-seed";
-import { stages } from "@/lib/curriculum-plan";
 import { spokenTerm } from "@/lib/speech";
 import { useProgress } from "@/lib/use-progress";
 import { caseHint } from "@/data/vocab/governance";
@@ -26,7 +26,6 @@ function searchable(card: VocabCard) {
 }
 
 const pageSize = 50;
-const levels: LevelFilter[] = ["All", ...stages.map((s) => s.level)];
 export default function DeckManager({
   add,
   edit,
@@ -77,22 +76,16 @@ export default function DeckManager({
             }}
           />
         </label>
-        <div className="filters" role="group" aria-label="Deck level">
-          {levels.map((l) => (
-            <button
-              key={l}
-              aria-pressed={level === l}
-              onClick={() => {
-                if (l !== level) {
-                  setLevel(l);
-                  setVisible(pageSize);
-                }
-              }}
-            >
-              {l}
-            </button>
-          ))}
-        </div>
+        <Levels
+          label="Deck level"
+          value={level}
+          change={(l) => {
+            if (l !== level) {
+              setLevel(l);
+              setVisible(pageSize);
+            }
+          }}
+        />
         <VocabThemeFilter
           value={theme}
           custom={!!progress.customCards.length}

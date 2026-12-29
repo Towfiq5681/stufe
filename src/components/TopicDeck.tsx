@@ -1,4 +1,5 @@
 "use client";
+import { Sparkles } from "lucide-react";
 import { useState } from "react";
 import Link from "next/link";
 import type { CEFRLevel } from "@/types/learning";
@@ -88,7 +89,7 @@ export default function TopicDeck({
   }
   return (
     <section className="panel generator topic-deck">
-      <h2>Generate topic deck (AI)</h2>
+      <h2 className="flex items-center gap-2"><Sparkles size={16} aria-hidden />Generate topic deck (AI)</h2>
       {signedIn ? (
         <form
           className="generator-fields"

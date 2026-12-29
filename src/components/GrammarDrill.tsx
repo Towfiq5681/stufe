@@ -1,4 +1,5 @@
 "use client";
+import { Levels, Switch } from "./SegmentedControl";
 import { useSearchParams } from "next/navigation";
 import { warmups } from "@/data/lessons/practice";
 import Link from "next/link";
@@ -6,7 +7,7 @@ import { requestAi } from "./AiFeedback";
 import { useProgress } from "@/lib/use-progress";
 import type { GeneratedDrill } from "@/lib/ai-schema";
 import type { CEFRLevel } from "@/types/learning";
-import { GermanInput, Switch, matches } from "./GymControls";
+import { GermanInput, matches } from "./GymControls";
 import Speaker from "./Speaker";
 import { useEffect, useEffectEvent, useState } from "react";
 import { ArrowRight, CheckCircle2, CircleX } from "lucide-react";
@@ -44,7 +45,6 @@ const topics = {
     "Paired Connectors",
   ],
 };
-const filters: LevelFilter[] = ["All", "A1", "A2", "B1", "B2"];
 export default function GrammarDrill({
   active,
   stats,
@@ -183,20 +183,14 @@ export default function GrammarDrill({
   return (
     <>
       <div className="review-tools">
-        <div className="filters" role="group" aria-label="Grammar level">
-          {filters.map((l) => (
-            <button
-              key={l}
-              disabled={loading}
-              aria-pressed={level === l}
-              onClick={() => {
-                if (l !== level) reset(l);
-              }}
-            >
-              {l}
-            </button>
-          ))}
-        </div>
+        <Levels
+          label="Grammar level"
+          value={level}
+          disabled={loading}
+          change={(l) => {
+            if (l !== level) reset(l);
+          }}
+        />
         <div className="counts">
           <span>
             Session{" "}

@@ -673,6 +673,36 @@ kbd,
   flex-wrap: wrap;
   margin: 26px 0 20px;
 }
+.segments {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  padding: 4px;
+  gap: 2px;
+  background: var(--bg-subtle);
+  border-radius: 13px;
+}
+.segments button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 6px 14px;
+  border-radius: 10px;
+  color: var(--ink-secondary);
+  font: 650 14px/1.25 var(--font-sans);
+}
+.segments button:enabled:hover { color: var(--accent-primary); }
+.segments button[aria-pressed="true"] {
+  background: var(--bg-surface);
+  color: var(--accent-primary);
+  box-shadow: 0 1px 4px color-mix(in srgb, var(--ink-primary) 12%, transparent);
+}
+@media (max-width: 700px) {
+  .segments { width: 100%; }
+  .segments button { flex: 1 1 auto; padding-inline: 5px; font-size: 12px; }
+}
 .filters {
   padding: 4px;
   border: 1px solid var(--border-subtle);
@@ -759,12 +789,15 @@ kbd,
   border-top: 1px solid var(--border-subtle);
   margin-top: 22px;
   padding-top: 20px;
-  max-width: min(100%, 54ch);
+  width: 100%;
   line-height: 1.6;
 }
-.reveal {
+.example p { max-width: 54ch; margin-inline: auto; }
+.save.reveal {
   width: 100%;
-  min-height: 62px;
+  align-self: center;
+  min-height: 48px;
+  padding: 10px 18px;
   justify-content: center;
   gap: 14px;
   font-size: 16px;
@@ -789,20 +822,24 @@ kbd {
   gap: 12px;
 }
 .rating-row button {
-  border: 1px solid var(--border-subtle);
-  border-radius: 9px;
+  --tone: var(--accent-primary);
+  border: 1px solid color-mix(in srgb, var(--tone) 32%, var(--bg-surface));
+  background: color-mix(in srgb, var(--tone) 7%, var(--bg-surface));
+  color: var(--tone);
+  border-radius: 10px;
   font-size: 15px;
   padding: 8px 4px;
-  color: var(--accent-primary);
   font-weight: 700;
 }
-.rating-row button:first-child {
-  color: var(--alert-text);
-}
-.rating-row button:last-child {
-  color: var(--state-mastered);
+.rating-row button:first-child { --tone: var(--alert-text); }
+.rating-row button:nth-child(2) { --tone: var(--warm-text); }
+.rating-row button:last-child { --tone: var(--state-mastered); }
+.rating-row button:hover {
+  border-color: var(--tone);
+  background: color-mix(in srgb, var(--tone) 13%, var(--bg-surface));
 }
 .rating-row kbd {
+  color: inherit;
   margin-right: 8px;
 }
 .rating-row small {
@@ -810,7 +847,6 @@ kbd {
   color: var(--ink-secondary);
   font-weight: 500;
 }
-.rating-row button:hover,
 .filters button[aria-pressed="false"]:hover {
   background: var(--bg-subtle);
 }
@@ -1099,6 +1135,8 @@ kbd {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   margin-bottom: 18px;
 }
+.modules strong, .attempts button { display: inline-flex; align-items: center; gap: 6px; }
+.modules strong svg { color: var(--accent-primary); }
 .modules button {
   display: grid;
   gap: 4px;
@@ -1199,7 +1237,8 @@ kbd {
   padding: 6px 10px;
   border-radius: 7px;
 }
-.attempts button:hover {
+.attempts button:is(:hover, :focus-visible) {
+  background: var(--alert-soft);
   color: var(--alert-text);
   border-color: var(--alert-text);
 }
@@ -3095,13 +3134,13 @@ dialog { background-color: var(--bg-surface); }
 }
 .pack-name { display: block; color: var(--ink-secondary); margin-top: 4px; font-size: 12px; }
 #review-pane-0 .review-tools, #review-pane-1 .review-tools { gap: 12px; }
-#review-pane-0 .filters, #review-pane-1 .filters { flex-wrap: nowrap; }
+#review-pane-0 .segments, #review-pane-1 .segments { flex-wrap: nowrap; }
 #review-pane-0 .counts { flex-wrap: wrap; }
 @media (max-width: 700px), (min-width: 768px) and (max-width: 1030px) {
   .pack-filter, #review-pane-1 .deck-search { width: 100%; flex-basis: 100%; }
   .pack-filter select { flex: 1; }
-  #review-pane-0 .filters, #review-pane-1 .filters { flex: 1; }
-  #review-pane-0 .filters button, #review-pane-1 .filters button { flex: 1; }
+  #review-pane-0 .segments, #review-pane-1 .segments { flex: 1; }
+  #review-pane-0 .segments button, #review-pane-1 .segments button { flex: 1; }
 }
 @media (forced-colors: active) {
   .pack-filter select { appearance: auto; background-image: none; }

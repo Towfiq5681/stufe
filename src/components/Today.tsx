@@ -134,7 +134,7 @@ export default function Today({ lessons }: { lessons: typeof course }) {
           <strong>{next ? "Continue learning" : "Review course"}</strong>
           <p>{next ? <>Next lesson: <span className="num">{next.level}.{next.order}</span> · {next.title}</> : "All available lessons completed"}</p>
         </div>
-        <ArrowRight size={19} />
+        {!next && <ArrowRight size={19} />}
       </Link>
       {next && <StudyLinks compact id={next.id} level={next.level} />}
       {ready.map(({level}) => (

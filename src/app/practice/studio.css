@@ -34,7 +34,7 @@
 .studio-row > span,
 .studio-row label,
 .studio-player button,
-.studio-word button,
+.studio-word > button,
 .studio-generator summary {
   display: inline-flex;
   align-items: center;
@@ -61,10 +61,6 @@
 .studio-picker select,
 .studio-generator input {
   flex: 1 1 220px;
-}
-.studio .filters {
-  display: flex;
-  margin: 0;
 }
 .studio summary,
 .studio a,
@@ -104,12 +100,8 @@
   color: var(--ink-secondary);
   font-size: 13px;
 }
-.studio-player .filters {
+.studio-player .segments {
   margin-left: auto;
-}
-.studio-player .filters button {
-  justify-content: center;
-  padding: 9px 12px;
 }
 .studio-tools {
   margin: 16px 0 4px;
@@ -183,7 +175,17 @@
 .studio-word > div {
   flex: 1;
 }
+.studio-word .article { font-size: 12px; padding: 2px 7px; margin-right: 6px; }
 .studio-word .speaker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  min-width: 32px;
+  height: 32px;
+  min-height: 32px;
+  padding: 0;
   vertical-align: middle;
   margin-left: 6px;
 }
@@ -215,14 +217,6 @@
     gap: 10px;
     padding: 10px;
     justify-content: space-between;
-  }
-  .studio-player .filters,
-  .studio-picker .filters {
-    width: 100%;
-  }
-  .studio .filters button {
-    flex: 1;
-    padding-inline: 4px;
   }
   .studio .studio-player .save {
     padding-inline: 12px;

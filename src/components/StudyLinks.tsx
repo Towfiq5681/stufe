@@ -7,26 +7,50 @@ export default function StudyLinks({
   id,
   level,
   compact = false,
+  passageTitle,
 }: {
   id: string;
   level: CEFRLevel;
   compact?: boolean;
+  passageTitle?: string;
 }) {
   const links = studyLinks(id, level);
+  const plan = pipeline[id];
+  const mode = {
+    cloze: "Cloze & MC",
+    sentence: "Sentence builder",
+    verbs: "Verb trainer",
+  }[plan.drillMode];
   return (
     <div className="study-links">
       <Link href={links.review} title={pipeline[id].vocabTheme}>
         <Layers size={16} />
-        {compact ? "Vocab pack" : "Review vocab pack"}
+        {compact ? (
+          "Vocab pack"
+        ) : (
+          <>
+            Review vocab pack<small>{plan.vocabTheme}</small>
+          </>
+        )}
       </Link>
       <Link href={links.passage}>
         <Headphones size={16} />
         Read &amp; listen
+        {!compact && (
+          <small lang="de" title={passageTitle}>
+            {passageTitle}
+          </small>
+        )}
       </Link>
       {!compact && (
         <Link href={links.drill}>
           <PenLine size={16} />
-          Active drill
+          Active drill<small>{mode}</small>
+        </Link>
+      )}
+      {compact && (
+        <Link className="open-lesson" href={"/learn/" + id}>
+          Open lesson <ArrowRight size={15} />
         </Link>
       )}
       {!compact && links.exam && (

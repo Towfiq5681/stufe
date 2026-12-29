@@ -55,7 +55,7 @@ function AlphabetBoard({ letters }: { letters: NonNullable<Lesson["sections"][nu
       <div className="alphabet-grid" role="group" aria-label="German alphabet">
         {letters.map(([letter, name, spokenText]) => (
           <button type="button" key={letter} aria-label={`Hear German letter ${letter} (${name})`}
-            data-playing={active === letter} onClick={() => play(letter, spokenText)}>
+            data-special={"ÄÖÜß".includes(letter)} data-playing={active === letter} onClick={() => play(letter, spokenText)}>
             <strong lang="de">{letter}</strong>
             <small lang="de">{name}</small>
           </button>
@@ -153,7 +153,7 @@ function Checkpoint({ questions }: { questions: Lesson["checkpoint"] }) {
   );
 }
 
-export default function LessonViewer({ lesson, nextId }: { lesson: Lesson; nextId?: string }) {
+export default function LessonViewer({ lesson, nextId, passageTitle }: { passageTitle:string; lesson: Lesson; nextId?: string }) {
   const { id, level, order, title, estimatedMinutes, objective, sections, examples,
     dialogue, commonMistake, checkpoint } = lesson;
   const { state, update, unsaved, userEmail, syncState } = useProgress();
@@ -186,7 +186,7 @@ export default function LessonViewer({ lesson, nextId }: { lesson: Lesson; nextI
           {alphabet && <AlphabetBoard letters={alphabet} />}
           {table && (
             <div className="lesson-table" tabIndex={0} role="region" aria-label={heading}>
-              <table className={table.stackOnMobile ? "wide-table stacked-model" : table.headers.length > 3 ? "wide-table" : undefined}>
+              <table data-sounds={id==="a1-01"} className={table.stackOnMobile ? "wide-table stacked-model" : table.headers.length > 3 ? "wide-table" : undefined}>
                 <thead><tr>{table.headers.map(h => <th key={h} scope="col">{h}</th>)}</tr></thead>
                 <tbody>{table.rows.map((row, i) => (
                   <tr key={i}>{row.map((cell, j) => (
@@ -252,7 +252,7 @@ export default function LessonViewer({ lesson, nextId }: { lesson: Lesson; nextI
       )}
       <section className="panel apply-lesson">
         <h2>Apply this lesson</h2>
-        <StudyLinks id={id} level={level} />
+        <StudyLinks passageTitle={passageTitle} id={id} level={level} />
       </section>
       {unsaved && <p role="alert">Your progress could not be saved on this device.</p>}
       <footer>

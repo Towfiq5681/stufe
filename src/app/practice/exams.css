@@ -7,7 +7,7 @@
   gap: 12px;
   flex-wrap: wrap;
 }
-.exam-tools .gym-switch button {
+.exam-tools .segments button {
   font-size: 13px;
   padding-inline: 11px;
 }
@@ -195,7 +195,7 @@
   }
 }
 @media (max-width: 767px) {
-  .exam-tools .gym-switch button {
+  .exam-tools .segments button {
     font-size: 12px;
     flex: 1 1 auto;
     padding-inline: 4px;

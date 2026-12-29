@@ -1,8 +1,8 @@
+import { Levels } from "./SegmentedControl";
 import { useState } from "react";
 import { sentences } from "@/data/sentence-builder";
 import type { LevelFilter } from "@/types/srs";
 import Speaker from "./Speaker";
-import { Levels } from "./GymControls";
 
 // A repeatable permutation keeps chips stable during hydration and progress updates.
 function scramble(size: number, seed: number) {
@@ -102,7 +102,11 @@ export default function SentenceBuilder({
           </div>
         )}
         <div className="gym-actions">
-          <button className="gym-reset" onClick={reset}>
+          <button
+            className="gym-reset"
+            disabled={!placed.length}
+            onClick={reset}
+          >
             Reset
           </button>
           {checked ? (

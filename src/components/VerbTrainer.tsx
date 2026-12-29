@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { Levels, Switch } from "./SegmentedControl";
+import { useRef, useState } from "react";
 import { verbs } from "@/data/irregular-verbs";
 import type { LevelFilter } from "@/types/srs";
 import Speaker from "./Speaker";
-import { Levels, Switch, GermanInput, matches } from "./GymControls";
+import { GermanLetters, GermanInput, matches } from "./GymControls";
 
 const fields = ["present3sg", "praeteritum", "perfekt"] as const;
 const labels = [
@@ -81,12 +82,15 @@ export default function VerbTrainer({
   );
   const [level, setLevel] = useState<LevelFilter>(initialLevel ?? "All");
   const [index, setIndex] = useState(0);
+  const inputs = useRef<(HTMLInputElement | null)[]>([]);
+  const [focused, focus] = useState(0);
   const [answers, setAnswers] = useState(["", "", ""]);
   const [checked, setChecked] = useState(false);
   const list = verbs.filter((v) => level === "All" || v.level === level);
   const verb = list[index];
   const ready = answers.every((s) => s.trim());
   function reset() {
+    focus(0);
     setChecked(false);
     setAnswers(["", "", ""]);
   }
@@ -139,6 +143,12 @@ export default function VerbTrainer({
               {fields.map((k, i) => (
                 <GermanInput
                   key={k}
+                  shared={{
+                    register: (node) => {
+                      inputs.current[i] = node;
+                    },
+                    activate: () => focus(i),
+                  }}
                   label={labels[i]}
                   value={answers[i]}
                   change={(s) =>
@@ -149,6 +159,15 @@ export default function VerbTrainer({
                 />
               ))}
             </div>
+            {!checked && (
+              <GermanLetters
+                label={labels[focused]}
+                input={() => inputs.current[focused]}
+                change={(s) =>
+                  setAnswers((a) => a.map((v, i) => (i === focused ? s : v)))
+                }
+              />
+            )}
             {checked && (
               <div className="gym-note" role="status">
                 <p lang="de">

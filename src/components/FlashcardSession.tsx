@@ -1,4 +1,5 @@
 "use client";
+import { Levels } from "./SegmentedControl";
 import { useEffectEvent, useEffect, useState } from "react";
 import VocabThemeFilter, { matchesTheme } from "./VocabThemeFilter";
 import { CheckCircle2 } from "lucide-react";
@@ -6,7 +7,6 @@ import { caseHint } from "@/data/vocab/governance";
 import Speaker, { useSpeechSupported } from "./Speaker";
 import { canSpeak, speakGerman, spokenTerm } from "@/lib/speech";
 import { vocabSeed } from "@/data/vocab-seed";
-import { stages } from "@/lib/curriculum-plan";
 import {
   isNewCard,
   getDueCards,
@@ -22,7 +22,6 @@ import {
 } from "@/types/srs";
 
 const ratings = ["Again", "Hard", "Good", "Easy"];
-const levels: LevelFilter[] = ["All", ...stages.map((s) => s.level)];
 const names = {
   noun: "Noun",
   verb: "Verb",
@@ -161,22 +160,15 @@ export default function FlashcardSession({
   return (
     <>
       <div className="review-tools">
-        <div className="filters" role="group" aria-label="CEFR level">
-          {levels.map((level) => (
-            <button
-              key={level}
-              aria-pressed={filter === level}
-              onClick={(e) => {
-                setFilter(level);
-                setAhead([]);
-                setRevealed("");
-                if (e.detail) e.currentTarget.blur();
-              }}
-            >
-              {level}
-            </button>
-          ))}
-        </div>
+        <Levels
+          label="CEFR level"
+          value={filter}
+          change={(level) => {
+            setFilter(level);
+            setAhead([]);
+            setRevealed("");
+          }}
+        />
         <VocabThemeFilter
           value={theme}
           custom={!!progress.customCards.length}

@@ -1,5 +1,6 @@
 "use client";
 import Disclosure from "./Disclosure";
+import { Levels, Switch } from "./SegmentedControl";
 import { useEffect, useState, useRef } from "react";
 import { Check, Copy, Pause, Play, RotateCcw, Plus } from "lucide-react";
 import { outputPrompts, type OutputPrompt } from "@/data/output-prompts";
@@ -68,7 +69,9 @@ export default function OutputLab({
   initialLevel?: import("@/types/learning").CEFRLevel;
   initialMode: OutputPrompt["mode"];
 }) {
-  const [level, setLevel] = useState<string>(initialLevel ?? "All");
+  const [level, setLevel] = useState<import("@/types/srs").LevelFilter>(
+    initialLevel ?? "All",
+  );
   const [mode, setMode] = useState<OutputPrompt["mode"]>(initialMode);
   const [id, setId] = useState("");
   const options = outputPrompts.filter(
@@ -78,31 +81,21 @@ export default function OutputLab({
   return (
     <section className="output-lab">
       <div className="review-tools">
-        <div className="filters" role="group" aria-label="Output level">
-          {["All", "A1", "A2", "B1", "B2"].map((l) => (
-            <button
-              key={l}
-              aria-pressed={level === l}
-              onClick={() => {
-                setLevel(l);
-                setId(prompt.id);
-              }}
-            >
-              {l}
-            </button>
-          ))}
-        </div>
-        <div className="filters lab-mode" role="group" aria-label="Output mode">
-          {(["writing", "speaking"] as const).map((m) => (
-            <button
-              key={m}
-              aria-pressed={mode === m}
-              onClick={() => setMode(m)}
-            >
-              {m === "writing" ? "Writing" : "Speaking"}
-            </button>
-          ))}
-        </div>
+        <Levels
+          label="Output level"
+          value={level}
+          change={(l) => {
+            setLevel(l);
+            setId(prompt.id);
+          }}
+        />
+        <Switch
+          label="Output mode"
+          items={["writing", "speaking"] as const}
+          value={mode}
+          change={setMode}
+          caption={(m) => (m === "writing" ? "Writing" : "Speaking")}
+        />
       </div>
       <div className="panel">
         <div className="lab-bar">

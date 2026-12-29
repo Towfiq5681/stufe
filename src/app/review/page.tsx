@@ -93,7 +93,7 @@ function ReviewWorkspace({
           <Upload size={16} />
           Import CSV
         </button>
-        <button className="save" onClick={() => open({ kind: "add" })}>
+        <button className="reset" onClick={() => open({ kind: "add" })}>
           <Plus size={17} />
           Add card
         </button>
