@@ -44,9 +44,34 @@ export function mergeStudyHistory(base: UserProgress, other: UserProgress) {
     }
   }
   // Completion is additive, even when a different device last edited a draft.
-  const completed = new Set([...base.completedLessonIds, ...other.completedLessonIds]);
-  if (completed.size === base.completedLessonIds.length && !changed) return base;
-  return { ...base, outputDrafts: drafts, completedLessonIds: [...completed].sort() };
+  const completed = new Set([
+    ...base.completedLessonIds,
+    ...other.completedLessonIds,
+  ]);
+  const passages = new Set([
+    ...base.completedPassageIds,
+    ...other.completedPassageIds,
+  ]);
+  const dailyListeningCounts = { ...base.dailyListeningCounts };
+  for (const [date, count] of Object.entries(other.dailyListeningCounts)) {
+    if ((dailyListeningCounts[date] ?? 0) < count) {
+      dailyListeningCounts[date] = count;
+      changed = true;
+    }
+  }
+  if (
+    passages.size === base.completedPassageIds.length &&
+    completed.size === base.completedLessonIds.length &&
+    !changed
+  )
+    return base;
+  return {
+    ...base,
+    dailyListeningCounts,
+    completedPassageIds: [...passages].sort(),
+    outputDrafts: drafts,
+    completedLessonIds: [...completed].sort(),
+  };
 }
 export async function reconcile(
   userId: string,

@@ -35,6 +35,9 @@ export async function requestAi(
 export async function requestAi(
   input: Extract<AiInput, { mode: "generate_vocab_cards" }>,
 ): Promise<GeneratedCard[]>;
+export async function requestAi(
+  input: Extract<AiInput, { mode: "generate_passage" }>,
+): Promise<import("@/lib/passage").Passage>;
 export async function requestAi(input: AiInput) {
   if (input.mode === "tutor") {
     input = { ...input, history: input.history.slice(-10) };
@@ -129,43 +132,47 @@ export function Grader({
       </div>
       {error && <p role="alert">{error}</p>}
       {grade && (
-        <div className="fold result-fold"><div><section className="rubric" aria-label="Writing feedback">
-          <h2
-            className="num"
-            role="status"
-            data-pass={grade.estimatedScore >= 60}
-          >
-            {grade.estimatedScore} / 100 ·{" "}
-            {grade.estimatedScore >= 60 ? "Pass" : "Below 60"}
-          </h2>
-          <small>AI rubric estimate — not an official Goethe grade.</small>
-          <p>{grade.summary}</p>
-          {Object.entries(grade.subscores).map(([name, score]) => (
-            <div key={name} className="ai-bar">
-              <span>{name}</span>
-              <ScoreBar label={name} score={score} />
-              <span className="num">{score} / 25</span>
-            </div>
-          ))}
-          <h3>Content points</h3>
-          {grade.bullets.map((b) => (
-            <div className="ai-point" key={b.text}>
-              <strong data-pass={b.covered}>
-                {b.covered ? <Check size={16} /> : <Minus size={16} />}
-                {b.covered ? "Covered" : "Missing"}
-              </strong>
-              <div lang="de">{b.text}</div>
-              <small>{b.note}</small>
-            </div>
-          ))}
-          <Corrections items={grade.corrections} />
-          <h3>Suggested upgrades</h3>
-          <ol lang="de">
-            {grade.upgrades.map((u, i) => (
-              <li key={i}>{u}</li>
-            ))}
-          </ol>
-        </section></div></div>
+        <div className="fold result-fold">
+          <div>
+            <section className="rubric" aria-label="Writing feedback">
+              <h2
+                className="num"
+                role="status"
+                data-pass={grade.estimatedScore >= 60}
+              >
+                {grade.estimatedScore} / 100 ·{" "}
+                {grade.estimatedScore >= 60 ? "Pass" : "Below 60"}
+              </h2>
+              <small>AI rubric estimate — not an official Goethe grade.</small>
+              <p>{grade.summary}</p>
+              {Object.entries(grade.subscores).map(([name, score]) => (
+                <div key={name} className="ai-bar">
+                  <span>{name}</span>
+                  <ScoreBar label={name} score={score} />
+                  <span className="num">{score} / 25</span>
+                </div>
+              ))}
+              <h3>Content points</h3>
+              {grade.bullets.map((b) => (
+                <div className="ai-point" key={b.text}>
+                  <strong data-pass={b.covered}>
+                    {b.covered ? <Check size={16} /> : <Minus size={16} />}
+                    {b.covered ? "Covered" : "Missing"}
+                  </strong>
+                  <div lang="de">{b.text}</div>
+                  <small>{b.note}</small>
+                </div>
+              ))}
+              <Corrections items={grade.corrections} />
+              <h3>Suggested upgrades</h3>
+              <ol lang="de">
+                {grade.upgrades.map((u, i) => (
+                  <li key={i}>{u}</li>
+                ))}
+              </ol>
+            </section>
+          </div>
+        </div>
       )}
     </div>
   );
@@ -251,50 +258,58 @@ export function SpeakingGrader({
       )}
       {error && rec.clip && <p role="alert">{error}</p>}
       {grade && (
-        <div className="fold result-fold"><div><section className="rubric" aria-label="Speaking feedback">
-          <h2 role="status" className="num">
-            {grade.estimatedScore} / 100 ·{" "}
-            {grade.estimatedScore >= 60 ? "Pass" : "Below 60"}
-          </h2>
-          <small>AI rubric estimate — not an official Goethe grade.</small>
-          {Object.entries(grade.subscores).map(([key, value]) => (
-            <div key={key} className="ai-bar">
-              <span>{key.replace(/[A-Z]/g, (s) => " " + s.toLowerCase())}</span>
-              <ScoreBar label={key} score={value} />
-              <span className="num">{value} / 25</span>
-            </div>
-          ))}
-          <h3>What Gemini heard</h3>
-          <p lang="de">{grade.transcript}</p>
-          <h3>Content points</h3>
-          {grade.contentPointsCovered.map(({ point, covered }, i) => (
-            <div className="rec-point" key={i}>
-              {covered ? <Check size={16} /> : <Minus size={16} />}
-              <span className="sr-only">{covered ? "Covered" : "Missing"}</span>
-              <span lang="de">{point}</span>
-            </div>
-          ))}
-          <h3>Pronunciation tips</h3>
-          <ol>
-            {grade.pronunciationTips.map((tip, i) => (
-              <li key={i}>{tip}</li>
-            ))}
-          </ol>
-          <Corrections
-            items={grade.corrections.map((c) => ({
-              ...c,
-              reason: c.explanation,
-            }))}
-          />
-          <h3>
-            Model answer{" "}
-            <Speaker
-              label="Listen to model answer"
-              text={grade.modelAnswerDe}
-            />
-          </h3>
-          <p lang="de">{grade.modelAnswerDe}</p>
-        </section></div></div>
+        <div className="fold result-fold">
+          <div>
+            <section className="rubric" aria-label="Speaking feedback">
+              <h2 role="status" className="num">
+                {grade.estimatedScore} / 100 ·{" "}
+                {grade.estimatedScore >= 60 ? "Pass" : "Below 60"}
+              </h2>
+              <small>AI rubric estimate — not an official Goethe grade.</small>
+              {Object.entries(grade.subscores).map(([key, value]) => (
+                <div key={key} className="ai-bar">
+                  <span>
+                    {key.replace(/[A-Z]/g, (s) => " " + s.toLowerCase())}
+                  </span>
+                  <ScoreBar label={key} score={value} />
+                  <span className="num">{value} / 25</span>
+                </div>
+              ))}
+              <h3>What Gemini heard</h3>
+              <p lang="de">{grade.transcript}</p>
+              <h3>Content points</h3>
+              {grade.contentPointsCovered.map(({ point, covered }, i) => (
+                <div className="rec-point" key={i}>
+                  {covered ? <Check size={16} /> : <Minus size={16} />}
+                  <span className="sr-only">
+                    {covered ? "Covered" : "Missing"}
+                  </span>
+                  <span lang="de">{point}</span>
+                </div>
+              ))}
+              <h3>Pronunciation tips</h3>
+              <ol>
+                {grade.pronunciationTips.map((tip, i) => (
+                  <li key={i}>{tip}</li>
+                ))}
+              </ol>
+              <Corrections
+                items={grade.corrections.map((c) => ({
+                  ...c,
+                  reason: c.explanation,
+                }))}
+              />
+              <h3>
+                Model answer{" "}
+                <Speaker
+                  label="Listen to model answer"
+                  text={grade.modelAnswerDe}
+                />
+              </h3>
+              <p lang="de">{grade.modelAnswerDe}</p>
+            </section>
+          </div>
+        </div>
       )}
     </section>
   );
@@ -302,8 +317,14 @@ export function SpeakingGrader({
 
 function ScoreBar({ label, score }: { label: string; score: number }) {
   return (
-    <span className="score-track" role="progressbar" aria-label={label}
-      aria-valuemin={0} aria-valuemax={25} aria-valuenow={score}>
+    <span
+      className="score-track"
+      role="progressbar"
+      aria-label={label}
+      aria-valuemin={0}
+      aria-valuemax={25}
+      aria-valuenow={score}
+    >
       <span style={{ transform: "scaleX(" + score / 25 + ")" }} />
     </span>
   );

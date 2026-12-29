@@ -19,6 +19,7 @@ const icons = {
 export default function DailyChecklist({
   tasks,
   reviewed,
+  listened,
   drilled,
   practiced,
   checked,
@@ -26,18 +27,19 @@ export default function DailyChecklist({
 }: {
   tasks: DailyTask[];
   reviewed: number;
+  listened: number;
   drilled: number;
   practiced: number;
   checked: DailyTask["id"][];
   toggle: (id: DailyTask["id"]) => void;
 }) {
   const timers = useDailyTimers();
-  const listened = checked.includes("listening");
+
   const activity: Record<DailyTask["id"], [number, string]> = {
     vocab: [reviewed, "reviewed"],
     grammar: [drilled, "drilled"],
     output: [practiced, "practiced"],
-    listening: [listened ? 1 : 0, listened ? "session" : "sessions"],
+    listening: [listened, listened === 1 ? "passage" : "passages"],
   };
   const minutes = tasks.reduce(
     (sum, t) => sum + (checked.includes(t.id) ? t.minutes : 0),

@@ -13,6 +13,7 @@ const topic = text
   .max(80)
   .refine((value) => /\p{L}/u.test(value) && !/[\r\n]/.test(value));
 export const aiInput = z.discriminatedUnion("mode", [
+  z.strictObject({mode:z.literal("generate_passage"), level, topic:topic.min(2)}),
   z.strictObject({
     mode: z.literal("generate_grammar_drills"),
     level,

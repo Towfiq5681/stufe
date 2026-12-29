@@ -129,6 +129,7 @@ export default function Today({ lessons }: { lessons: typeof course }) {
       <DailyChecklist
         reviewed={progress.dailyReviewCounts[today] ?? 0}
         practiced={progress.dailyOutputCounts[today] ?? 0}
+        listened={progress.dailyListeningCounts[today] ?? 0}
         drilled={progress.dailyGrammarCounts[today] ?? 0}
         tasks={getTodayTasks(dailyGoal)}
         checked={checked}

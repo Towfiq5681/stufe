@@ -5,14 +5,26 @@ import { examModules, type ExamModule } from "@/types/learning";
 import { Suspense, useState } from "react";
 import { useProgress } from "@/lib/use-progress";
 import GrammarDrill from "@/components/GrammarDrill";
+import ReadingListeningLab from "@/components/ReadingListeningLab";
+import "./studio.css";
 import OutputLab from "@/components/OutputLab";
 import LiveVoiceAssistant from "@/components/LiveVoiceAssistant";
 import AiTutor, { TutorSignIn } from "@/components/AiTutor";
 import ExamSimulator from "@/components/ExamSimulator";
 
-const tabs = ["Grammar drills", "Output lab", "AI tutor", "Goethe B2 exam"];
+const tabs = [
+  "Grammar drills",
+  "Output lab",
+  "AI tutor",
+  "Goethe B2 exam",
+  "Read & Listen",
+];
 export default function Practice() {
-  return <Suspense fallback={<h1>Practice</h1>}><PracticeRoute /></Suspense>;
+  return (
+    <Suspense fallback={<h1>Practice</h1>}>
+      <PracticeRoute />
+    </Suspense>
+  );
 }
 
 function PracticeRoute() {
@@ -148,6 +160,17 @@ function PracticeTabs({ exam }: { exam?: ExamModule }) {
                   examAttempts: [...state.progress.examAttempts, attempt],
                 })
               }
+            />
+          </div>
+          <div
+            role="tabpanel"
+            id="pane-4"
+            aria-labelledby="mode-4"
+            hidden={tab !== 4}
+          >
+            <ReadingListeningLab
+              active={tab === 4}
+              key={userEmail ?? "guest"}
             />
           </div>
         </>

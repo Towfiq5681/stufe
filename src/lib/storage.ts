@@ -52,6 +52,7 @@ export function hasHistory(p: UserProgress) {
     p.dailyGoal !== 120 ||
     p.newCardsPerDay !== 20 ||
     !!(
+      p.completedPassageIds.length ||
       p.completedLessonIds.length ||
       p.lastLessonId ||
       p.grammarStats.attempted ||
@@ -64,6 +65,7 @@ export function hasHistory(p: UserProgress) {
         p.dailyReviewCounts,
         p.dailyNewCounts,
         p.dailyNewExtras,
+        p.dailyListeningCounts,
         p.dailyGrammarCounts,
         p.outputDrafts,
         p.dailyOutputCounts,
@@ -265,6 +267,20 @@ export function parse(json: string): {
     throw Error("Invalid exam attempts");
   if (data.updatedAt !== undefined && !validTimestamp(data.updatedAt))
     throw Error("Invalid progress timestamp");
+  const { dailyListeningCounts = {}, completedPassageIds = [] } = data;
+  if (
+    !dailyCounts(dailyListeningCounts) ||
+    !Array.isArray(completedPassageIds) ||
+    new Set(completedPassageIds).size !== completedPassageIds.length ||
+    !completedPassageIds.every(
+      (id) =>
+        typeof id === "string" &&
+        /^(?:[ab][12]-studio-0[1-6]|studio-ai-[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})$/.test(
+          id,
+        ),
+    )
+  )
+    throw Error("Invalid reading and listening history");
   const { completedLessonIds = [], lastLessonId = null } = data;
   const validLesson = (id: unknown) =>
     typeof id === "string" && /^[ab][12]-(0[1-9]|1[0-2])$/.test(id);
@@ -273,8 +289,11 @@ export function parse(json: string): {
     !completedLessonIds.every(validLesson) ||
     new Set(completedLessonIds).size !== completedLessonIds.length ||
     (lastLessonId !== null && !validLesson(lastLessonId))
-  ) throw Error("Invalid course progress");
+  )
+    throw Error("Invalid course progress");
   let migrated =
+    data.completedPassageIds === undefined ||
+    data.dailyListeningCounts === undefined ||
     data.completedLessonIds === undefined ||
     data.lastLessonId === undefined ||
     data.outputDrafts === undefined ||
@@ -304,6 +323,8 @@ export function parse(json: string): {
     progress: {
       version: 3,
       completedLessonIds,
+      completedPassageIds,
+      dailyListeningCounts,
       lastLessonId,
       updatedAt: data.updatedAt ?? epoch,
       grammarStats: {
@@ -341,6 +362,8 @@ export function loadProgress(today = localDate()): UserProgress {
     version: 3,
     updatedAt: epoch,
     completedLessonIds: [],
+    completedPassageIds: [],
+    dailyListeningCounts: {},
     lastLessonId: null,
     ...initialPractice(),
     ...initialReview(),

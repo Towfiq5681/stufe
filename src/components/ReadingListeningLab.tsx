@@ -1,0 +1,460 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import {
+  Check,
+  Headphones,
+  Pause,
+  Play,
+  RotateCcw,
+  Plus,
+  BookOpen,
+  Sparkles,
+} from "lucide-react";
+import { passages } from "@/data/reading-listening";
+import { vocabSeed } from "@/data/vocab-seed";
+import { spokenLine, type Passage } from "@/lib/passage";
+import { useProgress } from "@/lib/use-progress";
+import { localDate } from "@/lib/curriculum-plan";
+import { cardKey, customCard } from "@/lib/csv-import";
+import { speakReply } from "@/lib/speech";
+import { requestAi } from "./AiFeedback";
+import Speaker from "./Speaker";
+
+const levels = ["A1", "A2", "B1", "B2"] as const;
+type Level = (typeof levels)[number];
+
+export default function ReadingListeningLab({ active }: { active: boolean }) {
+  const { state, userEmail } = useProgress();
+  const [extra, setExtra] = useState<Passage[]>([]);
+  const [current, select] = useState(passages[0]);
+  const [level, setLevel] = useState<Level>("A1");
+  const [topic, setTopic] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const all = [...extra, ...passages];
+  const list = all.filter((p) => p.level === current.level);
+  const done = state?.progress.completedPassageIds ?? [];
+  async function generate() {
+    setBusy(true);
+    setError("");
+    try {
+      const p = await requestAi({
+        mode: "generate_passage",
+        topic: topic.trim(),
+        level,
+      });
+      setExtra((prev) => [p, ...prev]);
+      select(p);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <div className="studio">
+      <div className="studio-row">
+        <h2>Lesen &amp; Hören</h2>
+        <span className="num">
+          {passages.filter((p) => done.includes(p.id)).length} /{" "}
+          {passages.length} complete
+        </span>
+      </div>
+      <div className="studio-picker">
+        <div className="filters" aria-label="Passage level" role="group">
+          {levels.map((l) => (
+            <button
+              key={l}
+              aria-pressed={current.level === l}
+              onClick={() => {
+                if (l !== current.level)
+                  select(all.find((p) => p.level === l)!);
+                setLevel(l);
+              }}
+            >
+              {l}
+            </button>
+          ))}
+        </div>
+        <select
+          aria-label="Passage"
+          value={current.id}
+          onChange={(e) => select(list.find((p) => p.id === e.target.value)!)}
+        >
+          {list.map((p, i) => (
+            <option key={p.id} value={p.id}>
+              {done.includes(p.id) ? "✓ " : ""}
+              {i + 1}. {p.title}
+            </option>
+          ))}
+        </select>
+      </div>
+      <details className="studio-generator">
+        <summary>
+          <Sparkles size={16} /> Generate new passage (AI)
+        </summary>
+        {userEmail ? (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              void generate();
+            }}
+          >
+            <select
+              aria-label="Generation level"
+              value={level}
+              disabled={busy}
+              onChange={(e) => setLevel(e.target.value as Level)}
+            >
+              {levels.map((l) => (
+                <option key={l}>{l}</option>
+              ))}
+            </select>
+            <input
+              aria-label="Topic"
+              placeholder="Topic, e.g. a night train"
+              value={topic}
+              minLength={2}
+              maxLength={80}
+              required
+              disabled={busy}
+              onChange={(e) => setTopic(e.target.value)}
+            />
+            <button className="save" disabled={busy || topic.trim().length < 2}>
+              {busy ? "Generating…" : "Generate"}
+            </button>
+          </form>
+        ) : (
+          <Link href="/login">Sign in to generate passages</Link>
+        )}
+        {error && <p role="alert">{error}</p>}
+        {userEmail && (
+          <small>
+            Generated passages stay in this session. Added cards and completions
+            are saved.
+          </small>
+        )}
+      </details>
+      <Study
+        key={current.id}
+        passage={current}
+        active={active}
+        next={() => select(all[(all.indexOf(current) + 1) % all.length])}
+      />
+    </div>
+  );
+}
+
+function Player({ passage, active }: { passage: Passage; active: boolean }) {
+  const [speed, setSpeed] = useState(1);
+  const [playing, setPlaying] = useState(false);
+  const [position, setPosition] = useState(0);
+  const [error, setError] = useState(false);
+  const voice = useRef<SpeechSynthesisUtterance | null>(null);
+  const cursor = useRef(0);
+  // Short utterances avoid engine timeouts on long paragraphs. Resume at the current sentence.
+  const segments = passage.paragraphs.flatMap((p, index) =>
+    spokenLine(p)
+      .split(/(?<=[.!?])\s+/)
+      .map((text) => ({ text, index })),
+  );
+
+  function stop() {
+    if (voice.current) {
+      voice.current = null;
+      window.speechSynthesis.cancel();
+    }
+    setPlaying(false);
+  }
+  useEffect(() => {
+    if (!active) return;
+    return () => stop();
+  }, [active]);
+
+  function play(i: number, rate = speed) {
+    voice.current = null;
+    const u = speakReply(segments[i].text, "de", rate);
+    setError(!u);
+    if (!u) {
+      setPlaying(false);
+      return;
+    }
+    cursor.current = i;
+    voice.current = u;
+    setPosition(segments[i].index);
+    setPlaying(true);
+    u.onerror = (e) => {
+      if (voice.current !== u) return;
+      voice.current = null;
+      setPlaying(false);
+      setError(!["interrupted", "canceled"].includes(e.error));
+    };
+    u.onend = () => {
+      if (voice.current !== u) return;
+      if (i + 1 < segments.length) play(i + 1, rate);
+      else {
+        cursor.current = 0;
+        voice.current = null;
+        setPlaying(false);
+        setPosition(0);
+      }
+    };
+  }
+  return (
+    <>
+      <div className="studio-player" role="group" aria-label="German audio">
+        <button
+          className="save"
+          onClick={() => (playing ? stop() : play(cursor.current))}
+        >
+          {playing ? <Pause size={16} /> : <Play size={16} />}
+          {playing ? "Pause" : "Play"}
+        </button>
+        <button onClick={() => play(0)}>
+          <RotateCcw size={15} />
+          Replay
+        </button>
+        <span className="num">
+          {position + 1} / {passage.paragraphs.length}
+        </span>
+        <div className="filters" role="group" aria-label="Playback speed">
+          {[0.8, 1].map((rate) => (
+            <button
+              key={rate}
+              aria-pressed={speed === rate}
+              onClick={() => {
+                setSpeed(rate);
+                if (playing && rate !== speed) play(cursor.current, rate);
+              }}
+            >
+              {rate === 1 ? "1.0x Normal" : "0.8x Slow"}
+            </button>
+          ))}
+        </div>
+      </div>
+      {error && (
+        <p role="alert">
+          Audio unavailable. Check your German speech voice or reveal the text
+          below.
+        </p>
+      )}
+    </>
+  );
+}
+
+function Study({
+  passage: p,
+  active,
+  next,
+}: {
+  passage: Passage;
+  active: boolean;
+  next: () => void;
+}) {
+  const { state, update } = useProgress();
+  const [hidden, hide] = useState(p.recommendedMode === "Hören");
+  const [english, translate] = useState(false);
+  const [answers, setAnswers] = useState<number[]>([]);
+  const [index, go] = useState(0);
+  const q = p.questions[index];
+  const answered = answers[index] !== undefined;
+  const score = answers.filter(
+    (a, i) => p.questions[i].correctIndex === a,
+  ).length;
+  const saved = new Set(
+    [...vocabSeed, ...(state?.progress.customCards ?? [])].map(cardKey),
+  );
+  const title = useRef<HTMLHeadingElement>(null);
+  function answer(option: number) {
+    if (answered) return;
+    setAnswers([...answers, option]);
+    if (index === p.questions.length - 1) {
+      const today = localDate();
+      update((prev) => ({
+        ...prev,
+        completedPassageIds: prev.completedPassageIds.includes(p.id)
+          ? prev.completedPassageIds
+          : [...prev.completedPassageIds, p.id],
+        dailyListeningCounts: {
+          ...prev.dailyListeningCounts,
+          [today]: (prev.dailyListeningCounts[today] ?? 0) + 1,
+        },
+      }));
+    }
+  }
+  return (
+    <>
+      <article className="panel studio-reader">
+        <div className="studio-row">
+          <span>
+            {p.recommendedMode === "Hören" ? (
+              <Headphones size={16} />
+            ) : (
+              <BookOpen size={16} />
+            )}
+            {p.level} · {p.recommendedMode} · {p.format}
+          </span>
+          <span className="num">{p.estimatedMinutes} min</span>
+        </div>
+        <h2 lang="de" ref={title}>
+          {p.title}
+        </h2>
+        <Player passage={p} active={active} />
+        <div className="studio-row studio-tools">
+          <label>
+            <input
+              type="checkbox"
+              checked={hidden}
+              onChange={(e) => hide(e.target.checked)}
+            />{" "}
+            Hide text (Listening mode)
+          </label>
+          <button aria-expanded={english} onClick={() => translate(!english)}>
+            {english ? "Hide English" : "Show English"}
+          </button>
+        </div>
+        {hidden ? (
+          <button className="studio-reveal" onClick={() => hide(false)}>
+            Reveal German text
+          </button>
+        ) : (
+          <div className="studio-copy" lang="de">
+            {p.paragraphs.map((line, i) => (
+              <p key={i}>
+                {typeof line !== "string" && <strong>{line.speaker}: </strong>}
+                {spokenLine(line)}
+              </p>
+            ))}
+          </div>
+        )}
+        {english && (
+          <div className="studio-copy translation">{p.englishSummary}</div>
+        )}
+      </article>
+      <section className="panel studio-check">
+        <div className="studio-row">
+          <h2>Comprehension</h2>
+          <span className="num" aria-live="polite">
+            Score {score} / 4
+          </span>
+        </div>
+        <fieldset key={index} lang="de">
+          <legend>
+            <span className="num">{index + 1}.</span> {q.prompt}
+          </legend>
+          <div className="options">
+            {q.options.map((o, i) => (
+              <button
+                key={o}
+                disabled={answered}
+                onClick={() => answer(i)}
+                data-result={
+                  answered && i === q.correctIndex
+                    ? "right"
+                    : answers[index] === i
+                      ? "wrong"
+                      : undefined
+                }
+              >
+                <kbd>{String.fromCharCode(97 + i)}</kbd>
+                {o}
+                {answered && i === q.correctIndex && <Check size={16} />}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+        {answered && (
+          <div role="status" className="studio-proof">
+            <p>
+              <b>
+                {answers[index] === q.correctIndex
+                  ? "Correct."
+                  : "Answer: " + q.options[q.correctIndex] + "."}
+              </b>{" "}
+              {q.explanation}
+            </p>
+            <blockquote lang="de">
+              <mark>{q.proofQuoteDe}</mark>
+            </blockquote>
+            {index < 3 ? (
+              <button className="save" onClick={() => go(index + 1)}>
+                Next question
+              </button>
+            ) : (
+              <div className="studio-row">
+                <strong>Passage complete · {score} / 4</strong>
+                <button
+                  onClick={() => {
+                    go(0);
+                    setAnswers([]);
+                  }}
+                >
+                  Retry
+                </button>
+                <button
+                  className="save"
+                  onClick={() => {
+                    title.current?.scrollIntoView({ block: "start" });
+                    next();
+                  }}
+                >
+                  Next passage
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+      </section>
+      <details className="panel studio-glossary">
+        <summary>Glossary · {p.glossary.length} words</summary>
+        {p.glossary.map((word) => {
+          const draft = { ...word, level: p.level };
+          const key = cardKey(draft);
+          const added = saved.has(key);
+          const term = [word.gender, word.german].filter(Boolean).join(" ");
+          return (
+            <div className="studio-word" key={key}>
+              <div>
+                <strong lang="de">
+                  {term} {word.caseHint}
+                </strong>
+                <Speaker text={term} label={"Listen to " + term} />
+                <p>
+                  {word.english}
+                  {word.plural && " · Pl. " + word.plural}
+                </p>
+              </div>
+              <button
+                disabled={added}
+                onClick={() =>
+                  update((prev) =>
+                    prev.customCards.some((c) => cardKey(c) === key)
+                      ? prev
+                      : {
+                          ...prev,
+                          customCards: [customCard(draft), ...prev.customCards],
+                        },
+                  )
+                }
+              >
+                {added ? (
+                  <>
+                    <Check size={14} />
+                    In deck
+                  </>
+                ) : (
+                  <>
+                    <Plus size={14} />
+                    Add to deck
+                  </>
+                )}
+              </button>
+            </div>
+          );
+        })}
+      </details>
+    </>
+  );
+}

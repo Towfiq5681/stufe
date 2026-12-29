@@ -1,0 +1,242 @@
+.practice-tabs[aria-label="Practice modes"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+}
+.studio {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+  color: var(--ink-primary);
+}
+.studio-row,
+.studio-picker,
+.studio-player,
+.studio-generator form,
+.studio-word {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.studio-row,
+.studio-word {
+  justify-content: space-between;
+}
+.studio-row span,
+.studio-check legend span,
+.studio small,
+.studio-word p {
+  color: var(--ink-secondary);
+  font-size: 14px;
+}
+.studio-row > span,
+.studio-row label,
+.studio-player button,
+.studio-word button,
+.studio-generator summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.studio select,
+.studio-generator input {
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  min-width: 0;
+  padding: 11px 14px;
+  margin: 0;
+  font-size: 15px;
+}
+.studio select {
+  appearance: none;
+  background: var(--bg-surface) var(--chevron) right 12px center no-repeat;
+  padding-right: 36px;
+  width: auto;
+  text-overflow: ellipsis;
+}
+.studio-picker select,
+.studio-generator input {
+  flex: 1 1 220px;
+}
+.studio .filters {
+  display: flex;
+  margin: 0;
+}
+.studio summary,
+.studio a,
+.studio button:not(.save, .options button, [aria-pressed]) {
+  font-weight: 650;
+  color: var(--accent-primary);
+  cursor: pointer;
+}
+.studio summary {
+  min-height: 40px;
+  line-height: 40px;
+}
+.studio-generator {
+  font-size: 14px;
+}
+.studio-generator a,
+.studio small {
+  display: block;
+  margin-top: 8px;
+}
+.studio-generator[open] {
+  padding-bottom: 12px;
+}
+.studio-reader h2 {
+  margin: 12px 0 20px;
+  font-size: clamp(22px, 3vw, 30px);
+  scroll-margin-top: 64px;
+}
+.studio-player {
+  background: var(--bg-canvas);
+  border-radius: 14px;
+  padding: 14px;
+  gap: 16px;
+  font-size: 14px;
+}
+.studio-player .num {
+  color: var(--ink-secondary);
+  font-size: 13px;
+}
+.studio-player .filters {
+  margin-left: auto;
+}
+.studio-player .filters button {
+  justify-content: center;
+  padding: 9px 12px;
+}
+.studio-tools {
+  margin: 16px 0 4px;
+  font-size: 14px;
+  gap: 4px;
+}
+.studio-tools input {
+  accent-color: var(--button-fill);
+  width: 17px;
+  height: 17px;
+}
+.studio-tools label,
+.studio button {
+  min-height: 40px;
+}
+.studio-reveal {
+  width: 100%;
+  border: 1px dashed var(--accent-border);
+  padding: 14px;
+  border-radius: 10px;
+  margin-top: 12px;
+}
+.studio-copy {
+  max-width: 68ch;
+  line-height: 1.85;
+  margin-top: 18px;
+}
+.studio-copy p + p {
+  margin-top: 14px;
+}
+.studio .translation {
+  white-space: pre-line;
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 16px;
+  color: var(--ink-secondary);
+}
+.studio fieldset {
+  min-inline-size: 0;
+}
+.studio legend {
+  padding: 18px 0;
+  font-weight: 650;
+}
+.studio .options {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+}
+.studio .options button {
+  min-width: 0;
+  text-align: left;
+}
+.studio-proof {
+  margin-top: 20px;
+  line-height: 1.7;
+}
+.studio-proof blockquote {
+  margin: 12px 0 20px;
+}
+.studio-proof mark {
+  background: var(--mastered-soft);
+  color: var(--ink-primary);
+  padding: 3px;
+  box-decoration-break: clone;
+}
+.studio .studio-glossary {
+  padding-block: 12px;
+}
+.studio-word {
+  padding: 14px 0;
+  border-top: 1px solid var(--border-subtle);
+}
+.studio-word > div {
+  flex: 1;
+}
+.studio-word .speaker {
+  vertical-align: middle;
+  margin-left: 6px;
+}
+.studio .studio-word button:disabled:not(.speaker) {
+  cursor: default;
+  color: var(--state-mastered);
+}
+.studio [role="alert"] {
+  color: var(--alert-text);
+  margin-top: 10px;
+}
+@media (max-width: 960px) {
+  .practice-tabs[aria-label="Practice modes"] {
+    display: grid;
+    gap: 0 4px;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .practice-tabs[aria-label="Practice modes"] button {
+    grid-column: span 2;
+    padding: 10px 1px;
+    font-size: 13px;
+  }
+  .practice-tabs[aria-label="Practice modes"] button:nth-last-child(-n + 2) {
+    grid-column: span 3;
+  }
+}
+@media (max-width: 700px), (min-width: 768px) and (max-width: 1000px) {
+  .studio-player {
+    gap: 10px;
+    padding: 10px;
+    justify-content: space-between;
+  }
+  .studio-player .filters,
+  .studio-picker .filters {
+    width: 100%;
+  }
+  .studio .filters button {
+    flex: 1;
+    padding-inline: 4px;
+  }
+  .studio .studio-player .save {
+    padding-inline: 12px;
+  }
+  .studio-word button {
+    font-size: 13px;
+  }
+  .studio-row > span {
+    font-size: 12px;
+  }
+  .studio-tools {
+    font-size: 13px;
+  }
+  .studio-picker select {
+    width: 100%;
+  }
+}

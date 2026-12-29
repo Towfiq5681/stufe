@@ -20,6 +20,8 @@ export type ExamAttempt = {
 export type GrammarStats = { attempted: number; correct: number };
 export type UserProgress = {
   version: 3;
+  dailyListeningCounts: Record<string,number>;
+  completedPassageIds: string[];
   completedLessonIds: string[];
   lastLessonId: string | null;
   updatedAt: string;
