@@ -9,10 +9,42 @@
 .resume-course {
   grid-template-columns: auto 1fr auto;
   padding: 16px 22px;
-  margin-bottom: 22px;
   color: var(--accent-primary);
 }
-.resume-course:hover, .course-row:hover { border-color: var(--accent-primary); }
+.guided-session { margin-bottom: 22px; }
+.study-links, .study-links a, .ready-exam {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.study-links { flex-wrap: wrap; margin-top: 14px; }
+.guided-session .study-links { margin: 0; padding: 0 22px 16px; }
+.study-links a, .ready-exam {
+  min-height: 42px;
+  padding: 8px 13px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--accent-primary);
+  background: var(--accent-soft);
+}
+.study-links a:hover, .ready-exam:hover { background: var(--accent-hover); }
+.study-links .gate-link { background: var(--button-fill); color: var(--button-text); }
+.study-links .gate-link:hover { background: var(--button-hover); }
+.ready-exam {
+  justify-content: space-between;
+  padding: 14px 22px;
+  border-top: 1px solid var(--border-subtle);
+  border-radius: 0;
+  background: transparent;
+}
+@media (max-width: 600px) {
+  .guided-session .study-links { padding: 0 14px 14px; }
+  .study-links a { font-size: 13px; padding: 8px; justify-content: center; flex: 1 1 auto; }
+  .apply-lesson .study-links a { flex-basis: 100%; }
+  .ready-exam { padding: 12px 14px; }
+}
+.guided-session:hover, .course-row:hover { border-color: var(--accent-primary); }
 .resume-course p, .course-row p, .course-progress, .lesson-line p, .lesson-reader small {
   color: var(--ink-secondary);
   font-size: 14px;

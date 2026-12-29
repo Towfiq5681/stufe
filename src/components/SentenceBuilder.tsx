@@ -17,11 +17,13 @@ function scramble(size: number, seed: number) {
 }
 
 export default function SentenceBuilder({
+  initialLevel,
   save,
 }: {
+  initialLevel?: LevelFilter;
   save: (right: boolean) => void;
 }) {
-  const [level, setLevel] = useState<LevelFilter>("All");
+  const [level, setLevel] = useState<LevelFilter>(initialLevel ?? "All");
   const [index, setIndex] = useState(0);
   const [placed, setPlaced] = useState<number[]>([]);
   const [checked, setChecked] = useState(false);

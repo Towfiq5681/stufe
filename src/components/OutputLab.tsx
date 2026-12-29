@@ -59,9 +59,17 @@ function LabTimer({ minutes }: { minutes: number }) {
   );
 }
 
-export default function OutputLab({ active }: { active: boolean }) {
-  const [level, setLevel] = useState("All");
-  const [mode, setMode] = useState<OutputPrompt["mode"]>("writing");
+export default function OutputLab({
+  active,
+  initialLevel,
+  initialMode,
+}: {
+  active: boolean;
+  initialLevel?: import("@/types/learning").CEFRLevel;
+  initialMode: OutputPrompt["mode"];
+}) {
+  const [level, setLevel] = useState<string>(initialLevel ?? "All");
+  const [mode, setMode] = useState<OutputPrompt["mode"]>(initialMode);
   const [id, setId] = useState("");
   const options = outputPrompts.filter(
     (p) => p.mode === mode && (level === "All" || p.level === level),

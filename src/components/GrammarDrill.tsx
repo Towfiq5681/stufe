@@ -48,16 +48,20 @@ const filters: LevelFilter[] = ["All", "A1", "A2", "B1", "B2"];
 export default function GrammarDrill({
   active,
   stats,
+  initialLevel,
   save,
 }: {
   active: boolean;
   stats: GrammarStats;
+  initialLevel?: CEFRLevel;
   save: (right: boolean) => void;
 }) {
   const requested = useSearchParams().get("topic") ?? "";
   const initialTopic = Object.hasOwn(warmups, requested) ? requested : "";
   const lessonLevel = warmups[initialTopic]?.level;
-  const [level, setLevel] = useState<LevelFilter>(lessonLevel ?? "All");
+  const [level, setLevel] = useState<LevelFilter>(
+    initialLevel ?? lessonLevel ?? "All",
+  );
   const [index, setIndex] = useState(0);
   const [format, setFormat] = useState<"Multiple choice" | "Type answer">(
     "Multiple choice",
@@ -67,7 +71,9 @@ export default function GrammarDrill({
   const [choice, setChoice] = useState<number | null>(null);
   const [correct, setCorrect] = useState(0);
   const { userEmail } = useProgress();
-  const [aiLevel, setAiLevel] = useState<CEFRLevel>(lessonLevel ?? "A1");
+  const [aiLevel, setAiLevel] = useState<CEFRLevel>(
+    initialLevel ?? lessonLevel ?? "A1",
+  );
   const [topic, setTopic] = useState(initialTopic);
   const [batch, setBatch] = useState<GeneratedDrill[] | null>(null);
   const [recent, setRecent] = useState<string[]>([]);

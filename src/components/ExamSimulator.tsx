@@ -1,4 +1,5 @@
 "use client";
+import { examResults } from "@/lib/exam-results";
 import MockExamRunner from "./MockExamRunner";
 import { mocks } from "@/data/mock-exams";
 import type { CEFRLevel } from "@/types/learning";
@@ -205,6 +206,7 @@ function LogForm({
 }
 export default function ExamSimulator({
   active,
+  initialLevel = "B2",
   initialModule = "Lesen",
   today,
   attempts,
@@ -212,6 +214,7 @@ export default function ExamSimulator({
   log,
 }: {
   active: boolean;
+  initialLevel?: CEFRLevel;
   initialModule?: ExamModule;
   today: string;
   attempts: ExamAttempt[];
@@ -219,20 +222,11 @@ export default function ExamSimulator({
   log: (attempt: ExamAttempt) => void;
 }) {
   const [name, setName] = useState<ExamModule>(initialModule);
-  const [level, setLevel] = useState<CEFRLevel>("B2");
+  const [level, setLevel] = useState<CEFRLevel>(initialLevel);
   const [manual, setManual] = useState(false);
   const [running, setRunning] = useState(false);
   const mock = mocks[level];
-  // Stable sorting preserves the most recent entry first for ties.
-  const history = attempts
-    .filter((a) => a.level === level)
-    .reverse()
-    .sort((a, b) => b.date.localeCompare(a.date));
-  const results = examModules.map((module) => ({
-    module,
-    score: history.find((a) => a.module === module)?.score,
-  }));
-  const passed = results.every((r) => r.score !== undefined && r.score >= 60);
+  const { history, results, passed } = examResults(attempts, level);
   const spec = specs[name];
   return (
     <section className="exam">

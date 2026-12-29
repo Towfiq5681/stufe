@@ -70,14 +70,16 @@ function Reference({ list }: { list: typeof verbs }) {
 }
 
 export default function VerbTrainer({
+  initialLevel,
   save,
 }: {
+  initialLevel?: LevelFilter;
   save: (right: boolean) => void;
 }) {
   const [view, setView] = useState<"Drill mode" | "Reference table">(
     "Drill mode",
   );
-  const [level, setLevel] = useState<LevelFilter>("All");
+  const [level, setLevel] = useState<LevelFilter>(initialLevel ?? "All");
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState(["", "", ""]);
   const [checked, setChecked] = useState(false);

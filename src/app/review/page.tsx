@@ -1,5 +1,8 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { stages } from "@/lib/curriculum-plan";
+import { vocabThemes } from "@/types/srs";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { Plus, Upload } from "lucide-react";
 import FlashcardSession from "@/components/FlashcardSession";
 import DeckManager from "@/components/DeckManager";
@@ -12,9 +15,35 @@ type Modal =
   { kind: "import" | "add" } | { kind: "edit" | "delete"; card: VocabCard };
 
 export default function Review() {
+  return (
+    <Suspense fallback={<h1>Review</h1>}>
+      <ReviewRoute />
+    </Suspense>
+  );
+}
+function ReviewRoute() {
+  const params = useSearchParams();
+  const level =
+    stages.find((s) => s.level === params.get("level"))?.level ?? "All";
+  const theme = vocabThemes.find((t) => t === params.get("theme")) ?? "All";
+  return (
+    <ReviewWorkspace
+      key={params.toString()}
+      initialLevel={level}
+      initialTheme={theme}
+    />
+  );
+}
+function ReviewWorkspace({
+  initialLevel,
+  initialTheme,
+}: {
+  initialLevel: LevelFilter;
+  initialTheme: ThemeFilter;
+}) {
   const { state, update, unsaved } = useProgress();
-  const [filter, setFilter] = useState<LevelFilter>("All");
-  const [theme, setTheme] = useState<ThemeFilter>("All");
+  const [filter, setFilter] = useState<LevelFilter>(initialLevel);
+  const [theme, setTheme] = useState<ThemeFilter>(initialTheme);
   const [manager, setManager] = useState(false);
   const [modal, setModal] = useState<Modal | null>(null);
   const [notice, setNotice] = useState("");

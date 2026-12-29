@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import StudyLinks from "./StudyLinks";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Check, CircleCheck, RotateCcw } from "lucide-react";
 import type { Lesson, LessonCell } from "@/data/lessons/types";
@@ -249,6 +250,10 @@ export default function LessonViewer({ lesson, nextId }: { lesson: Lesson; nextI
           </a>
         </div>
       )}
+      <section className="panel apply-lesson">
+        <h2>Apply this lesson</h2>
+        <StudyLinks id={id} level={level} />
+      </section>
       {unsaved && <p role="alert">Your progress could not be saved on this device.</p>}
       <footer>
         <button className="save lesson-completion" data-complete={!!complete} disabled={complete || !state} onClick={() =>

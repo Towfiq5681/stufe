@@ -1,4 +1,6 @@
 "use client";
+import type { DrillMode } from "@/data/lessons/pipeline";
+import type { CEFRLevel } from "@/types/learning";
 import { useState } from "react";
 import { localDate } from "@/lib/curriculum-plan";
 import { useProgress } from "@/lib/use-progress";
@@ -8,8 +10,18 @@ import VerbTrainer from "./VerbTrainer";
 import { Switch } from "./GymControls";
 
 const modes = ["Cloze & MC", "Sentence builder", "Verb trainer"] as const;
-export default function GrammarDrills({ active }: { active: boolean }) {
-  const [mode, setMode] = useState<(typeof modes)[number]>(modes[0]);
+export default function GrammarDrills({
+  active,
+  initialLevel,
+  initialMode,
+}: {
+  active: boolean;
+  initialLevel?: CEFRLevel;
+  initialMode: DrillMode;
+}) {
+  const [mode, setMode] = useState<(typeof modes)[number]>(
+    modes[initialMode === "sentence" ? 1 : initialMode === "verbs" ? 2 : 0],
+  );
   const { state, update } = useProgress();
   if (!state) return null;
   function record(right: boolean) {
@@ -36,16 +48,17 @@ export default function GrammarDrills({ active }: { active: boolean }) {
       />
       <div hidden={mode !== modes[0]}>
         <GrammarDrill
+          initialLevel={initialLevel}
           active={active && mode === modes[0]}
           stats={state.progress.grammarStats}
           save={record}
         />
       </div>
       <div hidden={mode !== modes[1]}>
-        <SentenceBuilder save={record} />
+        <SentenceBuilder initialLevel={initialLevel} save={record} />
       </div>
       <div hidden={mode !== modes[2]}>
-        <VerbTrainer save={record} />
+        <VerbTrainer initialLevel={initialLevel} save={record} />
       </div>
     </div>
   );

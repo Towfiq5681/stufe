@@ -1,4 +1,7 @@
 ﻿"use client";
+import StudyLinks from "./StudyLinks";
+import { examLink } from "@/data/lessons/pipeline";
+import { examResults } from "@/lib/exam-results";
 import Link from "next/link";
 import type { course } from "@/data/lessons";
 import { ArrowRight, BookOpen } from "lucide-react";
@@ -13,6 +16,7 @@ import {
 } from "lucide-react";
 import { newCardLimits, goals, type DailyTask } from "@/types/learning";
 import {
+  stages,
   localDate,
   getCurrentDay,
   getDaysUntilStart,
@@ -39,6 +43,11 @@ export default function Today({ lessons }: { lessons: typeof course }) {
   const { today, progress } = state;
   const { startDate, dailyGoal, completed } = progress;
   const next = lessons.find((l) => !progress.completedLessonIds.includes(l.id));
+  const ready = stages.filter(({ level }) => {
+    const stage = lessons.filter(l => l.level === level);
+    return stage.length > 0 && stage.every(l => progress.completedLessonIds.includes(l.id))
+      && !examResults(progress.examAttempts, level).passed;
+  });
   const day = getCurrentDay(startDate, today);
   const untilStart = getDaysUntilStart(startDate, today);
   const dates = finishedDates(progress, today);
@@ -118,7 +127,8 @@ export default function Today({ lessons }: { lessons: typeof course }) {
         projected={getProjectedLevel(dailyGoal)}
         pace={getPaceStatus(startDate, today, Math.min(300, dates.length))}
       />
-      <Link className="panel resume-course" href={next ? "/learn/" + next.id : "/learn"}>
+      <section className="panel guided-session">
+      <Link className="resume-course" href={next ? "/learn/" + next.id : "/learn"}>
         <BookOpen size={22} />
         <div>
           <strong>{next ? "Continue learning" : "Review course"}</strong>
@@ -126,6 +136,13 @@ export default function Today({ lessons }: { lessons: typeof course }) {
         </div>
         <ArrowRight size={19} />
       </Link>
+      {next && <StudyLinks compact id={next.id} level={next.level} />}
+      {ready.map(({level}) => (
+        <Link key={level} className="ready-exam" href={examLink(level)}>
+          <span>Level ready · Take the {level} Mock Exam</span><ArrowRight size={16} />
+        </Link>
+      ))}
+      </section>
       <DailyChecklist
         reviewed={progress.dailyReviewCounts[today] ?? 0}
         practiced={progress.dailyOutputCounts[today] ?? 0}

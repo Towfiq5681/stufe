@@ -2,6 +2,7 @@
 import "./exams.css";
 import "./gym.css";
 import { useSearchParams } from "next/navigation";
+import { stages } from "@/lib/curriculum-plan";
 import { examModules, type ExamModule } from "@/types/learning";
 import { Suspense, useState } from "react";
 import { useProgress } from "@/lib/use-progress";
@@ -31,12 +32,25 @@ export default function Practice() {
 function PracticeRoute() {
   const params = useSearchParams();
   const exam = examModules.find((name) => name === params.get("exam"));
-  return <PracticeTabs key={exam ?? params.get("topic")} exam={exam} />;
+  return <PracticeTabs key={params.toString()} exam={exam} />;
 }
 
 function PracticeTabs({ exam }: { exam?: ExamModule }) {
+  const params = useSearchParams();
+  const requested = params.get("tab");
+  const level = stages.find((s) => s.level === params.get("level"))?.level;
+  const mode = params.get("mode");
+  const initialTab = exam
+    ? 3
+    : requested === "output"
+      ? 1
+      : requested === "exams"
+        ? 3
+        : requested === "read-listen"
+          ? 4
+          : 0;
   const [live, setLive] = useState(true);
-  const [tab, setTab] = useState(exam ? 3 : 0);
+  const [tab, setTab] = useState(initialTab);
   const { state, update, unsaved, userEmail } = useProgress();
   return (
     <>
@@ -83,7 +97,13 @@ function PracticeTabs({ exam }: { exam?: ExamModule }) {
             aria-labelledby="mode-0"
             hidden={tab !== 0}
           >
-            <GrammarDrills active={tab === 0} />
+            <GrammarDrills
+              initialMode={
+                mode === "verbs" || mode === "sentence" ? mode : "cloze"
+              }
+              initialLevel={initialTab === 0 ? level : undefined}
+              active={tab === 0}
+            />
           </div>
           <div
             role="tabpanel"
@@ -91,7 +111,11 @@ function PracticeTabs({ exam }: { exam?: ExamModule }) {
             aria-labelledby="mode-1"
             hidden={tab !== 1}
           >
-            <OutputLab active={tab === 1} />
+            <OutputLab
+              initialLevel={initialTab === 1 ? level : undefined}
+              initialMode={mode === "speaking" ? "speaking" : "writing"}
+              active={tab === 1}
+            />
           </div>
           <div
             role="tabpanel"
@@ -132,6 +156,7 @@ function PracticeTabs({ exam }: { exam?: ExamModule }) {
               key={userEmail ?? "guest"}
               active={tab === 3}
               initialModule={exam}
+              initialLevel={initialTab === 3 ? level : undefined}
               today={state.today}
               attempts={state.progress.examAttempts}
               remove={(id) =>
@@ -155,6 +180,8 @@ function PracticeTabs({ exam }: { exam?: ExamModule }) {
             hidden={tab !== 4}
           >
             <ReadingListeningLab
+              initialLevel={initialTab === 4 ? level : undefined}
+              passageId={params.get("passage")}
               active={tab === 4}
               key={userEmail ?? "guest"}
             />

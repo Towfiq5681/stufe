@@ -25,11 +25,27 @@ import Speaker from "./Speaker";
 const levels = ["A1", "A2", "B1", "B2"] as const;
 type Level = (typeof levels)[number];
 
-export default function ReadingListeningLab({ active }: { active: boolean }) {
+export default function ReadingListeningLab({
+  active,
+  initialLevel,
+  passageId,
+}: {
+  active: boolean;
+  initialLevel?: Level;
+  passageId: string | null;
+}) {
   const { state, userEmail } = useProgress();
   const [extra, setExtra] = useState<Passage[]>([]);
-  const [current, select] = useState(passages[0]);
-  const [level, setLevel] = useState<Level>("A1");
+  const [current, select] = useState(
+    () =>
+      passages.find(
+        (p) =>
+          p.id === passageId && (!initialLevel || p.level === initialLevel),
+      ) ??
+      passages.find((p) => p.level === initialLevel) ??
+      passages[0],
+  );
+  const [level, setLevel] = useState<Level>(current.level);
   const [topic, setTopic] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
