@@ -6,6 +6,7 @@ import { requestAi } from "./AiFeedback";
 import { useProgress } from "@/lib/use-progress";
 import type { GeneratedDrill } from "@/lib/ai-schema";
 import type { CEFRLevel } from "@/types/learning";
+import { GermanInput, Switch, matches } from "./GymControls";
 import Speaker from "./Speaker";
 import { useEffect, useEffectEvent, useState } from "react";
 import { ArrowRight, CheckCircle2, CircleX } from "lucide-react";
@@ -51,13 +52,18 @@ export default function GrammarDrill({
 }: {
   active: boolean;
   stats: GrammarStats;
-  save: (stats: GrammarStats) => void;
+  save: (right: boolean) => void;
 }) {
   const requested = useSearchParams().get("topic") ?? "";
   const initialTopic = Object.hasOwn(warmups, requested) ? requested : "";
   const lessonLevel = warmups[initialTopic]?.level;
   const [level, setLevel] = useState<LevelFilter>(lessonLevel ?? "All");
   const [index, setIndex] = useState(0);
+  const [format, setFormat] = useState<"Multiple choice" | "Type answer">(
+    "Multiple choice",
+  );
+  const typed = format === "Type answer";
+  const [input, setInput] = useState("");
   const [choice, setChoice] = useState<number | null>(null);
   const [correct, setCorrect] = useState(0);
   const { userEmail } = useProgress();
@@ -67,24 +73,25 @@ export default function GrammarDrill({
   const [recent, setRecent] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const warmup = initialTopic && level === lessonLevel ? warmups[initialTopic] : null;
-  const questions =
-    batch?.map((item) => ({
-      level: aiLevel,
-      sentence: item.prompt.replace("_____", "___"),
-      options: item.options,
-      answer: item.correctIndex,
-      rule: item.explanation,
-    })) ?? [
-      ...(warmup ? [warmup] : []),
-      ...grammarSeed.filter((q) => level === "All" || q.level === level),
-    ];
+  const warmup =
+    initialTopic && level === lessonLevel ? warmups[initialTopic] : null;
+  const questions = batch?.map((item) => ({
+    level: aiLevel,
+    sentence: item.prompt.replace("_____", "___"),
+    options: item.options,
+    answer: item.correctIndex,
+    rule: item.explanation,
+  })) ?? [
+    ...(warmup ? [warmup] : []),
+    ...grammarSeed.filter((q) => level === "All" || q.level === level),
+  ];
   const q = questions[index];
   const answered = choice !== null;
   const right = answered && choice === q?.answer;
   const attempted = index + Number(answered);
   function reset(filter: LevelFilter) {
     setIndex(0);
+    setInput("");
     setChoice(null);
     setCorrect(0);
     setLevel(filter);
@@ -111,6 +118,7 @@ export default function GrammarDrill({
       setBatch(items);
       setLevel(aiLevel);
       setIndex(0);
+      setInput("");
       setChoice(null);
       setCorrect(0);
     } catch (e) {
@@ -126,10 +134,11 @@ export default function GrammarDrill({
     const point = Number(q.answer === i);
     setChoice(i);
     setCorrect(correct + point);
-    save({ attempted: stats.attempted + 1, correct: stats.correct + point });
+    save(Boolean(point));
   }
   function next() {
     if (answered && !loading) {
+      setInput("");
       setChoice(null);
       setIndex(index + 1);
     }
@@ -148,7 +157,7 @@ export default function GrammarDrill({
         e.target.closest("input,textarea,select,[contenteditable]"))
     )
       return;
-    if (/^[1-4]$/.test(e.key)) {
+    if (!typed && /^[1-4]$/.test(e.key)) {
       e.preventDefault();
       answer(Number(e.key) - 1);
     } else if (
@@ -266,7 +275,9 @@ export default function GrammarDrill({
               </span>
             </div>
             {warmup && !batch && index === 0 && (
-              <p className="mt-4 text-center text-sm text-secondary">Lesson practice · {initialTopic}</p>
+              <p className="mt-4 text-center text-sm text-secondary">
+                Lesson practice · {initialTopic}
+              </p>
             )}
             <h2 lang="de" aria-live="polite">
               {q.sentence.split("___")[0]}
@@ -284,33 +295,65 @@ export default function GrammarDrill({
                 />
               )}
             </h2>
-            <div className="options">
-              {q.options.map((op, i) => (
-                <button
-                  key={index + "-" + op}
-                  lang="de"
-                  disabled={answered || loading}
-                  onClick={() => answer(i)}
-                  data-result={
-                    answered
-                      ? i === q.answer
-                        ? "right"
-                        : i === choice
-                          ? "wrong"
-                          : undefined
-                      : undefined
-                  }
-                >
-                  <kbd>{i + 1}</kbd>
-                  {op}
-                  {answered && i === q.answer ? (
-                    <CheckCircle2 size={19} />
-                  ) : answered && i === choice ? (
-                    <CircleX size={19} />
-                  ) : null}
-                </button>
-              ))}
-            </div>
+            {!answered && (
+              <Switch
+                label="Answer format"
+                items={["Multiple choice", "Type answer"] as const}
+                value={format}
+                change={setFormat}
+              />
+            )}
+            {typed ? (
+              <form
+                className="gym-type"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (input.trim())
+                    answer(matches(input, q.options[q.answer]) ? q.answer : -1);
+                }}
+              >
+                <GermanInput
+                  label="Your answer"
+                  value={input}
+                  change={setInput}
+                  locked={loading || answered}
+                  expected={answered ? q.options[q.answer] : undefined}
+                />
+                {!answered && (
+                  <button className="save" disabled={loading || !input.trim()}>
+                    Check answer
+                  </button>
+                )}
+              </form>
+            ) : (
+              <div className="options">
+                {q.options.map((op, i) => (
+                  <button
+                    key={index + "-" + op}
+                    lang="de"
+                    disabled={answered || loading}
+                    onClick={() => answer(i)}
+                    data-result={
+                      answered
+                        ? i === q.answer
+                          ? "right"
+                          : i === choice
+                            ? "wrong"
+                            : undefined
+                        : undefined
+                    }
+                  >
+                    <kbd>{i + 1}</kbd>
+                    {op}
+                    {answered && i === q.answer ? (
+                      <CheckCircle2 size={19} />
+                    ) : answered && i === choice ? (
+                      <CircleX size={19} />
+                    ) : null}
+                  </button>
+                ))}
+              </div>
+            )}
             <div aria-live="polite">
               {answered ? (
                 <div className="fold result-fold">
@@ -318,9 +361,23 @@ export default function GrammarDrill({
                     <div className="feedback" data-answered="true">
                       <p>
                         <strong>{right ? "Correct." : "Incorrect."}</strong>{" "}
+                        {typed &&
+                          right &&
+                          q.options[q.answer]
+                            .split(/\s+/)
+                            .some(
+                              (word, i) =>
+                                /^[A-ZÄÖÜ]/.test(word) &&
+                                word[0] !== input.trim().split(/\s+/)[i]?.[0],
+                            ) &&
+                          "Check capitalization in the model answer. German nouns always start with a capital letter. "}
                         {q.rule}
                       </p>
-                      <button className="save" disabled={loading} onClick={next}>
+                      <button
+                        className="save"
+                        disabled={loading}
+                        onClick={next}
+                      >
                         {attempted === questions.length ? "Results" : "Next"}
                         <ArrowRight size={16} />
                       </button>
@@ -329,8 +386,14 @@ export default function GrammarDrill({
                 </div>
               ) : (
                 <p className="feedback-hint">
-                  Choose an answer or press <kbd>1–4</kbd>. Press{" "}
-                  <kbd>Enter</kbd> to continue.
+                  {typed ? (
+                    "Press Enter to check your answer."
+                  ) : (
+                    <>
+                      Choose an answer or press <kbd>1–4</kbd>. Press{" "}
+                      <kbd>Enter</kbd> to continue.
+                    </>
+                  )}
                 </p>
               )}
             </div>

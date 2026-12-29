@@ -1,0 +1,240 @@
+.gym-switch,
+.gym-actions,
+.gym-letters,
+.gym-row,
+.gym-type,
+.gym-bank,
+.gym-slot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.gym-switch {
+  width: fit-content;
+  max-width: 100%;
+  flex-wrap: nowrap;
+  background: var(--bg-subtle);
+  padding: 4px;
+  border-radius: 12px;
+  gap: 2px;
+}
+.gym-switch button,
+.gym-reset,
+.gym-bank button,
+.gym-slot button,
+.gym-letters button {
+  font-size: 14px;
+  font-weight: 650;
+  min-height: 40px;
+  border-radius: 9px;
+  padding: 6px 14px;
+  color: var(--ink-secondary);
+  transition:
+    background-color var(--dur-fast),
+    color var(--dur-fast);
+}
+.gym-switch button[aria-pressed="true"] {
+  color: var(--accent-primary);
+  background: var(--bg-surface);
+  box-shadow: 0 1px 3px var(--panel-shadow);
+}
+.gym-row {
+  justify-content: space-between;
+  margin: 18px 0;
+  font-size: 14px;
+  color: var(--ink-secondary);
+}
+.gym .drill .gym-switch {
+  margin: 0 auto 20px;
+}
+.gym-card {
+  padding: clamp(16px, 3vw, 32px);
+  font-size: 14px;
+  color: var(--ink-secondary);
+}
+.gym-card h2 {
+  margin: 22px 0 6px;
+  line-height: 1.4;
+  font-size: clamp(21px, 2vw, 28px);
+  color: var(--ink-primary);
+}
+.gym-tag {
+  background: var(--accent-soft);
+  color: var(--accent-primary);
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.gym-actions {
+  justify-content: flex-end;
+  margin-top: 24px;
+}
+.gym-bank,
+.gym-slot {
+  margin-top: 20px;
+  min-height: 44px;
+}
+.gym-slot {
+  border: 1px dashed var(--checkbox-border);
+  border-radius: 12px;
+  padding: 14px;
+  min-height: 84px;
+  background: var(--bg-canvas);
+}
+.gym-bank button,
+.gym-slot button,
+.gym-letters button {
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+.gym-slot button,
+.gym
+  button:not(:disabled):is(
+    .gym-bank button,
+    .gym-letters button,
+    .gym-reset
+  ):hover {
+  background: var(--accent-soft);
+  color: var(--accent-primary);
+  border-color: var(--accent-border);
+}
+.gym-note {
+  margin-top: 20px;
+  line-height: 1.65;
+  padding: 14px 16px;
+  border-left: 3px solid var(--accent-primary);
+  background: var(--accent-faint);
+  border-radius: 6px;
+}
+.gym-note p {
+  font-size: 17px;
+  color: var(--ink-primary);
+  font-weight: 600;
+}
+.gym-forms {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 24px;
+}
+.gym-type {
+  justify-content: center;
+  gap: 16px;
+}
+.gym-type .gym-field {
+  width: min(100%, 360px);
+}
+.gym label {
+  display: block;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--ink-secondary);
+}
+.gym input {
+  display: block;
+  margin: 6px 0 10px;
+  width: 100%;
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  border: 1px solid var(--checkbox-border);
+  border-radius: 10px;
+  min-height: 46px;
+  padding: 8px 12px;
+  font-size: 16px;
+}
+.gym-letters button {
+  min-width: 40px;
+  padding: 4px 10px;
+}
+.gym-field p {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.gym [data-result="correct"]:is(.gym-field, .gym-slot) {
+  color: var(--state-mastered);
+}
+.gym [data-result="wrong"]:is(.gym-field, .gym-slot) {
+  color: var(--alert-text);
+}
+.gym-field[data-result] input,
+.gym-slot[data-result] {
+  border-color: currentColor;
+  color: inherit;
+}
+.gym .save:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.gym-table {
+  width: 100%;
+  text-align: left;
+  margin-top: 18px;
+  color: var(--ink-primary);
+}
+.gym-table :is(td, th) {
+  padding: 10px 4px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.gym-table small,
+.gym-table thead {
+  display: table-header-group;
+  color: var(--ink-secondary);
+  font-size: 13px;
+}
+.gym-table small {
+  display: block;
+  font-weight: 500;
+}
+@media (max-width: 1080px) {
+  .gym-forms {
+    grid-template-columns: 1fr;
+  }
+  .gym-letters {
+    gap: 6px;
+  }
+}
+@media (max-width: 700px) {
+  .gym-switch {
+    width: 100%;
+  }
+  .gym-switch button {
+    flex: 1 0 auto;
+    padding: 5px 4px;
+    font-size: 12px;
+  }
+  .gym-table,
+  .gym-table tbody,
+  .gym-table tr,
+  .gym-table th {
+    display: block;
+  }
+  .gym-table thead {
+    display: none;
+  }
+  .gym-table td {
+    display: flex;
+    justify-content: space-between;
+    border: 0;
+    padding: 3px 0;
+  }
+  .gym-table td:before {
+    content: attr(data-label);
+    color: var(--ink-secondary);
+  }
+  .gym-table tr {
+    padding-bottom: 15px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .gym-table th {
+    border: 0;
+    font-size: 17px;
+  }
+  .gym-type .save {
+    width: 100%;
+  }
+}

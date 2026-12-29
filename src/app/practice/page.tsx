@@ -1,10 +1,10 @@
 "use client";
-import { localDate } from "@/lib/curriculum-plan";
+import "./gym.css";
 import { useSearchParams } from "next/navigation";
 import { examModules, type ExamModule } from "@/types/learning";
 import { Suspense, useState } from "react";
 import { useProgress } from "@/lib/use-progress";
-import GrammarDrill from "@/components/GrammarDrill";
+import GrammarDrills from "@/components/GrammarDrills";
 import ReadingListeningLab from "@/components/ReadingListeningLab";
 import "./studio.css";
 import OutputLab from "@/components/OutputLab";
@@ -82,22 +82,7 @@ function PracticeTabs({ exam }: { exam?: ExamModule }) {
             aria-labelledby="mode-0"
             hidden={tab !== 0}
           >
-            <GrammarDrill
-              active={tab === 0}
-              stats={state.progress.grammarStats}
-              save={(grammarStats) => {
-                const date = localDate();
-                const counts = state.progress.dailyGrammarCounts;
-                update({
-                  ...state.progress,
-                  grammarStats,
-                  dailyGrammarCounts: {
-                    ...counts,
-                    [date]: (counts[date] ?? 0) + 1,
-                  },
-                });
-              }}
-            />
+            <GrammarDrills active={tab === 0} />
           </div>
           <div
             role="tabpanel"

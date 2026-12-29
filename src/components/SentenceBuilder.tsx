@@ -1,0 +1,132 @@
+import { useState } from "react";
+import { sentences } from "@/data/sentence-builder";
+import type { LevelFilter } from "@/types/srs";
+import Speaker from "./Speaker";
+import { Levels } from "./GymControls";
+
+// A repeatable permutation keeps chips stable during hydration and progress updates.
+function scramble(size: number, seed: number) {
+  const order = Array.from({ length: size }, (_, i) => i);
+  for (let i = size - 1; i > 0; i--) {
+    seed = (seed * 16807) % 2147483647;
+    const j = seed % (i + 1);
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  if (order.every((n, i) => n === i)) order.reverse();
+  return order;
+}
+
+export default function SentenceBuilder({
+  save,
+}: {
+  save: (right: boolean) => void;
+}) {
+  const [level, setLevel] = useState<LevelFilter>("All");
+  const [index, setIndex] = useState(0);
+  const [placed, setPlaced] = useState<number[]>([]);
+  const [checked, setChecked] = useState(false);
+  const list = sentences.filter((s) => level === "All" || s.level === level);
+  const item = list[index],
+    { chips } = item;
+  const bank = scramble(chips.length, sentences.indexOf(item) + 1).filter(
+    (i) => !placed.includes(i),
+  );
+  const target = chips.join(" ");
+  const right = placed.map((i) => chips[i]).join(" ") === target;
+  function reset() {
+    setPlaced([]);
+    setChecked(false);
+  }
+  function chip(i: number, inSlot: boolean) {
+    return (
+      <button
+        type="button"
+        lang="de"
+        key={i}
+        disabled={checked}
+        onClick={() =>
+          setPlaced(inSlot ? placed.filter((n) => n !== i) : [...placed, i])
+        }
+      >
+        {chips[i]}
+      </button>
+    );
+  }
+  return (
+    <>
+      <div className="gym-row">
+        <Levels
+          value={level}
+          change={(l) => {
+            if (level !== l) {
+              setLevel(l);
+              setIndex(0);
+              reset();
+            }
+          }}
+        />
+        <span className="num">
+          {index + 1} / {list.length}
+        </span>
+      </div>
+      <section className="panel gym-card">
+        <span className="gym-tag">
+          {item.level} · {item.rule}
+        </span>
+        <h2>{item.english}</h2>
+        <p>Build the target order. Tap a placed phrase to return it.</p>
+        <div
+          role="group"
+          aria-label="Your sentence"
+          className="gym-slot"
+          data-result={checked ? (right ? "correct" : "wrong") : undefined}
+        >
+          {placed.length ? (
+            placed.map((i) => chip(i, true))
+          ) : (
+            <span>Start with a phrase below</span>
+          )}
+        </div>
+        <div role="group" aria-label="Available phrases" className="gym-bank">
+          {bank.map((i) => chip(i, false))}
+        </div>
+        {checked && (
+          <div role="status" className="gym-note">
+            <strong>{right ? "Correct" : "Target order"}</strong>
+            <p lang="de">
+              {target} <Speaker text={target} label="Play target sentence" />
+            </p>
+            {item.explanation}
+          </div>
+        )}
+        <div className="gym-actions">
+          <button className="gym-reset" onClick={reset}>
+            Reset
+          </button>
+          {checked ? (
+            <button
+              className="save"
+              onClick={() => {
+                reset();
+                setIndex((index + 1) % list.length);
+              }}
+            >
+              {index + 1 === list.length ? "Start again" : "Next sentence"}
+            </button>
+          ) : (
+            <button
+              className="save"
+              disabled={!!bank.length}
+              onClick={() => {
+                setChecked(true);
+                save(right);
+              }}
+            >
+              Check answer
+            </button>
+          )}
+        </div>
+      </section>
+    </>
+  );
+}
