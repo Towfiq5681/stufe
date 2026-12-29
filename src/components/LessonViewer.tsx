@@ -1,5 +1,6 @@
 "use client";
 
+import Reveal from "./Reveal";
 import { useEffect, useRef, useState } from "react";
 import StudyLinks from "./StudyLinks";
 import Link from "next/link";
@@ -222,9 +223,7 @@ export default function LessonViewer({ lesson, nextId, passageTitle }: { passage
             <div>
               <small>{speaker}</small>
               <strong lang="de">{de}</strong>
-              <div className="fold" inert={!english}>
-                <div><p>{en}</p></div>
-              </div>
+              <Reveal open={english}><p>{en}</p></Reveal>
             </div>
             <Speaker text={de} label={"Play dialogue line " + (i + 1)} />
           </div>

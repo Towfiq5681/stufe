@@ -1,5 +1,7 @@
 "use client";
 
+import Reveal from "./Reveal";
+import Disclosure from "./Disclosure";
 import { Levels, Switch } from "./SegmentedControl";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -389,9 +391,8 @@ function Study({
             ))}
           </div>
         )}
-        {!hidden && english && (
-          <div className="studio-copy translation">{p.englishSummary}</div>
-        )}
+        <Reveal open={!hidden && english}>
+          <div className="studio-copy translation">{p.englishSummary}</div></Reveal>
       </article>
       <section className="panel studio-check">
         <div className="studio-row">
@@ -467,8 +468,7 @@ function Study({
           </div>
         )}
       </section>
-      <details className="panel studio-glossary">
-        <summary>Glossary · {p.glossary.length} words</summary>
+      <Disclosure className="panel studio-glossary" title={"Glossary · "+p.glossary.length+" words"}>
         {p.glossary.map((word) => {
           const draft = { ...word, level: p.level };
           const key = cardKey(draft);
@@ -519,7 +519,7 @@ function Study({
             </div>
           );
         })}
-      </details>
+      </Disclosure>
     </>
   );
 }

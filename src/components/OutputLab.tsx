@@ -1,4 +1,5 @@
 "use client";
+import Reveal from "./Reveal";
 import Disclosure from "./Disclosure";
 import { Levels, Switch } from "./SegmentedControl";
 import { useEffect, useState, useRef } from "react";
@@ -191,7 +192,7 @@ function Exercise({
           </button>
         </div>
         <p lang="de">{p.promptDe}</p>
-        {english && <p className="text-secondary">{p.promptEn}</p>}
+        <Reveal open={english}><p className="text-secondary">{p.promptEn}</p></Reveal>
         <div className="lab-heading">
           <h3>Content points</h3>
           <span className="num">

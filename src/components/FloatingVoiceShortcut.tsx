@@ -1,6 +1,7 @@
 "use client";
 import { useState, useRef } from "react";
-import { dismiss } from "@/lib/dialog-motion";
+import { AnimatePresence } from "motion/react";
+import SpringDialog from "./SpringDialog";
 import { X } from "lucide-react";
 import LiveVoiceAssistant from "./LiveVoiceAssistant";
 import { useVoiceSession } from "./VoiceSession";
@@ -55,7 +56,7 @@ function HeadphoneOwl() {
 export default function FloatingVoiceShortcut() {
   const { voice } = useVoiceSession();
   const launcher = useRef<HTMLButtonElement>(null);
-  const dialog = useRef<HTMLDialogElement>(null);
+
   const [open, setOpen] = useState(false);
   const active = voice.status !== "Idle";
   return (
@@ -71,7 +72,6 @@ export default function FloatingVoiceShortcut() {
         title={active ? "Return to voice session" : "German AI Voice Assistant"}
         onClick={() => {
           setOpen(true);
-          dialog.current?.showModal();
         }}
       >
         <HeadphoneOwl />
@@ -79,42 +79,35 @@ export default function FloatingVoiceShortcut() {
           <span className="voice-dot" aria-label="Voice session active" />
         )}
       </button>
-      <dialog
-        ref={dialog}
-        id="voice-drawer"
-        onCancel={(e) => { e.preventDefault(); void dismiss(e.currentTarget); }}
-        aria-labelledby="voice-title"
-        onClose={() => {
-          setOpen(false);
-          requestAnimationFrame(() =>
-            launcher.current?.focus({ preventScroll: true }),
-          );
-        }}
-        onKeyDown={(e) => e.stopPropagation()}
-        onClick={(e) => {
-          if (e.target === e.currentTarget) void dismiss(dialog.current);
-        }}
+      <AnimatePresence
+        onExitComplete={() => launcher.current?.focus({ preventScroll: true })}
       >
-        <div className="drawer-body">
-          <header>
-            <h2 id="voice-title">AI Voice Assistant</h2>
-            <button
-              aria-label={
-                active ? "Minimize voice assistant" : "Close voice assistant"
-              }
-              onClick={() => void dismiss(dialog.current)}
-            >
-              <X size={20} />
-            </button>
-          </header>
-          {active && (
-            <small className="call-note">
-              Minimizing keeps your call connected.
-            </small>
-          )}
-          {open && <LiveVoiceAssistant />}
-        </div>
-      </dialog>
+        {open && (
+          <SpringDialog drawer close={() => setOpen(false)}>
+            <div className="drawer-body">
+              <header>
+                <h2 id="voice-title">AI Voice Assistant</h2>
+                <button
+                  aria-label={
+                    active
+                      ? "Minimize voice assistant"
+                      : "Close voice assistant"
+                  }
+                  onClick={() => setOpen(false)}
+                >
+                  <X size={20} />
+                </button>
+              </header>
+              {active && (
+                <small className="call-note">
+                  Minimizing keeps your call connected.
+                </small>
+              )}
+              <LiveVoiceAssistant />
+            </div>
+          </SpringDialog>
+        )}
+      </AnimatePresence>
     </>
   );
 }

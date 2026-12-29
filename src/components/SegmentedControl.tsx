@@ -1,4 +1,6 @@
-import { useSlidingIndicator } from "@/lib/use-sliding-indicator";
+import { LayoutGroup, motion } from "motion/react";
+import { snappySpring } from "@/lib/motion";
+import { useId } from "react";
 import type { LevelFilter } from "@/types/srs";
 export function Switch<T extends string | number>({
   label,
@@ -15,22 +17,31 @@ export function Switch<T extends string | number>({
   value: T;
   change: (v: T) => void;
 }) {
-  const track = useSlidingIndicator(value);
+  const id = useId();
   return (
-    <div ref={track} className="segments" role="group" aria-label={label}>
-      <span aria-hidden className="sliding-indicator" />
-      {items.map((item) => (
-        <button
-          type="button"
-          key={item}
-          disabled={disabled}
-          aria-pressed={value === item}
-          onClick={() => change(item)}
-        >
-          {caption ? caption(item) : item}
-        </button>
-      ))}
-    </div>
+    <LayoutGroup id={id}>
+      <div className="segments" role="group" aria-label={label}>
+        {items.map((item) => (
+          <button
+            type="button"
+            key={item}
+            disabled={disabled}
+            aria-pressed={value === item}
+            onClick={() => change(item)}
+          >
+            {value === item && (
+              <motion.span
+                aria-hidden
+                className="sliding-indicator"
+                layoutId="active"
+                transition={snappySpring}
+              />
+            )}
+            {caption ? caption(item) : item}
+          </button>
+        ))}
+      </div>
+    </LayoutGroup>
   );
 }
 

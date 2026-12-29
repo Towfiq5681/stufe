@@ -1,11 +1,12 @@
 "use client";
 import "./exams.css";
 import "./gym.css";
-import { useSlidingIndicator } from "@/lib/use-sliding-indicator";
+import { LayoutGroup, motion } from "motion/react";
+import { snappySpring } from "@/lib/motion";
 import { useSearchParams } from "next/navigation";
 import { stages } from "@/lib/curriculum-plan";
 import { examModules, type ExamModule } from "@/types/learning";
-import { Suspense, useLayoutEffect, useState } from "react";
+import { Suspense, useRef, useLayoutEffect, useState } from "react";
 import { useProgress } from "@/lib/use-progress";
 import GrammarDrills from "@/components/GrammarDrills";
 import ReadingListeningLab from "@/components/ReadingListeningLab";
@@ -52,7 +53,7 @@ function PracticeTabs({ exam }: { exam?: ExamModule }) {
           : 0;
   const [live, setLive] = useState(true);
   const [tab, setTab] = useState(initialTab);
-  const tabList = useSlidingIndicator(tab);
+  const tabList = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const bar = tabList.current;
     const selected = bar?.querySelector('[aria-selected="true"]');
@@ -93,43 +94,57 @@ function PracticeTabs({ exam }: { exam?: ExamModule }) {
   return (
     <>
       <h1>Practice</h1>
-      <div
-        ref={tabList}
-        className="practice-tabs"
-        role="tablist"
-        aria-label="Practice modes"
-      >
-        <span aria-hidden className="sliding-indicator" />
-        {tabs.map((name, i) => (
-          <button
-            key={name}
-            role="tab"
-            id={"mode-" + i}
-            aria-controls={"pane-" + i}
-            aria-selected={i === tab}
-            tabIndex={i === tab ? 0 : -1}
-            onClick={() => setTab(i)}
-            onKeyDown={(e) => {
-              if (["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) {
-                e.preventDefault();
-                const next =
-                  e.key === "Home"
-                    ? 0
-                    : e.key === "End"
-                      ? tabs.length - 1
-                      : (i + tabs.length + (e.key === "ArrowRight" ? 1 : -1)) %
-                        tabs.length;
-                setTab(next);
-                document
-                  .getElementById("mode-" + next)
-                  ?.focus({ preventScroll: true });
-              }
-            }}
-          >
-            {name}
-          </button>
-        ))}
-      </div>
+      <LayoutGroup id="practice">
+        <motion.div
+          layoutScroll
+          ref={tabList}
+          className="practice-tabs"
+          role="tablist"
+          aria-label="Practice modes"
+        >
+          {tabs.map((name, i) => (
+            <button
+              key={name}
+              role="tab"
+              id={"mode-" + i}
+              aria-controls={"pane-" + i}
+              aria-selected={i === tab}
+              tabIndex={i === tab ? 0 : -1}
+              onClick={() => setTab(i)}
+              onKeyDown={(e) => {
+                if (
+                  ["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)
+                ) {
+                  e.preventDefault();
+                  const next =
+                    e.key === "Home"
+                      ? 0
+                      : e.key === "End"
+                        ? tabs.length - 1
+                        : (i +
+                            tabs.length +
+                            (e.key === "ArrowRight" ? 1 : -1)) %
+                          tabs.length;
+                  setTab(next);
+                  document
+                    .getElementById("mode-" + next)
+                    ?.focus({ preventScroll: true });
+                }
+              }}
+            >
+              {tab === i && (
+                <motion.span
+                  aria-hidden
+                  className="sliding-indicator"
+                  layoutId="active"
+                  transition={snappySpring}
+                />
+              )}
+              {name}
+            </button>
+          ))}
+        </motion.div>
+      </LayoutGroup>
       {unsaved && (
         <p role="alert">Storage unavailable. Changes will be lost on reload.</p>
       )}

@@ -1,3 +1,5 @@
+import { LayoutGroup, motion } from "motion/react";
+import { snappySpring, tactileTap } from "@/lib/motion";
 import { Levels } from "./SegmentedControl";
 import { Check } from "lucide-react";
 import { useState } from "react";
@@ -27,7 +29,6 @@ export default function SentenceBuilder({
   const [level, setLevel] = useState<LevelFilter>(initialLevel ?? "All");
   const [index, setIndex] = useState(0);
   const [placed, setPlaced] = useState<number[]>([]);
-  const [moved, setMoved] = useState<number | null>(null);
   const [checked, setChecked] = useState(false);
   const list = sentences.filter((s) => level === "All" || s.level === level);
   const item = list[index],
@@ -38,25 +39,26 @@ export default function SentenceBuilder({
   const target = chips.join(" ");
   const right = placed.map((i) => chips[i]).join(" ") === target;
   function reset() {
-    setMoved(null);
     setPlaced([]);
     setChecked(false);
   }
   function chip(i: number, inSlot: boolean) {
     return (
-      <button
+      <motion.button
+        layout
+        layoutId={"chip-" + i}
+        transition={snappySpring}
+        whileTap={tactileTap}
         type="button"
         lang="de"
         key={i}
         disabled={checked}
-        data-moved={moved === i}
         onClick={() => {
-          setMoved(i);
           setPlaced(inSlot ? placed.filter((n) => n !== i) : [...placed, i]);
         }}
       >
         {chips[i]}
-      </button>
+      </motion.button>
     );
   }
   return (
@@ -82,29 +84,31 @@ export default function SentenceBuilder({
         </span>
         <h2>{item.english}</h2>
         <p>Build the target order. Tap a placed phrase to return it.</p>
-        <div
-          role="group"
-          aria-label="Your sentence"
-          className="gym-slot"
-          data-result={checked ? (right ? "correct" : "wrong") : undefined}
-        >
-          {checked && right && (
-            <Check
-              className="sentence-check"
-              aria-hidden
-              size={20}
-              strokeWidth={3}
-            />
-          )}
-          {placed.length ? (
-            placed.map((i) => chip(i, true))
-          ) : (
-            <span>Start with a phrase below</span>
-          )}
-        </div>
-        <div role="group" aria-label="Available phrases" className="gym-bank">
-          {bank.map((i) => chip(i, false))}
-        </div>
+        <LayoutGroup id={"sentence-" + sentences.indexOf(item)}>
+          <div
+            role="group"
+            aria-label="Your sentence"
+            className="gym-slot"
+            data-result={checked ? (right ? "correct" : "wrong") : undefined}
+          >
+            {checked && right && (
+              <Check
+                className="sentence-check"
+                aria-hidden
+                size={20}
+                strokeWidth={3}
+              />
+            )}
+            {placed.length ? (
+              placed.map((i) => chip(i, true))
+            ) : (
+              <span>Start with a phrase below</span>
+            )}
+          </div>
+          <div role="group" aria-label="Available phrases" className="gym-bank">
+            {bank.map((i) => chip(i, false))}
+          </div>
+        </LayoutGroup>
         <div className="gym-actions">
           <button
             className="gym-reset"

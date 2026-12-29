@@ -1,4 +1,12 @@
 "use client";
+import {
+  AnimatePresence,
+  motion,
+  useIsPresent,
+  useReducedMotion,
+} from "motion/react";
+import { gentleSpring, fade } from "@/lib/motion";
+import Reveal from "./Reveal";
 import { Levels } from "./SegmentedControl";
 import { useEffectEvent, useEffect, useState } from "react";
 import VocabThemeFilter, { matchesTheme } from "./VocabThemeFilter";
@@ -78,7 +86,9 @@ export default function FlashcardSession({
         schedules[id].repetitions === 0,
     ),
   );
-  const available = new Map(ahead.length ? cards.map((c) => [c.id, c] as const) : []);
+  const available = new Map(
+    ahead.length ? cards.map((c) => [c.id, c] as const) : [],
+  );
   const nextAhead = ahead.find((id) => available.has(id));
   const card =
     due[0] ??
@@ -191,155 +201,167 @@ export default function FlashcardSession({
         </div>
       </div>
 
-      <section
-        className="panel flash"
-        key={advance.turn}
-        data-advance={advance.direction}
-        tabIndex={-1}
-        aria-label="Current flashcard"
-      >
-        {card ? (
-          <>
-            <div className="flex justify-between items-center gap-2 text-sm">
-              <div className="flex items-center gap-2">
-                <b className="level">{card.level}</b>
-                {names[card.partOfSpeech]}
-                {!due.length && (ahead.length ? " · Ahead" : " · Retry")}
-              </div>
-              <label className="flex gap-2 items-center cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={test}
-                  onChange={(e) => {
-                    setTest(e.target.checked);
-                  }}
-                />
-                Test gender
-              </label>
-            </div>
-            <div className="term" aria-live="polite">
-              <h2 lang="de">
-                {card.gender && (back || !test) && (
-                  <span className="article" data-gender={card.gender}>
-                    {card.gender}
-                  </span>
-                )}
-                {card.german}
-                <Speaker text={spokenTerm(card)} label="Play German term (S)" />
-              </h2>
-              <div className="fold answer" inert={!back}>
-                <div>
-                  {caseHint(card) && (
-                    <span className="case-hint">{caseHint(card)}</span>
-                  )}
-                  {card.plural && (
-                    <p className="text-secondary mt-2 text-sm">
-                      Plural{" "}
-                      <span lang="de" className="font-bold">
-                        {card.plural === "—" ? "—" : "die " + card.plural}
+      <div className="flash-stack">
+        <AnimatePresence
+          mode="popLayout"
+          initial={false}
+          custom={advance.direction}
+        >
+          <FlashSurface key={advance.turn}>
+            {card ? (
+              <>
+                <div className="flex justify-between items-center gap-2 text-sm">
+                  <div className="flex items-center gap-2">
+                    <b className="level">{card.level}</b>
+                    {names[card.partOfSpeech]}
+                    {!due.length && (ahead.length ? " · Ahead" : " · Retry")}
+                  </div>
+                  <label className="flex gap-2 items-center cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={test}
+                      onChange={(e) => {
+                        setTest(e.target.checked);
+                      }}
+                    />
+                    Test gender
+                  </label>
+                </div>
+                <div className="term" aria-live="polite">
+                  <h2 lang="de">
+                    {card.gender && (back || !test) && (
+                      <span className="article" data-gender={card.gender}>
+                        {card.gender}
                       </span>
+                    )}
+                    {card.german}
+                    <Speaker
+                      text={spokenTerm(card)}
+                      label="Play German term (S)"
+                    />
+                  </h2>
+                  <div className="answer" inert={!back}>
+                    <Reveal open={back}>
+                      {caseHint(card) && (
+                        <span className="case-hint">{caseHint(card)}</span>
+                      )}
+                      {card.plural && (
+                        <p className="text-secondary mt-2 text-sm">
+                          Plural{" "}
+                          <span lang="de" className="font-bold">
+                            {card.plural === "—" ? "—" : "die " + card.plural}
+                          </span>
+                        </p>
+                      )}
+                      <p className="text-xl font-semibold mt-4 text-accent">
+                        {card.english}
+                      </p>
+                      {(card.exampleDe || card.exampleEn) && (
+                        <div className="example">
+                          <p lang="de">
+                            {card.exampleDe}
+                            <Speaker
+                              text={card.exampleDe}
+                              label="Play example sentence"
+                            />
+                          </p>
+                          <p className="text-secondary mt-1">
+                            {card.exampleEn}
+                          </p>
+                        </div>
+                      )}
+                    </Reveal>
+                  </div>
+                  {!back && (
+                    <p className="text-secondary mt-4 text-sm">
+                      {test && card.gender
+                        ? "Recall the article and meaning."
+                        : "Recall the meaning."}
                     </p>
                   )}
-                  <p className="text-xl font-semibold mt-4 text-accent">
-                    {card.english}
-                  </p>
-                  {(card.exampleDe || card.exampleEn) && (
-                    <div className="example">
-                      <p lang="de">
-                        {card.exampleDe}
-                        <Speaker
-                          text={card.exampleDe}
-                          label="Play example sentence"
-                        />
-                      </p>
-                      <p className="text-secondary mt-1">{card.exampleEn}</p>
+                </div>
+                <motion.div
+                  layout="position"
+                  transition={gentleSpring}
+                  className="card-actions"
+                >
+                  {back && intervals ? (
+                    <div className="rating-row">
+                      {ratings.map((title, i) => {
+                        const rating = (i + 1) as ReviewRating;
+                        return (
+                          <button key={title} onClick={() => rate(rating)}>
+                            <kbd>{rating}</kbd>
+                            {title}
+                            <small>{intervals[rating]}</small>
+                          </button>
+                        );
+                      })}
                     </div>
+                  ) : (
+                    <button className="save reveal" onClick={flip}>
+                      Show answer <kbd>Space</kbd>
+                    </button>
                   )}
+                </motion.div>
+              </>
+            ) : (
+              <div className="term">
+                <CheckCircle2 className="mb-4 text-accent" size={32} />
+                <h2>
+                  {!cards.length
+                    ? "No cards in this pack"
+                    : remaining > 0 && studied >= allowance
+                      ? "New-card limit reached"
+                      : "All caught up"}
+                </h2>
+                <p className="my-4 text-secondary">
+                  <b className="num">{reviewed}</b>{" "}
+                  {reviewed === 1 ? "review" : "reviews"} today across all
+                  packs.
+                </p>
+                <div className="flex gap-4 flex-wrap items-center justify-center">
+                  {remaining > 0 && studied >= allowance && (
+                    <button
+                      className="save"
+                      onClick={() =>
+                        update({
+                          ...progress,
+                          dailyNewExtras: {
+                            ...progress.dailyNewExtras,
+                            [today]: studied - progress.newCardsPerDay + 10,
+                          },
+                        })
+                      }
+                    >
+                      Study <span className="num">10</span> more new cards
+                    </button>
+                  )}
+                  {scheduled.length > 0 && (
+                    <button
+                      className={remaining > 0 ? "reset" : "save"}
+                      onClick={() =>
+                        setAhead(
+                          scheduled
+                            .sort((a, b) =>
+                              (schedules[a.id]?.dueDate ?? "").localeCompare(
+                                schedules[b.id]?.dueDate ?? "",
+                              ),
+                            )
+                            .map((c) => c.id),
+                        )
+                      }
+                    >
+                      Review ahead
+                    </button>
+                  )}
+                  <button onClick={open}>Add card</button>
                 </div>
               </div>
-              {!back && (
-                <p className="text-secondary mt-4 text-sm">
-                  {test && card.gender
-                    ? "Recall the article and meaning."
-                    : "Recall the meaning."}
-                </p>
-              )}
-            </div>
-            <div className="card-actions">
-              {back && intervals ? (
-                <div className="rating-row">
-                  {ratings.map((title, i) => {
-                    const rating = (i + 1) as ReviewRating;
-                    return (
-                      <button key={title} onClick={() => rate(rating)}>
-                        <kbd>{rating}</kbd>
-                        {title}
-                        <small>{intervals[rating]}</small>
-                      </button>
-                    );
-                  })}
-                </div>
-              ) : (
-                <button className="save reveal" onClick={flip}>
-                  Show answer <kbd>Space</kbd>
-                </button>
-              )}
-            </div>
-          </>
-        ) : (
-          <div className="term">
-            <CheckCircle2 className="mb-4 text-accent" size={32} />
-            <h2>
-              {!cards.length
-                ? "No cards in this pack"
-                : remaining > 0 && studied >= allowance
-                  ? "New-card limit reached"
-                  : "All caught up"}
-            </h2>
-            <p className="my-4 text-secondary">
-              <b className="num">{reviewed}</b>{" "}
-              {reviewed === 1 ? "review" : "reviews"} today across all packs.
-            </p>
-            <div className="flex gap-4 flex-wrap items-center justify-center">
-              {remaining > 0 && studied >= allowance && (
-                <button
-                  className="save"
-                  onClick={() =>
-                    update({
-                      ...progress,
-                      dailyNewExtras: {
-                        ...progress.dailyNewExtras,
-                        [today]: studied - progress.newCardsPerDay + 10,
-                      },
-                    })
-                  }
-                >
-                  Study <span className="num">10</span> more new cards
-                </button>
-              )}
-              {scheduled.length > 0 && (
-                <button
-                  className={remaining > 0 ? "reset" : "save"}
-                  onClick={() =>
-                    setAhead(
-                      scheduled
-                        .sort((a, b) =>
-                          (schedules[a.id]?.dueDate ?? "").localeCompare(
-                            schedules[b.id]?.dueDate ?? "",
-                          ),
-                        )
-                        .map((c) => c.id),
-                    )
-                  }
-                >
-                  Review ahead
-                </button>
-              )}
-              <button onClick={open}>Add card</button>
-            </div>
-          </div>
-        )}
-      </section>
+            )}
+          </FlashSurface>
+        </AnimatePresence>
+      </div>
       <p className="text-center mt-4 text-sm text-secondary">
         <span className="num">
           {studied} / {allowance}
@@ -359,5 +381,46 @@ export default function FlashcardSession({
         </p>
       )}
     </>
+  );
+}
+
+// popLayout needs the actual section ref to remove the outgoing card from flow.
+function FlashSurface({
+  children,
+  ref,
+}: {
+  children: React.ReactNode;
+  ref?: React.Ref<HTMLElement>;
+}) {
+  const present = useIsPresent();
+  const reduced = useReducedMotion();
+  return (
+    <motion.section
+      layout
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      variants={{
+        leave: (direction: string) => ({
+          x: reduced
+            ? 0
+            : direction === "left"
+              ? -24
+              : direction === "right"
+                ? 28
+                : 0,
+          opacity: 0,
+          pointerEvents: "none" as const,
+        }),
+      }}
+      exit="leave"
+      transition={{ ...gentleSpring, opacity: fade }}
+      className="panel flash"
+      ref={ref}
+      inert={!present}
+      tabIndex={-1}
+      aria-label="Current flashcard"
+    >
+      {children}
+    </motion.section>
   );
 }

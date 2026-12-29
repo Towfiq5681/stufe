@@ -5,8 +5,9 @@ import { examResults } from "@/lib/exam-results";
 import Link from "next/link";
 import type { course } from "@/data/lessons";
 import { ArrowRight, BookOpen } from "lucide-react";
-import { dismiss } from "@/lib/dialog-motion";
-import { useRef } from "react";
+import { AnimatePresence } from "motion/react";
+import SpringDialog from "./SpringDialog";
+import { useState } from "react";
 import {
   CalendarDays,
   SlidersHorizontal,
@@ -32,7 +33,7 @@ import DailyChecklist from "@/components/DailyChecklist";
 import CefrTimeline from "@/components/CefrTimeline";
 
 export default function Today({ lessons }: { lessons: typeof course }) {
-  const dialog = useRef<HTMLDialogElement>(null);
+  const [settings, setSettings] = useState(false);
   const { state, update, unsaved } = useProgress();
   if (!state)
     return (
@@ -44,9 +45,12 @@ export default function Today({ lessons }: { lessons: typeof course }) {
   const { startDate, dailyGoal, completed } = progress;
   const next = lessons.find((l) => !progress.completedLessonIds.includes(l.id));
   const ready = stages.filter(({ level }) => {
-    const stage = lessons.filter(l => l.level === level);
-    return stage.length > 0 && stage.every(l => progress.completedLessonIds.includes(l.id))
-      && !examResults(progress.examAttempts, level).passed;
+    const stage = lessons.filter((l) => l.level === level);
+    return (
+      stage.length > 0 &&
+      stage.every((l) => progress.completedLessonIds.includes(l.id)) &&
+      !examResults(progress.examAttempts, level).passed
+    );
   });
   const day = getCurrentDay(startDate, today);
   const untilStart = getDaysUntilStart(startDate, today);
@@ -81,7 +85,7 @@ export default function Today({ lessons }: { lessons: typeof course }) {
         <button
           className="settings flex gap-2 items-center absolute right-0"
           aria-label="Study settings"
-          onClick={() => dialog.current?.showModal()}
+          onClick={() => setSettings(true)}
         >
           <SlidersHorizontal size={17} />
           <span>Study settings</span>
@@ -128,20 +132,36 @@ export default function Today({ lessons }: { lessons: typeof course }) {
         pace={getPaceStatus(startDate, today, Math.min(300, dates.length))}
       />
       <section className="panel guided-session">
-      <Link className="resume-course" href={next ? "/learn/" + next.id : "/learn"}>
-        <BookOpen size={22} />
-        <div>
-          <strong>{next ? "Continue learning" : "Review course"}</strong>
-          <p>{next ? <>Next lesson: <span className="num">{next.level}.{next.order}</span> · {next.title}</> : "All available lessons completed"}</p>
-        </div>
-        {!next && <ArrowRight size={19} />}
-      </Link>
-      {next && <StudyLinks compact id={next.id} level={next.level} />}
-      {ready.map(({level}) => (
-        <Link key={level} className="ready-exam" href={examLink(level)}>
-          <span>Level ready · Take the {level} Mock Exam</span><ArrowRight size={16} />
+        <Link
+          className="resume-course"
+          href={next ? "/learn/" + next.id : "/learn"}
+        >
+          <BookOpen size={22} />
+          <div>
+            <strong>{next ? "Continue learning" : "Review course"}</strong>
+            <p>
+              {next ? (
+                <>
+                  Next lesson:{" "}
+                  <span className="num">
+                    {next.level}.{next.order}
+                  </span>{" "}
+                  · {next.title}
+                </>
+              ) : (
+                "All available lessons completed"
+              )}
+            </p>
+          </div>
+          {!next && <ArrowRight size={19} />}
         </Link>
-      ))}
+        {next && <StudyLinks compact id={next.id} level={next.level} />}
+        {ready.map(({ level }) => (
+          <Link key={level} className="ready-exam" href={examLink(level)}>
+            <span>Level ready · Take the {level} Mock Exam</span>
+            <ArrowRight size={16} />
+          </Link>
+        ))}
       </section>
       <DailyChecklist
         reviewed={progress.dailyReviewCounts[today] ?? 0}
@@ -152,87 +172,86 @@ export default function Today({ lessons }: { lessons: typeof course }) {
         checked={checked}
         toggle={toggle}
       />
-      <dialog
-        onClose={(event) => event.currentTarget.querySelector("form")?.reset()}
-        ref={dialog}
-        aria-labelledby="settings-title"
-        className="panel m-auto study-settings"
-        onCancel={(e) => { e.preventDefault(); void dismiss(e.currentTarget); }}
-      >
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            const values = new FormData(event.currentTarget);
-            const goal = goals.find((g) => g === Number(values.get("goal")));
-            const limit = newCardLimits.find(
-              (n) => n === Number(values.get("newCardsPerDay")),
-            );
-            if (goal && limit)
-              update({
-                ...progress,
-                startDate: String(values.get("start")),
-                dailyGoal: goal,
-                newCardsPerDay: limit,
-              });
-            void dismiss(dialog.current);
-          }}
-          onReset={(event) => {
-            if (dialog.current?.open) {
-              event.preventDefault();
-              void dismiss(dialog.current);
-            }
-          }}
-        >
-          <div className="flex justify-between items-center">
-            <h2 id="settings-title">Study settings</h2>
-            <button type="reset" aria-label="Close">
-              <X />
-            </button>
-          </div>
-          <label>
-            Start date
-            <input
-              type="date"
-              name="start"
-              min="0001-01-01"
-              max="9999-12-31"
-              required
-              defaultValue={startDate}
-            />
-          </label>
-          <label>
-            Daily goal
-            <select id="study-goal" name="goal" defaultValue={dailyGoal}>
-              {goals.map((goal) => (
-                <option key={goal} value={goal}>
-                  {goal} min · estimated {getProjectedLevel(goal)} by Day 300
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            New cards/day
-            <select
-              id="new-cards-limit"
-              name="newCardsPerDay"
-              defaultValue={progress.newCardsPerDay}
+      <AnimatePresence>
+        {settings && (
+          <SpringDialog close={() => setSettings(false)}>
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                const values = new FormData(event.currentTarget);
+                const goal = goals.find(
+                  (g) => g === Number(values.get("goal")),
+                );
+                const limit = newCardLimits.find(
+                  (n) => n === Number(values.get("newCardsPerDay")),
+                );
+                if (goal && limit)
+                  update({
+                    ...progress,
+                    startDate: String(values.get("start")),
+                    dailyGoal: goal,
+                    newCardsPerDay: limit,
+                  });
+                setSettings(false);
+              }}
             >
-              {newCardLimits.map((n) => (
-                <option key={n} value={n}>
-                  {n}
-                </option>
-              ))}
-            </select>
-          </label>
-          <p className="mt-2 text-xs text-secondary">
-            Shared across all levels. Scheduled reviews are always included.
-          </p>
-          <div className="flex justify-end gap-5 mt-7">
-            <button type="reset">Cancel</button>
-            <button className="save">Save changes</button>
-          </div>
-        </form>
-      </dialog>
+              <div className="flex justify-between items-center">
+                <h2 id="settings-title">Study settings</h2>
+                <button
+                  type="button"
+                  onClick={() => setSettings(false)}
+                  aria-label="Close"
+                >
+                  <X />
+                </button>
+              </div>
+              <label>
+                Start date
+                <input
+                  type="date"
+                  name="start"
+                  min="0001-01-01"
+                  max="9999-12-31"
+                  required
+                  defaultValue={startDate}
+                />
+              </label>
+              <label>
+                Daily goal
+                <select id="study-goal" name="goal" defaultValue={dailyGoal}>
+                  {goals.map((goal) => (
+                    <option key={goal} value={goal}>
+                      {goal} min · estimated {getProjectedLevel(goal)} by Day
+                      300
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                New cards/day
+                <select
+                  id="new-cards-limit"
+                  name="newCardsPerDay"
+                  defaultValue={progress.newCardsPerDay}
+                >
+                  {newCardLimits.map((n) => (
+                    <option key={n} value={n}>
+                      {n}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <p className="mt-2 text-xs text-secondary">
+                Shared across all levels. Scheduled reviews are always included.
+              </p>
+              <div className="flex justify-end gap-5 mt-7">
+                <button type="reset">Cancel</button>
+                <button className="save">Save changes</button>
+              </div>
+            </form>
+          </SpringDialog>
+        )}
+      </AnimatePresence>
     </>
   );
 }

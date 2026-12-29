@@ -79,16 +79,17 @@
   font-size: 16px;
   overflow-wrap: anywhere;
 }
-.gym-slot button,
-.gym
-  button:not(:disabled):is(
-    .gym-bank button,
-    .gym-letters button,
-    .gym-reset
-  ):hover {
+.gym-slot button {
   background: var(--accent-soft);
   color: var(--accent-primary);
   border-color: var(--accent-border);
+}
+@media (hover: hover) {
+  .gym :is(.gym-bank button, .gym-letters button, .gym-reset):enabled:hover {
+    background: var(--accent-soft);
+    color: var(--accent-primary);
+    border-color: var(--accent-border);
+  }
 }
 .gym-note {
   margin-top: 20px;
@@ -249,18 +250,11 @@
   padding: 2px;
 }
 @media (prefers-reduced-motion: no-preference) {
-  :is(.gym-slot,.gym-bank) [data-moved="true"] {
-    animation: chip-in 160ms var(--ease-out-expo);
-  }
   .gym-slot[data-result="wrong"] { animation: order-error 220ms var(--ease-in-out-subtle); }
   .sentence-check path {
     stroke-dasharray: 24;
     animation: order-check var(--dur-state) var(--ease-out-expo);
   }
-}
-@keyframes chip-in {
-  from { opacity: 0; transform: translateY(4px) scale(.96); }
-  to { opacity: 1; transform: none; }
 }
 @keyframes order-error {
   0%, 100% { transform: translateX(0); }
