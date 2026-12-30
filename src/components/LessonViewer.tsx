@@ -5,7 +5,7 @@ import Reveal from "./Reveal";
 import { useEffect, useRef, useState } from "react";
 import StudyLinks from "./StudyLinks";
 import { StudyLink as Link } from "./OfflineSupport";
-import { ArrowLeft, ArrowRight, Check, CircleCheck, RotateCcw } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, CircleCheck, RotateCcw, Volume2 } from "lucide-react";
 import type { Lesson, LessonCell } from "@/data/lessons/types";
 import { useProgress } from "@/lib/use-progress";
 import { examModules } from "@/types/learning";
@@ -25,7 +25,7 @@ function AlphabetBoard({ letters }: { letters: NonNullable<Lesson["sections"][nu
     current.current = null;
   }, []);
 
-  function play(letter: string, spokenText: string) {
+  function play(letter: string, spokenText: string, size = 1) {
     clearTimeout(timer.current);
     current.current = null;
     const speech = speakReply(spokenText, "de", 0.9);
@@ -47,12 +47,33 @@ function AlphabetBoard({ letters }: { letters: NonNullable<Lesson["sections"][nu
       finish();
     };
     // Some speech engines omit end events after an interruption.
-    timer.current = window.setTimeout(finish, 2500);
+    timer.current = window.setTimeout(finish, 2500 * size);
   }
 
   return (
     <>
-      <p className="mt-4 mb-2 text-sm text-secondary" role="status">
+      <table className="letter-groups" aria-label="Alphabet listening groups">
+        <tbody>
+          {[letters.slice(0, 7), letters.slice(7, 14), letters.slice(14, 20), letters.slice(20, 26)].map(group => {
+            const label = group.map(([letter]) => letter).join(" ");
+            const speech = group.map(([, , phonetic]) => phonetic).join(", ");
+            return (
+              <tr key={label}>
+                <th scope="row" lang="de">
+                  <span>{group.map(([letter]) => <span key={letter}>{letter}</span>)}</span>
+                </th>
+                <td>
+                  <button type="button" className="speaker" aria-label={"Hear German letters " + label}
+                    data-playing={active?.letter === label} onClick={() => play(label, speech, group.length)}>
+                    <Volume2 size={17} aria-hidden />
+                  </button>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      <p className="mt-3 mb-2 text-sm text-secondary" role="status">
         {error ? "Audio unavailable. Check your device’s German speech voice." : "Tap any letter to hear it"}
       </p>
       <div className="alphabet-grid" role="group" aria-label="German alphabet">
@@ -91,7 +112,14 @@ function ReadingProgress() {
       const fraction = length > 0 ? Math.min(1, Math.max(0, scrollY / length)) : 1;
       if (bar.current) bar.current.style.transform = "scaleX(" + fraction + ")";
     };
-    const observer = new ResizeObserver(measure);
+    // The mobile header grows when the offline notice or larger text wraps.
+    const topbar = bar.current?.parentElement;
+    const header = document.querySelector<HTMLElement>("aside:has(.brand-row)");
+    const observer = new ResizeObserver(() => {
+      if (header) topbar?.style.setProperty("--header-height", header.offsetHeight + "px");
+      measure();
+    });
+    if (header) observer.observe(header);
     observer.observe(document.body);
     window.addEventListener("scroll", measure, { passive: true });
     window.addEventListener("resize", measure);
@@ -176,10 +204,12 @@ export default function LessonViewer({ lesson, nextId, passageTitle }: { passage
 
   return (
     <article className="lesson-reader">
-      <ReadingProgress />
-      <Link href="/learn" className="course-back"><ArrowLeft size={16} />Back to course index</Link>
+      <div className="lesson-topbar">
+        <Link href="/learn" className="course-back"><ArrowLeft size={16} />Back to course index</Link>
+        <span className="num">{level}.{order} · {estimatedMinutes} min</span>
+        <ReadingProgress />
+      </div>
       <header>
-        <div className="num">{level}.{order} · {estimatedMinutes} min</div>
         <h1>{title}</h1>
         <p>{objective}</p>
       </header>

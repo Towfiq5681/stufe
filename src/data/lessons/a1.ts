@@ -12,7 +12,7 @@ export const a1: Lesson[] = [
     sections: [
       {
         heading: "The alphabet",
-        explanation: "German uses the 26 letters A–Z plus ä, ö, ü and ß. When spelling a name, say the letter names. When reading a word, listen for groups of letters.",
+        explanation: "German uses A–Z plus Ä, Ö, Ü and ß. Listen to each group, then spell your name aloud.",
         alphabet: [
           ["A", "a", "Ah"],
           ["B", "be", "Beh"],
