@@ -1,7 +1,4 @@
-import { LayoutGroup } from "motion/react";
-import * as motion from "motion/react-m";
-import { snappySpring } from "@/lib/motion";
-import { useId } from "react";
+import AppleToggleBar, { GlassLens } from "./AppleToggleBar";
 import type { LevelFilter } from "@/types/srs";
 export function Switch<T extends string | number>({
   label,
@@ -18,31 +15,23 @@ export function Switch<T extends string | number>({
   value: T;
   change: (v: T) => void;
 }) {
-  const id = useId();
   return (
-    <LayoutGroup id={id}>
-      <div className="segments" role="group" aria-label={label}>
-        {items.map((item) => (
-          <button
-            type="button"
-            key={item}
-            disabled={disabled}
-            aria-pressed={value === item}
-            onClick={() => change(item)}
-          >
-            {value === item && (
-              <motion.span
-                aria-hidden
-                className="sliding-indicator"
-                layoutId="active"
-                transition={snappySpring}
-              />
-            )}
+    <AppleToggleBar className="segments" label={label}>
+      {items.map((item) => (
+        <button
+          type="button"
+          key={item}
+          disabled={disabled}
+          aria-pressed={value === item}
+          onClick={() => change(item)}
+        >
+          {value === item && <GlassLens />}
+          <span className="glass-content">
             {caption ? caption(item) : item}
-          </button>
-        ))}
-      </div>
-    </LayoutGroup>
+          </span>
+        </button>
+      ))}
+    </AppleToggleBar>
   );
 }
 

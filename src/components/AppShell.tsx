@@ -1,8 +1,7 @@
 "use client";
 import { OfflineStatus } from "./OfflineSupport";
-import * as motion from "motion/react-m";
-import { irisSpring } from "@/lib/motion";
-import { LayoutGroup, LazyMotion, domMax, MotionConfig } from "motion/react";
+import AppleToggleBar, { GlassLens } from "./AppleToggleBar";
+import { LazyMotion, domMax, MotionConfig } from "motion/react";
 import ThemeToggle from "./ThemeToggle";
 import StufeMark from "./StufeMark";
 import FloatingVoiceShortcut from "./FloatingVoiceShortcut";
@@ -49,38 +48,39 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               </Link>
               <ThemeToggle />
             </div>
-            <LayoutGroup id="study-dock">
-              <nav
-                className="fixed bottom-0 inset-x-0 flex md:static md:flex-col"
-                aria-label="Study"
-              >
-                {routes.map(([href, title, Icon]) => (
-                  <Link
-                    key={href}
-                    href={href}
-                    aria-current={
-                      path === href || path.startsWith(href + "/")
-                        ? "page"
-                        : undefined
-                    }
-                    className="flex flex-1 md:flex-none items-center flex-col md:flex-row"
-                  >
-                    {(path === href || path.startsWith(href + "/")) && (
-                      <motion.span
-                        aria-hidden
-                        className="dock-pill"
-                        layoutId="current"
-                        transition={irisSpring}
-                      />
-                    )}
+            <AppleToggleBar
+              dock
+              className="fixed bottom-0 inset-x-0 flex md:static md:flex-col"
+              label="Study"
+            >
+              {routes.map(([href, title, Icon]) => (
+                <Link
+                  key={href}
+                  href={href}
+                  aria-current={
+                    path === href || path.startsWith(href + "/")
+                      ? "page"
+                      : undefined
+                  }
+                  className="flex flex-1 md:flex-none items-center flex-col md:flex-row"
+                >
+                  {(path === href || path.startsWith(href + "/")) && (
+                    <GlassLens />
+                  )}
+                  <span className="glass-content">
                     <Icon size={21} />
                     {title}
-                  </Link>
-                ))}
-              </nav>
-            </LayoutGroup>
+                  </span>
+                </Link>
+              ))}
+            </AppleToggleBar>
             <Link
               className="account-link"
+              aria-label={
+                userEmail
+                  ? `Account · ${userEmail} · ${syncState}`
+                  : "Sign in to sync"
+              }
               href="/login"
               aria-current={path === "/login" ? "page" : undefined}
             >

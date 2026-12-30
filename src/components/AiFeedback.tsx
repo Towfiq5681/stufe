@@ -1,4 +1,5 @@
 "use client";
+import { withThinking } from "@/lib/owl-events";
 import TouchButton from "@/components/TouchButton";
 import { capture } from "@/lib/mistakes";
 import { useProgress } from "@/lib/use-progress";
@@ -71,18 +72,20 @@ export async function requestAi(input: AiInput | WritingRequest) {
   const session = await supabase?.auth.getSession();
   const token = session?.data.session?.access_token;
   if (!token) throw Error("Sign in to use the AI tutor.");
-  const res = await fetch("/api/ai", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: "Bearer " + token,
-    },
-    body,
+  return withThinking(async () => {
+    const res = await fetch("/api/ai", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer " + token,
+      },
+      body,
+    });
+    const data = await res.json().catch(() => null);
+    if (!res.ok || !data)
+      throw Error(data?.error || "AI is unavailable. Try again shortly.");
+    return data;
   });
-  const data = await res.json().catch(() => null);
-  if (!res.ok || !data)
-    throw Error(data?.error || "AI is unavailable. Try again shortly.");
-  return data;
 }
 export function Corrections({ items }: { items: Reply["corrections"] }) {
   if (!items.length) return null;
@@ -196,7 +199,11 @@ export function Grader({
         <small>
           {ready ? "Sends this draft to Gemini" : "Write at least 15 words"}
         </small>
-        <TouchButton className="save" disabled={!ready || pending} onClick={submit}>
+        <TouchButton
+          className="save"
+          disabled={!ready || pending}
+          onClick={submit}
+        >
           {pending ? "Grading…" : "Grade my draft"}
         </TouchButton>
       </div>

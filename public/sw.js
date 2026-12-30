@@ -1,11 +1,11 @@
-const CACHE = "stufe-v2-shell-1";
+const CACHE = "stufe-v2-shell-2";
 const CORE = ["/", "/learn", "/roadmap", "/review", "/practice"];
 const shell = (path) => CORE.includes(path) || path.startsWith("/learn/");
 const asset = (path) =>
   path.startsWith("/_next/static/") ||
   path.startsWith("/icons/") ||
   path === "/icon.svg" ||
-  path === "/manifest.webmanifest";
+  path === "/manifest.webmanifest" || path === "/dark.webmanifest";
 
 // Keep document keys independent of filters. Never store RSC payloads as HTML.
 async function store(cache, key, response, document = false) {
@@ -77,6 +77,7 @@ self.addEventListener("install", (event) => {
           ...CORE,
           "/icon.svg",
           "/manifest.webmanifest",
+          "/dark.webmanifest",
           "/icons/icon-192.png",
           "/icons/icon-512.png",
           "/icons/icon-maskable-512.png",

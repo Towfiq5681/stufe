@@ -1,6 +1,7 @@
 "use client";
 import { SlidersHorizontal } from "lucide-react";
 import { newCardLimits } from "@/types/learning";
+import {celebrate} from "@/lib/owl-events";
 import TouchButton from "@/components/TouchButton";
 import { capture } from "@/lib/mistakes";
 import { AnimatePresence, useIsPresent, useReducedMotion } from "motion/react";
@@ -102,6 +103,11 @@ export default function FlashcardSession({
     (nextAhead ? available.get(nextAhead) : undefined) ??
     retryCards[0];
 
+  const rated = useRef(false);
+  useEffect(()=>{
+    if(rated.current && !card && active) celebrate();
+    rated.current=false;
+  },[advance.turn,active,card]);
   const back = !!card && revealed === card.id;
   const schedule =
     card && (schedules[card.id] ?? createInitialSchedule(card.id, today));
@@ -171,6 +177,7 @@ export default function FlashcardSession({
       },
     }));
     setRevealed("");
+    rated.current=true;
     setAdvance(({ turn }) => ({
       turn: turn + 1,
       direction: rating === 1 ? "left" : rating >= 3 ? "right" : "fade",

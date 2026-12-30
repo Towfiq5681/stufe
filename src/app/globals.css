@@ -3020,7 +3020,7 @@ input:checked + .box svg path { stroke-dashoffset: 0; }
 /* Voice session */
 .voice-shortcut svg { transition: transform var(--dur-state) var(--ease-out-expo); }
 @media (hover: hover) {
-  .voice-shortcut:hover svg { transform: translateY(-2px); }
+
 }
 #voice-drawer { transform-origin: bottom right; }
 :is(#voice-drawer, .study-settings)[open]::backdrop {
@@ -3063,31 +3063,6 @@ input:checked + .box svg path { stroke-dashoffset: 0; }
   .result-fold { animation: appear var(--dur-fast) linear; }
 }
 
-/* Appearance control */
-.theme-toggle {
-  order: 1;
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  color: var(--accent-primary);
-  background: var(--bg-canvas);
-  border: 1px solid var(--border-subtle);
-}
-@media (hover: hover){
-  .theme-toggle:hover { background: var(--accent-soft); border-color: var(--accent-border); }
-}
-.theme-toggle svg {
-  grid-area: 1 / 1;
-  transition: transform 220ms var(--ease-out-expo), opacity 220ms var(--ease-out-expo);
-}
-:root:not([data-theme="dark"]) .theme-toggle .lucide-sun,
-[data-theme="dark"] .theme-toggle .lucide-moon {
-  opacity: 0;
-  transform: rotate(-90deg) scale(.45);
-}
 input:checked + .box { color: var(--chip-text); }
 input::placeholder, textarea::placeholder { color: var(--ink-secondary); opacity: 1; }
 select option { background: var(--bg-surface); color: var(--ink-primary); }
@@ -3458,7 +3433,7 @@ dialog { overscroll-behavior: contain; }
 }
 .swipe-edge.again { --edge: var(--state-alert); --side: to right }
 .swipe-edge.good { --edge: var(--state-mastered); --side: to left }
-.dock-pill, .voice-grip { display:none }
+.voice-grip { display:none }
 @media (max-width:767px) {
   nav[aria-label="Study"] {
     display:grid;
@@ -3490,16 +3465,7 @@ dialog { overscroll-behavior: contain; }
     backdrop-filter:none;
     box-shadow:none;
   }
-  .dock-pill {
-    display:block;
-    position:absolute;
-    inset:0;
-    z-index:-1;
-    border-radius:17px;
-    background:var(--accent-soft);
-    box-shadow:inset 0 1px var(--glass-rim);
-    pointer-events:none;
-  }
+
   .voice-shortcut {bottom:calc(94px + env(safe-area-inset-bottom,0px))}
   body .workspace {padding-bottom:calc(174px + env(safe-area-inset-bottom,0px))}
   html {scroll-padding-bottom:calc(160px + env(safe-area-inset-bottom,0px))}

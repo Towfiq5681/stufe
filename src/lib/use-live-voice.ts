@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { celebrate } from "./owl-events";
 import type { LiveReport } from "./ai-schema";
 import { missionPassed, reportTurns } from "./call-report";
 import type { CEFRLevel } from "@/types/learning";
@@ -100,6 +101,7 @@ export function useLiveVoice(active: boolean) {
     missionId?: string;
   }>();
   const [report, setReport] = useState<LiveReport>();
+  const [waiting, setWaiting] = useState(false);
   const [grading, setGrading] = useState(false);
   const [gradeError, setGradeError] = useState("");
   const [saved, setSaved] = useState(false);
@@ -132,12 +134,14 @@ export function useLiveVoice(active: boolean) {
       if (currentKey() !== account) return;
       setReport(result);
       const id = session.missionId;
-      if (id && missionPassed(result))
+      if (id && missionPassed(result)) {
+        celebrate();
         update((p) =>
           p.completedMissionIds.includes(id)
             ? p
             : { ...p, completedMissionIds: [...p.completedMissionIds, id] },
         );
+      }
     } catch (e) {
       setGradeError(
         e instanceof Error
@@ -222,6 +226,8 @@ export function useLiveVoice(active: boolean) {
       if (context && context.state !== "closed") void context.close();
       const duration = started ? Date.now() - started : 0;
       setElapsed(duration);
+      clearTimeout(replyTimer);
+      setWaiting(false);
       setStatus("Idle");
       setNotice(message);
       if (duration >= 30000 && account === currentKey()) {
@@ -235,6 +241,7 @@ export function useLiveVoice(active: boolean) {
         }));
       }
     }
+    let replyTimer: number | undefined;
     function refresh() {
       if (!ended && started)
         setStatus(muted ? "Muted" : queued.size ? "Speaking" : "Listening");
@@ -335,6 +342,18 @@ export function useLiveVoice(active: boolean) {
         content.modelTurn
       )
         lastActivity = Date.now();
+      if (
+        content.modelTurn ||
+        content.turnComplete ||
+        content.interrupted ||
+        content.outputTranscription?.text
+      ) {
+        clearTimeout(replyTimer);
+        setWaiting(false);
+      } else if (content.inputTranscription?.text) {
+        clearTimeout(replyTimer);
+        replyTimer = window.setTimeout(() => setWaiting(true), 420);
+      }
       append("You", content.inputTranscription?.text);
       append("Coach", content.outputTranscription?.text);
       if (!content.interrupted)
@@ -472,6 +491,7 @@ export function useLiveVoice(active: boolean) {
     sessionLanguage,
     session,
     report,
+    waiting,
     grading,
     gradeCall,
     gradeError,

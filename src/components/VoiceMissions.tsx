@@ -1,3 +1,4 @@
+import StufeOwl from "./StufeOwl";
 import TouchButton from "@/components/TouchButton";
 import SpotlightCard from "./SpotlightCard";
 import { Check, ArrowRight, X, CheckCircle2 } from "lucide-react";
@@ -37,11 +38,11 @@ function Phrase({ phrase }: { phrase: string }) {
     </div>
   );
 }
-export function MissionBrief({ mission }: { mission: VoiceMission }) {
+export function MissionBrief({ mission,avatar }: { mission: VoiceMission;avatar:boolean }) {
   const { checked, setChecked } = useVoiceSession();
   return (
     <div className="mission-brief">
-      <h2 lang="de">{mission.title}</h2>
+      <h2 lang="de" className="owl-heading">{avatar&&<StufeOwl/>}{mission.title}</h2>
       <p>{mission.settingEn}</p>
       <h3>Mission objectives</h3>
       {mission.objectives.map((goal, i) => {

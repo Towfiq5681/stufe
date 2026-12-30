@@ -1,6 +1,7 @@
 "use client";
 import ToolPanel from "./ToolPanel";
 import { SlidersHorizontal } from "lucide-react";
+import StufeOwl from "./StufeOwl";
 import TouchButton from "@/components/TouchButton";
 import "./voice-missions.css";
 import Disclosure from "./Disclosure";
@@ -33,8 +34,10 @@ const scenarios = [
 
 export default function LiveVoiceAssistant({
   visible = true,
+  drawer = false,
 }: {
   visible?: boolean;
+  drawer?: boolean;
 }) {
   const {
     level,
@@ -169,10 +172,12 @@ export default function LiveVoiceAssistant({
       {mission && idle && <MissionPicker />}
       <section className="panel">
         {mission ? (
-          <MissionBrief key={mission.id} mission={mission} />
+          <MissionBrief avatar={!drawer} key={mission.id} mission={mission} />
         ) : (
           <>
-            <h2>German voice coach</h2>
+            <h2 className="owl-heading">
+              {!drawer && <StufeOwl />}German voice coach
+            </h2>
             <p>{scenarios.find(([id]) => id === scenario)?.[2]}</p>
           </>
         )}

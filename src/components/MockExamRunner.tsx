@@ -1,4 +1,5 @@
 "use client";
+import {celebrate} from "@/lib/owl-events";
 import TouchButton from "@/components/TouchButton";
 import AnimatedNumber from "./AnimatedNumber";
 import { Switch } from "./SegmentedControl";
@@ -481,6 +482,7 @@ export default function MockExamRunner({
       passed: score >= 60,
       source: "mock",
     });
+    if(score>=60)celebrate();
     setResult(score);
     onRunning(false);
     if (active) top.current?.scrollIntoView({ block: "start" });

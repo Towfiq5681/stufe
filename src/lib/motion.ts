@@ -30,3 +30,5 @@ export const touchMotion = {
   transition: irisSpring,
   "data-touch": "",
 } as const;
+
+export const glassSpring = {...irisSpring,damping:28} as const;

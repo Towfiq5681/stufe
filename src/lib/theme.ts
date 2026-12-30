@@ -16,5 +16,12 @@ export const themeInit = `(() => {
 
 export function applyTheme(theme: Theme) {
   document.documentElement.dataset.theme = theme;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", colors[theme]);
+  const manifest = document.querySelector<HTMLLinkElement>(
+    'link[rel="manifest"]',
+  );
+  const path = theme === "dark" ? "/dark.webmanifest" : "/manifest.webmanifest";
+  if (manifest && manifest.getAttribute("href") !== path) manifest.href = path;
+  document
+    .querySelector('meta[name="theme-color"]')
+    ?.setAttribute("content", colors[theme]);
 }

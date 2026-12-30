@@ -1,17 +1,19 @@
 "use client";
 import TouchButton from "@/components/TouchButton";
 import dynamic from "next/dynamic";
-import { LayoutGroup } from "motion/react";
-import * as motion from "motion/react-m";
-import { snappySpring } from "@/lib/motion";
-const MistakeNotebook = dynamic(() => import("@/components/MistakeNotebook"));
+import AppleToggleBar, { GlassLens } from "@/components/AppleToggleBar";
+const MistakeNotebook = dynamic(() => import("@/components/MistakeNotebook"), {
+  loading: () => <p role="status">Loading…</p>,
+});
 import { useSearchParams } from "next/navigation";
 import { stages } from "@/lib/curriculum-plan";
 import { vocabThemes } from "@/types/srs";
 import { Suspense, useEffect, useRef, useState } from "react";
 
 import FlashcardSession from "@/components/FlashcardSession";
-const DeckManager = dynamic(() => import("@/components/DeckManager"));
+const DeckManager = dynamic(() => import("@/components/DeckManager"), {
+  loading: () => <p role="status">Loading…</p>,
+});
 const CsvImporter = dynamic(() => import("@/components/CsvImporter"));
 const CardEditor = dynamic(() => import("@/components/CardEditor"));
 import { useProgress } from "@/lib/use-progress";
@@ -98,58 +100,49 @@ function ReviewWorkspace({
       <header className="review-header">
         <h1>Review</h1>
       </header>
-      <LayoutGroup id="review">
-        <div className="practice-tabs" role="tablist" aria-label="Vocabulary">
-          {[
-            "Study queue",
-            "Deck manager",
-            "Mistakes (" +
-              progress.mistakes.filter((m) => !m.resolved).length +
-              ")",
-          ].map((title, i) => {
-            const selected = tab === i;
-            return (
-              <button
-                id={"review-tab-" + i}
-                key={i}
-                role="tab"
-                aria-selected={selected}
-                aria-controls={"review-pane-" + i}
-                tabIndex={selected ? 0 : -1}
-                onClick={(e) => {
-                  setTab(i);
-                  if (e.detail) e.currentTarget.blur();
-                }}
-                onKeyDown={(e) => {
-                  if (
-                    ["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)
-                  ) {
-                    e.preventDefault();
-                    const next =
-                      e.key === "Home"
-                        ? 0
-                        : e.key === "End"
-                          ? 2
-                          : (i + (e.key === "ArrowRight" ? 1 : 2)) % 3;
-                    setTab(next);
-                    document.getElementById("review-tab-" + next)?.focus();
-                  }
-                }}
-              >
-                {selected && (
-                  <motion.span
-                    aria-hidden
-                    className="sliding-indicator"
-                    layoutId="active"
-                    transition={snappySpring}
-                  />
-                )}
-                {title}
-              </button>
-            );
-          })}
-        </div>
-      </LayoutGroup>
+      <AppleToggleBar className="practice-tabs" tabs label="Vocabulary">
+        {[
+          "Study queue",
+          "Deck manager",
+          "Mistakes (" +
+            progress.mistakes.filter((m) => !m.resolved).length +
+            ")",
+        ].map((title, i) => {
+          const selected = tab === i;
+          return (
+            <button
+              id={"review-tab-" + i}
+              key={i}
+              role="tab"
+              aria-selected={selected}
+              aria-controls={"review-pane-" + i}
+              tabIndex={selected ? 0 : -1}
+              onClick={(e) => {
+                setTab(i);
+                if (e.detail) e.currentTarget.blur();
+              }}
+              onKeyDown={(e) => {
+                if (
+                  ["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)
+                ) {
+                  e.preventDefault();
+                  const next =
+                    e.key === "Home"
+                      ? 0
+                      : e.key === "End"
+                        ? 2
+                        : (i + (e.key === "ArrowRight" ? 1 : 2)) % 3;
+                  setTab(next);
+                  document.getElementById("review-tab-" + next)?.focus();
+                }
+              }}
+            >
+              {selected && <GlassLens />}
+              <span className="glass-content">{title}</span>
+            </button>
+          );
+        })}
+      </AppleToggleBar>
       {unsaved ? (
         <p role="alert">Changes could not be saved to browser storage.</p>
       ) : (

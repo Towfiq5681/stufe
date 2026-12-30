@@ -1,9 +1,7 @@
 "use client";
 import "./exams.css";
 import "./gym.css";
-import { LayoutGroup } from "motion/react";
-import * as motion from "motion/react-m";
-import { snappySpring } from "@/lib/motion";
+import AppleToggleBar, { GlassLens } from "@/components/AppleToggleBar";
 import { useSearchParams } from "next/navigation";
 import { stages } from "@/lib/curriculum-plan";
 import { examModules, type ExamModule } from "@/types/learning";
@@ -17,8 +15,11 @@ import LiveVoiceAssistant from "@/components/LiveVoiceAssistant";
 import AiTutor, { TutorSignIn } from "@/components/AiTutor";
 const ReadingListeningLab = dynamic(
   () => import("@/components/ReadingListeningLab"),
+  { loading: () => <p role="status">Loading…</p> },
 );
-const ExamSimulator = dynamic(() => import("@/components/ExamSimulator"));
+const ExamSimulator = dynamic(() => import("@/components/ExamSimulator"), {
+  loading: () => <p role="status">Loading…</p>,
+});
 
 const tabs = ["Grammar", "Read & Listen", "Output", "AI Tutor", "Exams"];
 export default function Practice() {
@@ -100,57 +101,43 @@ function PracticeTabs({ exam }: { exam?: ExamModule }) {
   return (
     <>
       <h1>Practice</h1>
-      <LayoutGroup id="practice">
-        <motion.div
-          layoutScroll
-          ref={tabList}
-          className="practice-tabs"
-          role="tablist"
-          aria-label="Practice modes"
-        >
-          {tabs.map((name, i) => (
-            <button
-              key={name}
-              role="tab"
-              id={"mode-" + i}
-              aria-controls={"pane-" + i}
-              aria-selected={i === tab}
-              tabIndex={i === tab ? 0 : -1}
-              onClick={() => setTab(i)}
-              onKeyDown={(e) => {
-                if (
-                  ["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)
-                ) {
-                  e.preventDefault();
-                  const next =
-                    e.key === "Home"
-                      ? 0
-                      : e.key === "End"
-                        ? tabs.length - 1
-                        : (i +
-                            tabs.length +
-                            (e.key === "ArrowRight" ? 1 : -1)) %
-                          tabs.length;
-                  setTab(next);
-                  document
-                    .getElementById("mode-" + next)
-                    ?.focus({ preventScroll: true });
-                }
-              }}
-            >
-              {tab === i && (
-                <motion.span
-                  aria-hidden
-                  className="sliding-indicator"
-                  layoutId="active"
-                  transition={snappySpring}
-                />
-              )}
-              {name}
-            </button>
-          ))}
-        </motion.div>
-      </LayoutGroup>
+      <AppleToggleBar
+        className="practice-tabs"
+        label="Practice modes"
+        tabs
+        barRef={tabList}
+      >
+        {tabs.map((name, i) => (
+          <button
+            key={name}
+            role="tab"
+            id={"mode-" + i}
+            aria-controls={"pane-" + i}
+            aria-selected={i === tab}
+            tabIndex={i === tab ? 0 : -1}
+            onClick={() => setTab(i)}
+            onKeyDown={(e) => {
+              if (["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) {
+                e.preventDefault();
+                const next =
+                  e.key === "Home"
+                    ? 0
+                    : e.key === "End"
+                      ? tabs.length - 1
+                      : (i + tabs.length + (e.key === "ArrowRight" ? 1 : -1)) %
+                        tabs.length;
+                setTab(next);
+                document
+                  .getElementById("mode-" + next)
+                  ?.focus({ preventScroll: true });
+              }
+            }}
+          >
+            {tab === i && <GlassLens />}
+            <span className="glass-content">{name}</span>
+          </button>
+        ))}
+      </AppleToggleBar>
       {unsaved && (
         <p role="alert">Storage unavailable. Changes will be lost on reload.</p>
       )}
