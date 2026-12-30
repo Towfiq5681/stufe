@@ -1,4 +1,5 @@
 ﻿"use client";
+import BackupControls from "./BackupControls";
 import StudyLinks from "./StudyLinks";
 import { examLink } from "@/data/lessons/pipeline";
 import { examResults } from "@/lib/exam-results";
@@ -34,6 +35,7 @@ import DailyChecklist from "@/components/DailyChecklist";
 import CefrTimeline from "@/components/CefrTimeline";
 
 export default function Today({ lessons }: { lessons: typeof course }) {
+  const [restored,setRestored] = useState(false);
   const [settings, setSettings] = useState(false);
   const { state, update, unsaved } = useProgress();
   if (!state)
@@ -88,7 +90,7 @@ export default function Today({ lessons }: { lessons: typeof course }) {
         <button
           className="settings flex gap-2 items-center absolute right-0"
           aria-label="Study settings"
-          onClick={() => setSettings(true)}
+          onClick={() => { setRestored(false); setSettings(true); }}
         >
           <SlidersHorizontal size={17} />
           <span>Study settings</span>
@@ -123,6 +125,7 @@ export default function Today({ lessons }: { lessons: typeof course }) {
           </p>
         )}
       </header>
+      {restored && <p className="sync-notice" role="status">Backup restored.<button onClick={()=>setRestored(false)}>Dismiss</button></p>}
       {unsaved && (
         <p role="alert">
           Storage is unavailable. Changes will only last until you reload.
@@ -265,6 +268,10 @@ export default function Today({ lessons }: { lessons: typeof course }) {
               <p className="mt-2 text-xs text-secondary">
                 Shared across all levels. Scheduled reviews are always included.
               </p>
+              <BackupControls progress={progress} restored={()=>{
+                setSettings(false);
+                setRestored(true);
+              }} />
               <div className="flex justify-end gap-5 mt-7">
                 <button type="reset">Cancel</button>
                 <button className="save">Save changes</button>

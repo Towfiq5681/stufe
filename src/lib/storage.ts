@@ -283,6 +283,8 @@ export function parse(json: string): {
     )
   )
     throw Error("Invalid exam attempts");
+  if (data.restoredAt !== undefined && (!validTimestamp(data.restoredAt) || !validTimestamp(data.updatedAt) || data.restoredAt > data.updatedAt))
+    throw Error("Invalid restore timestamp");
   if (data.updatedAt !== undefined && !validTimestamp(data.updatedAt))
     throw Error("Invalid progress timestamp");
   const { dailyDictationCounts = {}, shadowingCounts = {}, dailyListeningCounts = {}, completedPassageIds = [] } = data;
@@ -366,6 +368,7 @@ export function parse(json: string): {
       dailyDictationCounts,
       shadowingCounts,
       lastLessonId,
+      ...(data.restoredAt ? { restoredAt: data.restoredAt } : {}),
       updatedAt: data.updatedAt ?? epoch,
       grammarStats: {
         correct: grammarStats.correct,
@@ -433,12 +436,21 @@ export function loadProgress(today = localDate()): UserProgress {
   }
   return seed;
 }
-export function exportProgressJson() {
-  return JSON.stringify(loadProgress(), null, 2);
+export function exportProgressJson(progress = loadProgress()) {
+  return JSON.stringify(parse(JSON.stringify(progress)).progress, null, 2);
 }
 export function importProgressJson(json: string) {
   const { progress } = parse(json);
-  progress.updatedAt = new Date().toISOString();
+  const current = window.localStorage.getItem(key);
+  let previous = 0;
+  if (current) {
+    try {
+      previous = Date.parse(parse(current).progress.updatedAt);
+    } catch {
+      // A valid backup can replace a damaged cache.
+    }
+  }
+  progress.restoredAt = progress.updatedAt = new Date(Math.max(Date.now(), previous + 1)).toISOString();
   if (!saveProgress(progress)) throw Error("Could not save study data");
   window.dispatchEvent(new Event("study-import"));
   return progress;

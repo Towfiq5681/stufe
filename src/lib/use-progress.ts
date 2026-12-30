@@ -164,11 +164,13 @@ export function startProgress() {
       return;
     }
     // A delayed peer must not roll back the cache, even on reload.
-    if (incoming.updatedAt < current.updatedAt) {
+    const sameHistory = incoming.restoredAt === current.restoredAt;
+    if (sameHistory ? incoming.updatedAt < current.updatedAt :
+        (incoming.restoredAt ?? "") < (current.restoredAt ?? "")) {
       saveProgress(current);
       return;
     }
-    if (incoming.updatedAt === current.updatedAt) return;
+    if (sameHistory && incoming.updatedAt === current.updatedAt) return;
     const merged = mergeStudyHistory(incoming, current);
     if (merged !== incoming) {
       commit({ ...merged, updatedAt: nextStamp(incoming.updatedAt) });

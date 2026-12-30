@@ -23,6 +23,7 @@ export type ExamAttempt = {
 };
 export type GrammarStats = { attempted: number; correct: number };
 export type UserProgress = {
+  restoredAt?: string;
   completedMissionIds: string[];
   mistakes: MistakeEntry[];
   dailyDictationCounts: Record<string, number>;

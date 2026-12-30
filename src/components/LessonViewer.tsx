@@ -190,7 +190,7 @@ export default function LessonViewer({ lesson, nextId, passageTitle }: { passage
           {table && (
             <div className="lesson-table" tabIndex={0} role="region" aria-label={heading}>
               <table data-sounds={id==="a1-01"} className={table.stackOnMobile ? "wide-table stacked-model" : table.headers.length > 3 ? "wide-table" : undefined}>
-                <thead><tr>{table.headers.map(h => <th key={h} scope="col">{h}</th>)}</tr></thead>
+                <thead><tr>{table.headers.map((h, col) => <th key={h} scope="col">{id==="a1-01" && col===1 ? <span className="sound-heading">{h}<span>Audio</span></span> : h}</th>)}</tr></thead>
                 <tbody>{table.rows.map((row, i) => (
                   <tr key={i}>{row.map((cell, j) => (
                     <td key={j} data-heading={table.headers[j]}><CellContent cell={cell} /></td>

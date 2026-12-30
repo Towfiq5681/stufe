@@ -4,6 +4,23 @@ Stufe is an installable German learning PWA that takes you from your first words
 
 [**Live App**](https://stufe-b2.vercel.app) · [**Try A1.1 Alphabet**](https://stufe-b2.vercel.app/learn/a1-01)
 
+## Stufe v2.0
+
+A study session can start with a lesson, move into a spoken roleplay, and finish with a short review of the mistakes you just made.
+
+- **[Fehlerbuch](https://stufe-b2.vercel.app/review?tab=mistakes)** collects missed words, case endings, verb forms, and sentence patterns. Smart Fix drills up to ten active mistakes at a time. Optional adaptive coaching brings weak spots into tutor replies and live conversations.
+- **[Diktat](https://stufe-b2.vercel.app/practice?tab=read-listen&mode=dictation)** compares your answer word by word across 40 listening traps. **[Shadowing](https://stufe-b2.vercel.app/practice?tab=read-listen&mode=shadowing)** pairs 24 reference lines with local recordings for side-by-side playback.
+- **[Voice missions](https://stufe-b2.vercel.app/practice?tab=tutor)** cover 12 real-life situations, from ordering in a bakery to handling a project delay. AI post-call scorecards track three objectives, suggest natural expressions, and let you save corrections to Fehlerbuch.
+- **[Fortschritt](https://stufe-b2.vercel.app/roadmap)** shows a 90-day cobalt activity heatmap and six skill bars under Analytics. The weighted B2 readiness score suggests what to study next. It measures practice progress, not the probability of passing.
+- **Offline study** uses a versioned service worker to cache all five core routes and visited lessons. Open the app online first. Progress stays local while disconnected and syncs on reconnect for signed-in users. Authentication and AI features need a connection.
+- **Interaction design** extends the original CSS-only approach described below with `motion/react` springs for shared indicators, moving sentence chips, and the voice drawer. Reduced-motion preferences are respected.
+
+### Backups and Anki
+
+In **Today → Study settings**, export a dated JSON backup of saved study progress. This includes drafts, custom cards, review schedules, Fehlerbuch, lessons, missions, exams, and daily logs. Keep the file private. Restore validates the file before asking for confirmation. Confirming replaces current progress, including synced history when signed in. Export the current state first if you want to keep it.
+
+In **Review → Deck manager**, filter by level, theme, or search before selecting **Export Anki (.tsv)**. Select **Custom & AI cards** for only your own cards. The UTF-8 export includes all matches across pages. In Anki, choose Tab as the separator and map the three columns to Front, Back, and Tags. The file has no header row. Use JSON to retain Stufe scheduling history.
+
 ## Core capabilities
 
 | Workspace | What you can do |

@@ -36,6 +36,9 @@ export function sameProgress(a: UserProgress, b: UserProgress) {
 // A newer whole-row timestamp can reflect an unrelated task. Compare each
 // prompt separately. An intentional clear has its own timestamp and empty text.
 export function mergeStudyHistory(base: UserProgress, other: UserProgress) {
+  // A restore starts a new history. Never union discarded entries back into it.
+  if (base.restoredAt !== other.restoredAt)
+    return (base.restoredAt ?? epoch) > (other.restoredAt ?? epoch) ? base : other;
   const drafts = { ...base.outputDrafts };
   const mistakes=mergeMistakes(base.mistakes,other.mistakes);
   let changed = mistakes!==base.mistakes;
@@ -119,7 +122,9 @@ export async function reconcile(
     const remote = parse(JSON.stringify(data.payload)).progress;
     remote.updatedAt = new Date(data.updated_at).toISOString();
 
-    const remoteWins = !hasHistory(local) || remote.updatedAt > local.updatedAt;
+    const remoteWins = local.restoredAt !== remote.restoredAt
+      ? (remote.restoredAt ?? epoch) > (local.restoredAt ?? epoch)
+      : !hasHistory(local) || remote.updatedAt > local.updatedAt;
     if (sameProgress(local, remote))
       return { progress: remoteWins ? remote : local, notice };
     if (hasHistory(local) && hasHistory(remote)) {

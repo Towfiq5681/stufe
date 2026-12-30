@@ -75,7 +75,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             <div className="min-w-0">
               {userEmail ? (
                 <>
-                  <div className="truncate">{userEmail}</div>
+                  <div className="truncate" title={userEmail}>{userEmail}</div>
                   <div className="flex items-center gap-2 text-xs mt-1">
                     <span className="sync-dot" data-sync={syncState} />
                     {syncLabels[syncState]}

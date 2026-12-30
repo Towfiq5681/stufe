@@ -3317,3 +3317,55 @@ dialog { overscroll-behavior: contain; }
   aside:has(.offline-status) { flex-wrap: wrap; }
   .offline-status { order: 10; flex-basis: 100%; justify-content: center; }
 }
+
+/* Portability actions share the same compact touch target in both themes. */
+.backup-tools {
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 16px;
+  margin-top: 20px;
+}
+.backup-tools h3 { font-size: 15px; font-weight: 700; }
+.backup-tools p { font-size: 13px; color: var(--ink-secondary); margin-top: 6px; }
+.backup-tools [role=alert] { color: var(--alert-text); }
+.backup-tools input[hidden] { display: none; }
+.backup-tools > div, .deck-heading {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+}
+.backup-tools > div { margin-top: 12px; }
+.deck-heading { margin-bottom: 16px; }
+.deck .deck-heading h2 { margin: 0; }
+.backup-tools button, .anki-download {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 650;
+  background: var(--accent-faint);
+  color: var(--accent-primary);
+  border: 1px solid var(--accent-border);
+  border-radius: 10px;
+  padding: 8px 12px;
+  min-height: 42px;
+}
+.backup-tools button { flex: 1 1 auto; }
+@media (hover:hover) {
+  .backup-tools button:enabled:hover, .anki-download:enabled:hover { background: var(--accent-soft); }
+}
+.sound-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.sound-heading > span { color: var(--ink-secondary); font-weight: 600; font-size: 12px; }
+.account-link, .account-page .panel { min-width: 0; }
+.diff-words span, .gym-bank button, .gym-slot button, .fix-pair > *, .term h2 {
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  min-width: 0;
+}

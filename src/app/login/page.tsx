@@ -55,7 +55,7 @@ export default function Login() {
           <p role="status">Checking session…</p>
         ) : userEmail ? (
           <>
-            <p className="break-all">{userEmail}</p>
+            <p className="truncate" title={userEmail}>{userEmail}</p>
             <div className="local-note" role="status">
               <span className="sync-dot" data-sync={syncState} />
               {syncLabels[syncState]}

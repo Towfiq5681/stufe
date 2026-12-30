@@ -2,7 +2,8 @@
 import { Levels } from "./SegmentedControl";
 import { useState } from "react";
 import VocabThemeFilter, { matchesTheme } from "./VocabThemeFilter";
-import { Search, Pencil, Trash2 } from "lucide-react";
+import { exportAnki } from "@/lib/export-import";
+import { Download, Search, Pencil, Trash2 } from "lucide-react";
 import type { LevelFilter, ThemeFilter, VocabCard } from "@/types/srs";
 import { isNewCard } from "@/lib/srs";
 import { vocabSeed } from "@/data/vocab-seed";
@@ -96,12 +97,17 @@ export default function DeckManager({
         />
       </div>
       <section className="panel deck">
+        <div className="deck-heading">
         <h2>
           Vocabulary{" "}
           <span aria-live="polite" className="num">
             {cards.length.toLocaleString("en-US")}
           </span>
         </h2>
+        <button type="button" className="anki-download" disabled={!cards.length} onClick={()=>exportAnki(cards)}>
+          <Download size={16} aria-hidden/>Export Anki (.tsv)
+        </button>
+        </div>
         {!cards.length && (
           <p className="text-secondary mt-4">
             No matching cards. Try another word, level or theme.
