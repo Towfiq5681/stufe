@@ -1,4 +1,6 @@
 "use client";
+import ToolPanel from "./ToolPanel";
+import { SlidersHorizontal } from "lucide-react";
 import TouchButton from "@/components/TouchButton";
 import "./voice-missions.css";
 import Disclosure from "./Disclosure";
@@ -109,52 +111,60 @@ export default function LiveVoiceAssistant({
   }, [transcript, visible]);
   return (
     <div className="live-voice">
-      <Switch
-        label="Voice practice"
-        items={["Free talk", "Missions (12)"] as const}
-        value={missions ? "Missions (12)" : "Free talk"}
-        disabled={!idle}
-        change={(v) => setMissions(v === "Missions (12)")}
-      />
-      {signedIn && <ReplyLanguageToggle live />}
-      <div className="voice-options">
-        <div className="filters" role="group" aria-label="Live voice level">
-          {(["A1", "A2", "B1", "B2"] as const).map((l) => (
-            <button
-              key={l}
-              disabled={!idle}
-              aria-pressed={level === l}
-              onClick={() => {
-                setLevel(l);
-                if (scenario === "debate" && l !== "B2")
-                  setScenario("conversation");
-              }}
-            >
-              {l}
-            </button>
-          ))}
-        </div>
-        {!missions && (
-          <div
-            className="filters"
-            role="group"
-            aria-label="Live voice scenario"
-          >
-            {scenarios.map(([id, label]) => (
-              <button
-                key={id}
-                disabled={!idle}
-                aria-pressed={scenario === id}
-                onClick={() => {
-                  setScenario(id);
-                  if (id === "debate") setLevel("B2");
-                }}
+      <div className="voice-toolbar">
+        <Switch
+          label="Voice practice"
+          items={["Free talk", "Missions (12)"] as const}
+          value={missions ? "Missions (12)" : "Free talk"}
+          disabled={!idle}
+          change={(v) => setMissions(v === "Missions (12)")}
+        />
+        <ToolPanel
+          title="Voice options"
+          label="Voice options"
+          icon={<SlidersHorizontal size={16} />}
+        >
+          {signedIn && <ReplyLanguageToggle live />}
+          <div className="voice-options">
+            <div className="filters" role="group" aria-label="Live voice level">
+              {(["A1", "A2", "B1", "B2"] as const).map((l) => (
+                <button
+                  key={l}
+                  disabled={!idle}
+                  aria-pressed={level === l}
+                  onClick={() => {
+                    setLevel(l);
+                    if (scenario === "debate" && l !== "B2")
+                      setScenario("conversation");
+                  }}
+                >
+                  {l}
+                </button>
+              ))}
+            </div>
+            {!missions && (
+              <div
+                className="filters"
+                role="group"
+                aria-label="Live voice scenario"
               >
-                {label}
-              </button>
-            ))}
+                {scenarios.map(([id, label]) => (
+                  <button
+                    key={id}
+                    disabled={!idle}
+                    aria-pressed={scenario === id}
+                    onClick={() => {
+                      setScenario(id);
+                      if (id === "debate") setLevel("B2");
+                    }}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
-        )}
+        </ToolPanel>
       </div>
       {mission && idle && <MissionPicker />}
       <section className="panel">

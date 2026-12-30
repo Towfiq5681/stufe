@@ -1,11 +1,12 @@
 "use client";
 
+import ToolPanel from "./ToolPanel";
 import TouchButton from "@/components/TouchButton";
 import DictationLab from "./DictationLab";
 import ShadowingLab from "./ShadowingLab";
 import Reveal from "./Reveal";
 import Disclosure from "./Disclosure";
-import { Levels, Switch } from "./SegmentedControl";
+import { LevelSelect, Switch } from "./SegmentedControl";
 import { useEffect, useRef, useState } from "react";
 import { StudyLink as Link } from "./OfflineSupport";
 import {
@@ -16,7 +17,6 @@ import {
   RotateCcw,
   Plus,
   BookOpen,
-  Sparkles,
 } from "lucide-react";
 import { passages } from "@/data/reading-listening";
 import { vocabSeed } from "@/data/vocab-seed";
@@ -47,7 +47,7 @@ export default function ReadingListeningLab({
 }: Props & { initialMode: keyof typeof modes }) {
   const [mode, setMode] = useState(initialMode);
   return (
-    <>
+    <div className="tool-layout">
       <div className="listen-modes">
         <Switch
           label="Listening mode"
@@ -66,11 +66,12 @@ export default function ReadingListeningLab({
       {mode === "shadowing" && (
         <ShadowingLab active={props.active} initialLevel={props.initialLevel} />
       )}
-    </>
+    </div>
   );
 }
 function PassageLab({ active, initialLevel, passageId }: Props) {
   const { state, userEmail } = useProgress();
+  const generator = useRef<HTMLDialogElement>(null);
   const [extra, setExtra] = useState<Passage[]>([]);
   const [current, select] = useState(
     () =>
@@ -100,6 +101,7 @@ function PassageLab({ active, initialLevel, passageId }: Props) {
       });
       setExtra((prev) => [p, ...prev]);
       select(p);
+      generator.current?.close();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Please try again.");
     } finally {
@@ -109,14 +111,13 @@ function PassageLab({ active, initialLevel, passageId }: Props) {
   return (
     <div className="studio">
       <div className="studio-row">
-        <h2>Lesen &amp; Hören</h2>
         <span className="num">
           {passages.filter((p) => done.includes(p.id)).length} /{" "}
           {passages.length} complete
         </span>
       </div>
       <div className="studio-picker">
-        <Levels
+        <LevelSelect
           label="Passage level"
           value={showAll ? "All" : current.level}
           change={(l) => {
@@ -126,24 +127,8 @@ function PassageLab({ active, initialLevel, passageId }: Props) {
             setLevel(l);
           }}
         />
-        <select
-          aria-label="Passage"
-          value={current.id}
-          onChange={(e) => select(list.find((p) => p.id === e.target.value)!)}
-        >
-          {list.map((p, i) => (
-            <option key={p.id} value={p.id}>
-              {done.includes(p.id) ? "✓ " : ""}
-              {i + 1}. {showAll && p.level + " · "}
-              {p.title}
-            </option>
-          ))}
-        </select>
       </div>
-      <details className="studio-generator">
-        <summary>
-          <Sparkles size={16} /> Generate new passage (AI)
-        </summary>
+      <ToolPanel title="Generate a passage" dialog={generator}>
         {userEmail ? (
           <form
             onSubmit={(e) => {
@@ -171,7 +156,10 @@ function PassageLab({ active, initialLevel, passageId }: Props) {
               disabled={busy}
               onChange={(e) => setTopic(e.target.value)}
             />
-            <TouchButton className="save" disabled={busy || topic.trim().length < 2}>
+            <TouchButton
+              className="save"
+              disabled={busy || topic.trim().length < 2}
+            >
               {busy ? "Generating…" : "Generate"}
             </TouchButton>
           </form>
@@ -185,9 +173,24 @@ function PassageLab({ active, initialLevel, passageId }: Props) {
             are saved.
           </small>
         )}
-      </details>
+      </ToolPanel>
       <Study
         key={current.id}
+        picker={
+          <select
+            aria-label="Passage"
+            value={current.id}
+            onChange={(e) => select(list.find((p) => p.id === e.target.value)!)}
+          >
+            {list.map((p, i) => (
+              <option key={p.id} value={p.id}>
+                {done.includes(p.id) ? "✓ " : ""}
+                {i + 1}. {showAll && p.level + " · "}
+                {p.title}
+              </option>
+            ))}
+          </select>
+        }
         passage={current}
         active={active}
         next={() => select(all[(all.indexOf(current) + 1) % all.length])}
@@ -335,10 +338,12 @@ function Player({ passage, active }: { passage: Passage; active: boolean }) {
 }
 
 function Study({
+  picker,
   passage: p,
   active,
   next,
 }: {
+  picker: React.ReactNode;
   passage: Passage;
   active: boolean;
   next: () => void;
@@ -388,8 +393,9 @@ function Study({
           </span>
           <span className="num">{p.estimatedMinutes} min</span>
         </div>
-        <h2 lang="de" ref={title}>
-          {p.title}
+        <h2 lang="de" className="passage-title" ref={title}>
+          <span>{p.title} ▾</span>
+          {picker}
         </h2>
         <Player passage={p} active={active} />
         <div className="studio-row studio-tools">

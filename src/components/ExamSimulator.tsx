@@ -132,7 +132,11 @@ function ModuleClock({ name }: { name: ExamModule }) {
         {timeLabel(prep ? left - 900000 : left)}
       </div>
       <div className="flex gap-3">
-        <TouchButton className="save" disabled={!left} onClick={() => change(false)}>
+        <TouchButton
+          className="save"
+          disabled={!left}
+          onClick={() => change(false)}
+        >
           {running ? <Pause size={16} /> : <Play size={16} />}
           {running ? "Pause" : left < total ? "Resume" : "Start"}
         </TouchButton>
@@ -253,6 +257,9 @@ export default function ExamSimulator({
       <div className="exam-tools">
         <Switch
           label="Exam format"
+          caption={(item) =>
+            item === "Interactive mock" ? "Mock exam" : "PDF timer & log"
+          }
           items={["Interactive mock", "Official PDF timer & logger"]}
           value={manual ? "Official PDF timer & logger" : "Interactive mock"}
           disabled={running}
@@ -263,20 +270,22 @@ export default function ExamSimulator({
           }}
         />
         {!manual && (
-          <Switch<CEFRLevel>
-            label="Exam level"
-            items={["A1", "A2", "B1", "B2"]}
+          <select
+            className="compact-level"
+            aria-label="Exam level"
             value={level}
             disabled={running}
-            change={setLevel}
-          />
+            onChange={(e) => setLevel(e.target.value as CEFRLevel)}
+          >
+            {["A1", "A2", "B1", "B2"].map((l) => (
+              <option key={l}>{l}</option>
+            ))}
+          </select>
         )}
       </div>
       <div className="mock-header">
         <div>
-          <h2>
-            {mock.title} · {manual ? "PDF practice" : "Practice mock"}
-          </h2>
+          <h2>{mock.title}</h2>
           <p>
             Each module needs <span className="num">60/100</span>. The latest
             dated score counts.
@@ -291,7 +300,8 @@ export default function ExamSimulator({
         {results.map(({ module, score }) => {
           const Icon = icons[module];
           return (
-            <SpotlightCard as="button"
+            <SpotlightCard
+              as="button"
               key={module}
               aria-pressed={name === module}
               disabled={running}
@@ -302,12 +312,11 @@ export default function ExamSimulator({
                 {module}
               </strong>
               <span className="num">
-                {module === "Sprechen" && level === "B2"
+                {(module === "Sprechen" && level === "B2"
                   ? "15 + 15"
                   : manual
                     ? specs[module].minutes
-                    : mock.minutes[module]}{" "}
-                min
+                    : mock.minutes[module]) + " min"}
               </span>
               <span
                 className="module-score"
@@ -315,7 +324,11 @@ export default function ExamSimulator({
                   score === undefined ? "empty" : score >= 60 ? "pass" : "fail"
                 }
               >
-                {score !== undefined && <b className="num"><AnimatedNumber value={score} /> </b>}
+                {score !== undefined && (
+                  <b className="num">
+                    <AnimatedNumber value={score} />{" "}
+                  </b>
+                )}
                 {score === undefined
                   ? "No score"
                   : score >= 60

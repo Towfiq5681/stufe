@@ -1,4 +1,6 @@
 "use client";
+import { SlidersHorizontal } from "lucide-react";
+import { newCardLimits } from "@/types/learning";
 import TouchButton from "@/components/TouchButton";
 import { capture } from "@/lib/mistakes";
 import { AnimatePresence, useIsPresent, useReducedMotion } from "motion/react";
@@ -11,7 +13,7 @@ import {
   useTransform,
   useDragControls,
 } from "motion/react";
-import { Levels } from "./SegmentedControl";
+import { LevelSelect } from "./SegmentedControl";
 import { useEffectEvent, useEffect, useState, useRef } from "react";
 import VocabThemeFilter, { matchesTheme } from "./VocabThemeFilter";
 import { CheckCircle2 } from "lucide-react";
@@ -186,7 +188,7 @@ export default function FlashcardSession({
       e.metaKey ||
       e.ctrlKey ||
       !active ||
-      document.querySelector("dialog[open]") ||
+      document.querySelector("dialog[open], #queue-options:popover-open") ||
       (e.target instanceof HTMLElement &&
         e.target.closest("input,textarea,select,[contenteditable]"))
     )
@@ -215,8 +217,8 @@ export default function FlashcardSession({
   if (!progress) return <p role="status">Loading review…</p>;
   return (
     <>
-      <div className="review-tools">
-        <Levels
+      <div className="queue-bar">
+        <LevelSelect
           label="CEFR level"
           value={filter}
           change={(level) => {
@@ -238,12 +240,57 @@ export default function FlashcardSession({
           <span>
             <b>{due.length + retryCards.length}</b> due
           </span>
-          <span>
-            <b>{mastered}</b> mastered
-          </span>
+          <i>·</i>
           <span>
             <b>{reviewed}</b> today
           </span>
+        </div>
+        <button
+          className="tool-trigger"
+          aria-label="Options"
+          title="Options"
+          popoverTarget="queue-options"
+        >
+          <SlidersHorizontal size={16} />
+          <span>Options</span>
+        </button>
+        <div id="queue-options" className="queue-options panel" popover="auto">
+          <label className="flex gap-2 items-center cursor-pointer">
+            <input
+              type="checkbox"
+              checked={test}
+              onChange={(e) => {
+                setTest(e.target.checked);
+              }}
+            />
+            Test gender
+          </label>
+          <label>
+            Daily new cap{" "}
+            <select
+              value={progress.newCardsPerDay}
+              onChange={(event) => {
+                const limit = newCardLimits.find(
+                  (n) => n === Number(event.target.value),
+                );
+                if (limit) update((p) => ({ ...p, newCardsPerDay: limit }));
+              }}
+            >
+              {newCardLimits.map((n) => (
+                <option key={n}>{n}</option>
+              ))}
+            </select>
+          </label>
+          <p>{mastered} mastered</p>
+          <TouchButton
+            className="save"
+            onClick={(e) => {
+              e.currentTarget.closest<HTMLElement>("[popover]")?.hidePopover();
+              open();
+            }}
+          >
+            + Add card
+          </TouchButton>
         </div>
       </div>
 
@@ -262,16 +309,6 @@ export default function FlashcardSession({
                     {names[card.partOfSpeech]}
                     {!due.length && (ahead.length ? " · Ahead" : " · Retry")}
                   </div>
-                  <label className="flex gap-2 items-center cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={test}
-                      onChange={(e) => {
-                        setTest(e.target.checked);
-                      }}
-                    />
-                    Test gender
-                  </label>
                 </div>
                 <FlipCard rate={rate} back={back} flip={flip}>
                   {[false, true].map((answerSide) => (

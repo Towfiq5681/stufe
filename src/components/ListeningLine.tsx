@@ -7,7 +7,7 @@ import {
   type ReactNode,
 } from "react";
 import { Play, RotateCcw } from "lucide-react";
-import { Levels, Switch } from "./SegmentedControl";
+import { LevelSelect, Switch } from "./SegmentedControl";
 import { speakReply } from "@/lib/speech";
 import type { LevelFilter } from "@/types/srs";
 import type { CEFRLevel } from "@/types/learning";
@@ -29,7 +29,7 @@ export function ListeningLine<T extends { id: string; level: CEFRLevel }>({
   return (
     <section className="listening-line">
       <div className="line-row">
-        <Levels
+        <LevelSelect
           label="Exercise level"
           value={level}
           change={(l) => {

@@ -20,13 +20,7 @@ const ReadingListeningLab = dynamic(
 );
 const ExamSimulator = dynamic(() => import("@/components/ExamSimulator"));
 
-const tabs = [
-  "Grammar drills",
-  "Output lab",
-  "AI tutor",
-  "Exams",
-  "Read & Listen",
-];
+const tabs = ["Grammar", "Read & Listen", "Output", "AI Tutor", "Exams"];
 export default function Practice() {
   return (
     <Suspense fallback={<h1>Practice</h1>}>
@@ -47,15 +41,15 @@ function PracticeTabs({ exam }: { exam?: ExamModule }) {
   const level = stages.find((s) => s.level === params.get("level"))?.level;
   const mode = params.get("mode");
   const initialTab = exam
-    ? 3
+    ? 4
     : requested === "output"
-      ? 1
+      ? 2
       : requested === "tutor"
-        ? 2
+        ? 3
         : requested === "exams"
-          ? 3
+          ? 4
           : requested === "read-listen"
-            ? 4
+            ? 1
             : 0;
   const [live, setLive] = useState(true);
   // Mount heavy tools on first use, then retain their timers and answers.
@@ -184,11 +178,19 @@ function PracticeTabs({ exam }: { exam?: ExamModule }) {
             aria-labelledby="mode-1"
             hidden={tab !== 1}
           >
-            <OutputLab
-              initialLevel={initialTab === 1 ? level : undefined}
-              initialMode={mode === "speaking" ? "speaking" : "writing"}
-              active={tab === 1}
-            />
+            {visited.includes(1) && (
+              <ReadingListeningLab
+                initialMode={
+                  mode === "dictation" || mode === "shadowing"
+                    ? mode
+                    : "passages"
+                }
+                initialLevel={initialTab === 1 ? level : undefined}
+                passageId={params.get("passage")}
+                active={tab === 1}
+                key={userEmail ?? "guest"}
+              />
+            )}
           </div>
           <div
             role="tabpanel"
@@ -196,28 +198,11 @@ function PracticeTabs({ exam }: { exam?: ExamModule }) {
             aria-labelledby="mode-2"
             hidden={tab !== 2}
           >
-            <div
-              className="filters tutor-switch"
-              role="group"
-              aria-label="Tutor mode"
-            >
-              <button aria-pressed={live} onClick={() => setLive(true)}>
-                Live voice
-              </button>
-              <button aria-pressed={!live} onClick={() => setLive(false)}>
-                Text chat
-              </button>
-            </div>
-            <div hidden={!live}>
-              <LiveVoiceAssistant visible={tab === 2 && live} />
-            </div>
-            <div hidden={live}>
-              {userEmail ? (
-                <AiTutor active={tab === 2 && !live} key={userEmail} />
-              ) : (
-                <TutorSignIn />
-              )}
-            </div>
+            <OutputLab
+              initialLevel={initialTab === 2 ? level : undefined}
+              initialMode={mode === "speaking" ? "speaking" : "writing"}
+              active={tab === 2}
+            />
           </div>
           <div
             role="tabpanel"
@@ -225,12 +210,38 @@ function PracticeTabs({ exam }: { exam?: ExamModule }) {
             aria-labelledby="mode-3"
             hidden={tab !== 3}
           >
-            {visited.includes(3) && (
+            <select
+              className="tutor-picker"
+              aria-label="Tutor mode"
+              value={live ? "voice" : "text"}
+              onChange={(e) => setLive(e.target.value === "voice")}
+            >
+              <option value="voice">Voice</option>
+              <option value="text">Text chat</option>
+            </select>
+            <div hidden={!live}>
+              <LiveVoiceAssistant visible={tab === 3 && live} />
+            </div>
+            <div hidden={live}>
+              {userEmail ? (
+                <AiTutor active={tab === 3 && !live} key={userEmail} />
+              ) : (
+                <TutorSignIn />
+              )}
+            </div>
+          </div>
+          <div
+            role="tabpanel"
+            id="pane-4"
+            aria-labelledby="mode-4"
+            hidden={tab !== 4}
+          >
+            {visited.includes(4) && (
               <ExamSimulator
                 key={userEmail ?? "guest"}
-                active={tab === 3}
+                active={tab === 4}
                 initialModule={exam}
-                initialLevel={initialTab === 3 ? level : undefined}
+                initialLevel={initialTab === 4 ? level : undefined}
                 today={state.today}
                 attempts={state.progress.examAttempts}
                 remove={(id) =>
@@ -245,26 +256,6 @@ function PracticeTabs({ exam }: { exam?: ExamModule }) {
                     examAttempts: [...p.examAttempts, attempt],
                   }))
                 }
-              />
-            )}
-          </div>
-          <div
-            role="tabpanel"
-            id="pane-4"
-            aria-labelledby="mode-4"
-            hidden={tab !== 4}
-          >
-            {visited.includes(4) && (
-              <ReadingListeningLab
-                initialMode={
-                  mode === "dictation" || mode === "shadowing"
-                    ? mode
-                    : "passages"
-                }
-                initialLevel={initialTab === 4 ? level : undefined}
-                passageId={params.get("passage")}
-                active={tab === 4}
-                key={userEmail ?? "guest"}
               />
             )}
           </div>

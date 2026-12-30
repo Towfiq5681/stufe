@@ -10,7 +10,7 @@ import GrammarDrill from "./GrammarDrill";
 import SentenceBuilder from "./SentenceBuilder";
 import VerbTrainer from "./VerbTrainer";
 
-const modes = ["Cloze & MC", "Sentence builder", "Verb trainer"] as const;
+const modes = ["Cloze", "Sentence", "Verbs"] as const;
 export default function GrammarDrills({
   active,
   initialLevel,
@@ -42,7 +42,7 @@ export default function GrammarDrills({
     }));
   }
   return (
-    <div className="gym">
+    <div className="gym tool-layout">
       <Switch
         label="Grammar mode"
         items={modes}

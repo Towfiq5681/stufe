@@ -74,17 +74,13 @@ export default function CourseIndex({ lessons }: { lessons: typeof course }) {
               <li key={l.id}>
                 <Link href={"/learn/" + l.id} className="panel course-row" data-next={upNext === l}>
                   <span className="course-number num">{l.level}.{l.order}</span>
-                  <div>
+                  <div title={l.subtitle}>
                     <h3>{l.title}</h3>
-                    <p>{l.subtitle}</p>
-                  </div>
-                  <span className="course-meta">
-                    {upNext === l && <span className="next-badge">Up next</span>}
                     <span className="course-time num"><Clock3 size={14} />{l.estimatedMinutes} min</span>
-                  </span>
+                  </div>
                   <span className="course-action">
                     {complete && <CircleCheck size={17} aria-label="Completed" />}
-                    {complete ? "Review" : resume ? "Resume" : "Start"}
+                    {complete ? "Review" : resume ? "Resume" : upNext===l ? "Up next" : "Start"}
                     {!complete && <ArrowRight size={16} />}
                   </span>
                 </Link>

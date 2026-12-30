@@ -1,4 +1,6 @@
 "use client";
+import ToolPanel from "./ToolPanel";
+import { SlidersHorizontal } from "lucide-react";
 import TouchButton from "@/components/TouchButton";
 import { useState, useRef, useEffect } from "react";
 import { StudyLink as Link } from "./OfflineSupport";
@@ -37,39 +39,50 @@ export default function AiTutor({ active }: { active: boolean }) {
   const [session, setSession] = useState(0);
   return (
     <div className="ai-tutor">
-      <ReplyLanguageToggle />
-      <div className="review-tools">
-        <div className="filters" role="group" aria-label="Tutor level">
-          {(["A1", "A2", "B1", "B2"] as const).map((l) => (
-            <button
-              key={l}
-              aria-pressed={level === l}
-              onClick={() => {
-                setLevel(l);
-                if (l !== "B2" && scenario === "debate")
-                  setScenario("conversation");
+      <div className="chat-toolbar">
+        <ToolPanel
+          title="Tutor options"
+          label="Tutor options"
+          icon={<SlidersHorizontal size={16} />}
+        >
+          <ReplyLanguageToggle />
+          <div className="review-tools">
+            <div className="filters" role="group" aria-label="Tutor level">
+              {(["A1", "A2", "B1", "B2"] as const).map((l) => (
+                <button
+                  key={l}
+                  aria-pressed={level === l}
+                  onClick={() => {
+                    setLevel(l);
+                    if (l !== "B2" && scenario === "debate")
+                      setScenario("conversation");
+                  }}
+                >
+                  {l}
+                </button>
+              ))}
+            </div>
+            <select
+              aria-label="Scenario"
+              value={scenario}
+              onChange={(e) => {
+                const s = e.target.value as Chat["scenario"];
+                setScenario(s);
+                if (s === "debate") setLevel("B2");
               }}
             >
-              {l}
-            </button>
-          ))}
-        </div>
-        <select
-          aria-label="Scenario"
-          value={scenario}
-          onChange={(e) => {
-            const s = e.target.value as Chat["scenario"];
-            setScenario(s);
-            if (s === "debate") setLevel("B2");
-          }}
+              {Object.entries(modes).map(([id, [title]]) => (
+                <option key={id} value={id}>
+                  {title}
+                </option>
+              ))}
+            </select>
+          </div>
+        </ToolPanel>
+        <TouchButton
+          className="ai-reset"
+          onClick={() => setSession((s) => s + 1)}
         >
-          {Object.entries(modes).map(([id, [title]]) => (
-            <option key={id} value={id}>
-              {title}
-            </option>
-          ))}
-        </select>
-        <TouchButton className="ai-reset" onClick={() => setSession((s) => s + 1)}>
           <RotateCcw size={15} /> New session
         </TouchButton>
       </div>

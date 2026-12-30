@@ -67,3 +67,26 @@ export function Levels({
     />
   );
 }
+
+export function LevelSelect({
+  label = "Level",
+  disabled,
+  value,
+  change,
+}: Parameters<typeof Levels>[0]) {
+  return (
+    <select
+      aria-label={label}
+      className="compact-level"
+      disabled={disabled}
+      value={value}
+      onChange={(e) => change(e.target.value as LevelFilter)}
+    >
+      {["All", "A1", "A2", "B1", "B2"].map((l) => (
+        <option key={l} value={l}>
+          {l}
+        </option>
+      ))}
+    </select>
+  );
+}

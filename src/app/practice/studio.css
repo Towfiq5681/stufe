@@ -219,20 +219,9 @@
     padding: 10px 2px;
   }
 }
-@media (min-width: 640px) and (max-width: 960px) {
-  .practice-tabs[aria-label="Practice modes"] {
-    display: grid;
-    gap: 0 4px;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
-  .practice-tabs[aria-label="Practice modes"] button {
-    grid-column: span 2;
-    padding: 10px 1px;
-    font-size: 13px;
-  }
-  .practice-tabs[aria-label="Practice modes"] button:nth-last-child(-n + 2) {
-    grid-column: span 3;
-  }
+@media (max-width:960px) {
+  .practice-tabs[aria-label="Practice modes"] {display:flex;justify-content:space-between;gap:8px;flex-wrap:nowrap;padding-inline:1px}
+  .practice-tabs[aria-label="Practice modes"] button {font-size:clamp(12px,2vw,14px);padding-inline:0}
 }
 @media (max-width: 700px), (min-width: 768px) and (max-width: 1000px) {
   .studio-player {

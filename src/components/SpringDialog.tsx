@@ -55,8 +55,8 @@ export default function SpringDialog({
 
   const rest = drawer
     ? { y: sheet ? window.innerHeight : 10, scale: sheet ? 1 : 0.98 }
-    : { height: 0 };
-  const shown = drawer ? { y: 0, scale: 1 } : { height: "auto" };
+    : { y: 6, scale: 0.99 };
+  const shown = { y: 0, scale: 1 };
   return (
     <motion.dialog
       ref={ref}

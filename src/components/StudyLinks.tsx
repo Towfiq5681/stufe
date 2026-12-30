@@ -27,7 +27,7 @@ export default function StudyLinks({
       <SpotlightCard as="link" href={links.review} title={pipeline[id].vocabTheme}>
         <Layers size={16} />
         {compact ? (
-          "Vocab pack"
+          "Vocab"
         ) : (
           <>
             Review vocab pack<small>{plan.vocabTheme}</small>
@@ -36,7 +36,7 @@ export default function StudyLinks({
       </SpotlightCard>
       <SpotlightCard as="link" href={links.passage}>
         <Headphones size={16} />
-        Read &amp; listen
+        Read &amp; Listen
         {!compact && (
           <small lang="de" title={passageTitle}>
             {passageTitle}
@@ -49,11 +49,7 @@ export default function StudyLinks({
           Active drill<small>{mode}</small>
         </SpotlightCard>
       )}
-      {compact && (
-        <Link className="open-lesson" href={"/learn/" + id}>
-          Open lesson <ArrowRight size={15} />
-        </Link>
-      )}
+
       {!compact && links.exam && (
         <Link className="gate-link" href={links.exam}>
           Take {level} Mock Exam <ArrowRight size={16} />

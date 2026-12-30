@@ -1,7 +1,9 @@
 "use client";
 import TouchButton from "@/components/TouchButton";
-import { Levels } from "./SegmentedControl";
-import { useState } from "react";
+import { LevelSelect } from "./SegmentedControl";
+import ToolPanel from "./ToolPanel";
+import { Ellipsis } from "lucide-react";
+import { useRef, useState } from "react";
 import VocabThemeFilter, { matchesTheme } from "./VocabThemeFilter";
 import { exportAnki } from "@/lib/export-import";
 import { Download, Search, Pencil, Trash2 } from "lucide-react";
@@ -29,14 +31,19 @@ function searchable(card: VocabCard) {
 
 const pageSize = 50;
 export default function DeckManager({
+  addCard,
+  importCsv,
   add,
   edit,
   remove,
 }: {
+  addCard: () => void;
+  importCsv: () => void;
   add: (cards: VocabCard[]) => void;
   edit: (c: VocabCard) => void;
   remove: (c: VocabCard) => void;
 }) {
+  const tools = useRef<HTMLDialogElement>(null);
   const { state, userEmail } = useProgress();
   const [visible, setVisible] = useState(pageSize);
   const [theme, setTheme] = useState<ThemeFilter>("All");
@@ -53,23 +60,12 @@ export default function DeckManager({
   );
   return (
     <>
-      <TopicDeck
-        signedIn={!!userEmail}
-        existing={progress.customCards}
-        add={(cards) => {
-          add(cards);
-          setSearch("");
-          setTheme("All");
-          setLevel("All");
-          setVisible(pageSize);
-        }}
-      />
-      <div className="review-tools">
+      <div className="deck-bar">
         <label className="deck-search">
           <Search size={18} />
           <input
             type="search"
-            placeholder="Search German or English"
+            placeholder="Search"
             aria-label="Search German or English"
             value={search}
             onChange={(e) => {
@@ -78,7 +74,7 @@ export default function DeckManager({
             }}
           />
         </label>
-        <Levels
+        <LevelSelect
           label="Deck level"
           value={level}
           change={(l) => {
@@ -96,18 +92,66 @@ export default function DeckManager({
             setVisible(pageSize);
           }}
         />
+        <ToolPanel
+          title="Deck actions"
+          label="Actions"
+          icon={<Ellipsis size={18} />}
+          dialog={tools}
+        >
+          <div className="deck-actions">
+            <TouchButton
+              className="reset"
+              onClick={() => {
+                tools.current?.close();
+                addCard();
+              }}
+            >
+              + Add card
+            </TouchButton>
+            <TouchButton
+              className="reset"
+              onClick={() => {
+                tools.current?.close();
+                importCsv();
+              }}
+            >
+              Import CSV
+            </TouchButton>
+            <TouchButton
+              className="anki-download"
+              disabled={!cards.length}
+              onClick={() => exportAnki(cards)}
+            >
+              <Download size={16} />
+              Export Anki (.tsv)
+            </TouchButton>
+          </div>
+          <p className="text-secondary text-sm">
+            Export includes {cards.length.toLocaleString("en-US")} matching
+            cards.
+          </p>
+          <TopicDeck
+            signedIn={!!userEmail}
+            existing={progress.customCards}
+            add={(cards) => {
+              tools.current?.close();
+              add(cards);
+              setSearch("");
+              setTheme("All");
+              setLevel("All");
+              setVisible(pageSize);
+            }}
+          />
+        </ToolPanel>
       </div>
       <section className="panel deck">
         <div className="deck-heading">
-        <h2>
-          Vocabulary{" "}
-          <span aria-live="polite" className="num">
-            {cards.length.toLocaleString("en-US")}
-          </span>
-        </h2>
-        <TouchButton type="button" className="anki-download" disabled={!cards.length} onClick={()=>exportAnki(cards)}>
-          <Download size={16} aria-hidden/>Export Anki (.tsv)
-        </TouchButton>
+          <h2>
+            Vocabulary{" "}
+            <span aria-live="polite" className="num">
+              {cards.length.toLocaleString("en-US")}
+            </span>
+          </h2>
         </div>
         {!cards.length && (
           <p className="text-secondary mt-4">

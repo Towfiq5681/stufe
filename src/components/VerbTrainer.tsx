@@ -1,6 +1,6 @@
 import TouchButton from "@/components/TouchButton";
 import { type RecordDrill } from "@/lib/mistakes";
-import { Levels, Switch } from "./SegmentedControl";
+import { LevelSelect } from "./SegmentedControl";
 import { useRef, useState } from "react";
 import { verbs } from "@/data/irregular-verbs";
 import type { LevelFilter } from "@/types/srs";
@@ -99,7 +99,7 @@ export default function VerbTrainer({
   return (
     <>
       <div className="gym-row">
-        <Levels
+        <LevelSelect
           value={level}
           change={(l) => {
             if (l !== level) {
@@ -109,12 +109,14 @@ export default function VerbTrainer({
             }
           }}
         />
-        <Switch
-          label="Verb view"
-          items={["Drill mode", "Reference table"] as const}
-          value={view}
-          change={setView}
-        />
+        <button
+          className="tool-trigger verb-view"
+          onClick={() =>
+            setView(view === "Drill mode" ? "Reference table" : "Drill mode")
+          }
+        >
+          {view === "Drill mode" ? "Reference" : "Drill"}
+        </button>
       </div>
       {view === "Reference table" ? (
         <Reference list={list} />

@@ -1,7 +1,9 @@
 "use client";
+import ToolPanel from "./ToolPanel";
+import { useRef } from "react";
 import TouchButton from "@/components/TouchButton";
 import { grammarCategory, type RecordDrill } from "@/lib/mistakes";
-import { Levels, Switch } from "./SegmentedControl";
+import { LevelSelect, Switch } from "./SegmentedControl";
 import { useSearchParams } from "next/navigation";
 import { warmups } from "@/data/lessons/practice";
 import { StudyLink as Link } from "./OfflineSupport";
@@ -58,6 +60,7 @@ export default function GrammarDrill({
   initialLevel?: CEFRLevel;
   save: RecordDrill;
 }) {
+  const generator = useRef<HTMLDialogElement>(null);
   const requested = useSearchParams().get("topic") ?? "";
   const initialTopic = Object.hasOwn(warmups, requested) ? requested : "";
   const lessonLevel = warmups[initialTopic]?.level;
@@ -124,6 +127,7 @@ export default function GrammarDrill({
         [...previous, ...items.map((item) => item.prompt)].slice(-15),
       );
       setBatch(items);
+      generator.current?.close();
       setLevel(aiLevel);
       setIndex(0);
       setInput("");
@@ -196,7 +200,7 @@ export default function GrammarDrill({
   return (
     <>
       <div className="review-tools">
-        <Levels
+        <LevelSelect
           label="Grammar level"
           value={level}
           disabled={loading}
@@ -204,22 +208,9 @@ export default function GrammarDrill({
             if (l !== level) reset(l);
           }}
         />
-        <div className="counts">
-          <span>
-            Session{" "}
-            <b>
-              {correct}/{attempted}
-            </b>{" "}
-            correct
-          </span>
-          <span>
-            <b>{stats.attempted}</b> all time
-          </span>
-        </div>
       </div>
 
-      <section className="panel generator" aria-label="AI Practice Set">
-        <h2>AI Practice Set</h2>
+      <ToolPanel title="Generate grammar drills" dialog={generator}>
         {userEmail ? (
           <div className="generator-fields">
             {level === "All" && (
@@ -269,7 +260,7 @@ export default function GrammarDrill({
           </Link>
         )}
         {error && <p role="alert">{error}</p>}
-      </section>
+      </ToolPanel>
       <section className="panel drill" aria-busy={loading}>
         {q ? (
           <>
@@ -333,7 +324,10 @@ export default function GrammarDrill({
                   expected={answered ? q.options[q.answer] : undefined}
                 />
                 {!answered && (
-                  <TouchButton className="save" disabled={loading || !input.trim()}>
+                  <TouchButton
+                    className="save"
+                    disabled={loading || !input.trim()}
+                  >
                     Check answer
                   </TouchButton>
                 )}
@@ -432,6 +426,18 @@ export default function GrammarDrill({
           </div>
         )}
       </section>
+      <div className="counts session-counts">
+        <span>
+          Session{" "}
+          <b>
+            {correct}/{attempted}
+          </b>{" "}
+          correct
+        </span>
+        <span>
+          <b>{stats.attempted}</b> all time
+        </span>
+      </div>
       {batch && (
         <button
           className="ai-link"

@@ -2,7 +2,7 @@
 import TouchButton from "@/components/TouchButton";
 import Reveal from "./Reveal";
 import Disclosure from "./Disclosure";
-import { Levels, Switch } from "./SegmentedControl";
+import { LevelSelect, Switch } from "./SegmentedControl";
 import { useEffect, useState, useRef } from "react";
 import { Check, Copy, Pause, Play, RotateCcw, Plus } from "lucide-react";
 import { outputPrompts, type OutputPrompt } from "@/data/output-prompts";
@@ -83,7 +83,7 @@ export default function OutputLab({
   return (
     <section className="output-lab">
       <div className="review-tools">
-        <Levels
+        <LevelSelect
           label="Output level"
           value={level}
           change={(l) => {

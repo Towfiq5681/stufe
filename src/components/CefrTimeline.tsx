@@ -20,16 +20,7 @@ export default function CefrTimeline({
   const Icon =
     pace === "Behind" ? Clock3 : pace === "Ahead" ? TrendingUp : CircleCheck;
   return (
-    <section className="panel railway" aria-label="CEFR progress">
-      <div className="flex items-center justify-between gap-2">
-        <h2>CEFR transit rail</h2>
-        {pace && (
-          <div className={pace === "Behind" ? "badge Behind" : "badge"}>
-            <Icon size={15} />
-            {pace}
-          </div>
-        )}
-      </div>
+    <section className="panel railway slim-rail" aria-label="CEFR progress">
       <div className="track" data-started={day > 0}>
         <div
           className="earned"
@@ -84,18 +75,30 @@ export default function CefrTimeline({
           </div>
         ))}
       </div>
-      <div className="rail-legend">
-        <span>Earned progress</span>
-        <span>Calendar pace</span>
-      </div>
-      <div className="rail-summary flex justify-between flex-wrap gap-2">
-        <div className="percent" aria-live="polite">
-          <span>{((finished / 300) * 100).toFixed(1)}%</span> complete
+      <details>
+        <summary>
+          CEFR transit rail · <span className="num">{earned.toFixed(1)}%</span>{" "}
+          complete
+        </summary>
+        {pace && (
+          <div className={pace === "Behind" ? "badge Behind" : "badge"}>
+            <Icon size={15} />
+            {pace}
+          </div>
+        )}
+        <div className="rail-legend">
+          <span>Earned progress</span>
+          <span>Calendar pace</span>
         </div>
-        <div>
-          Day <span>300</span> estimate <b>{projected}</b>
+        <div className="rail-summary flex justify-between flex-wrap gap-2">
+          <div className="percent" aria-live="polite">
+            <span>{((finished / 300) * 100).toFixed(1)}%</span> complete
+          </div>
+          <div>
+            Day <span>300</span> estimate <b>{projected}</b>
+          </div>
         </div>
-      </div>
+      </details>
     </section>
   );
 }

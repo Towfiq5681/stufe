@@ -116,7 +116,7 @@ function Checkpoint({ questions }: { questions: Lesson["checkpoint"] }) {
   return (
     <section className="panel checkpoint">
       <div className="flex items-center justify-between">
-        <h2>Checkpoint</h2>
+        <h2>3. Checkpoint</h2>
         <span className="num">{step + 1} / {questions.length}</span>
       </div>
       <fieldset key={step}>
@@ -183,6 +183,7 @@ export default function LessonViewer({ lesson, nextId, passageTitle }: { passage
         <h1>{title}</h1>
         <p>{objective}</p>
       </header>
+      <h2 className="chapter">1. Core lesson</h2>
       {sections.map(({ heading, explanation, alphabet, table, bullets }) => (
         <section className="panel" key={heading}>
           <h2>{heading}</h2>
@@ -212,6 +213,7 @@ export default function LessonViewer({ lesson, nextId, passageTitle }: { passage
           </div>
         ))}
       </section>
+      <h2 className="chapter">2. Dialogue</h2>
       <section className="panel">
         <div className="lesson-heading">
           <h2>{dialogue.title}</h2>

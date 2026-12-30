@@ -9,7 +9,7 @@ import { useSearchParams } from "next/navigation";
 import { stages } from "@/lib/curriculum-plan";
 import { vocabThemes } from "@/types/srs";
 import { Suspense, useEffect, useRef, useState } from "react";
-import { Plus, Upload } from "lucide-react";
+
 import FlashcardSession from "@/components/FlashcardSession";
 const DeckManager = dynamic(() => import("@/components/DeckManager"));
 const CsvImporter = dynamic(() => import("@/components/CsvImporter"));
@@ -97,14 +97,6 @@ function ReviewWorkspace({
     <>
       <header className="review-header">
         <h1>Review</h1>
-        <TouchButton className="reset" onClick={() => open({ kind: "import" })}>
-          <Upload size={16} />
-          Import CSV
-        </TouchButton>
-        <TouchButton className="reset" onClick={() => open({ kind: "add" })}>
-          <Plus size={17} />
-          Add card
-        </TouchButton>
       </header>
       <LayoutGroup id="review">
         <div className="practice-tabs" role="tablist" aria-label="Vocabulary">
@@ -190,6 +182,8 @@ function ReviewWorkspace({
       >
         {manager && (
           <DeckManager
+            importCsv={() => open({ kind: "import" })}
+            addCard={() => open({ kind: "add" })}
             add={add}
             edit={(card) => open({ kind: "edit", card })}
             remove={(card) => open({ kind: "delete", card })}

@@ -4,6 +4,7 @@ import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/plus-jakarta-sans";
 import "@fontsource-variable/jetbrains-mono";
 import "./globals.css";
+import "./focus.css";
 import AppShell from "@/components/AppShell";
 export const viewport: Viewport = {
   viewportFit: "cover",

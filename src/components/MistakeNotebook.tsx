@@ -169,10 +169,19 @@ export default function MistakeNotebook({
   return (
     <section className="notebook">
       <header className="fix-line">
-        <div>
-          <h2>Fehlerbuch</h2>
-          <p>Most frequent misses first</p>
-        </div>
+        <select
+          aria-label="Mistake category"
+          className="mistake-filter"
+          value={filter}
+          onChange={(e) => setFilter(e.target.value as typeof filter)}
+        >
+          {filters.map((k) => (
+            <option key={k} value={k}>
+              {k === "All" ? "All mistakes" : categories[k]} (
+              {k === "All" ? active.length : (counts.get(k) ?? 0)})
+            </option>
+          ))}
+        </select>
         <TouchButton
           className="save"
           disabled={!items.length}
@@ -181,20 +190,9 @@ export default function MistakeNotebook({
           Drill my mistakes <ArrowRight size={16} />
         </TouchButton>
       </header>
-      <div className="fix-filters" role="group" aria-label="Mistake category">
-        {filters.map((k) => (
-          <button
-            key={k}
-            aria-pressed={filter === k}
-            onClick={() => setFilter(k)}
-          >
-            {k === "All" ? k : categories[k]}{" "}
-            <span className="num">
-              {k === "All" ? active.length : (counts.get(k) ?? 0)}
-            </span>
-          </button>
-        ))}
-      </div>
+      <p className="text-sm text-secondary mb-3">
+        Fehlerbuch · Most frequent misses first
+      </p>
       {!items.length && (
         <div className="panel">
           <strong>

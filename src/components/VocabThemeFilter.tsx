@@ -16,12 +16,12 @@ export default function VocabThemeFilter({
 }) {
   return (
     <label className="pack-filter">
-      Theme
+      <span className="sr-only">Theme</span>
       <select
         value={value}
         onChange={(event) => onChange(event.target.value as ThemeFilter)}
       >
-        <option value="All">All themes</option>
+        <option value="All">Theme</option>
         {vocabThemes.map((theme) => (
           <option key={theme}>{theme}</option>
         ))}

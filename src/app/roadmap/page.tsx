@@ -39,8 +39,8 @@ function Resources({ level }: { level: CEFRLevel }) {
           ["Easy German", "https://www.easygerman.org/videos"],
         ];
   return (
-    <div className="stage-resources">
-      <h3>Recommended free resources</h3>
+    <details className="stage-resources">
+      <summary>Free resources ({links.length})</summary>
       <ul>
         {links.map(([name, href]) => (
           <li key={href}>
@@ -51,7 +51,7 @@ function Resources({ level }: { level: CEFRLevel }) {
           </li>
         ))}
       </ul>
-    </div>
+    </details>
   );
 }
 const plan = {

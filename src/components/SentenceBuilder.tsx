@@ -3,7 +3,7 @@ import { type RecordDrill } from "@/lib/mistakes";
 import { LayoutGroup } from "motion/react";
 import * as motion from "motion/react-m";
 import { touchMotion } from "@/lib/motion";
-import { Levels } from "./SegmentedControl";
+import { LevelSelect } from "./SegmentedControl";
 import { Check } from "lucide-react";
 import { useState } from "react";
 import { sentences } from "@/data/sentence-builder";
@@ -66,7 +66,7 @@ export default function SentenceBuilder({
   return (
     <>
       <div className="gym-row">
-        <Levels
+        <LevelSelect
           value={level}
           change={(l) => {
             if (level !== l) {
