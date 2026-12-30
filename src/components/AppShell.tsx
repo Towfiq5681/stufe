@@ -38,7 +38,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       <LazyMotion features={domMax} strict>
         <VoiceSession
           signedIn={!!userEmail && showVoice}
-          key={userEmail ?? "guest"}
+          // A one-time callback must stay mounted through the sign-in event.
+          key={path === "/auth/callback" ? "callback" : userEmail ?? "guest"}
         >
           <aside className="md:w-[240px] md:fixed md:inset-y-0 md:flex md:flex-col md:border-r">
             <div className="brand-row">
@@ -79,10 +80,10 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               aria-label={
                 userEmail
                   ? `Account · ${userEmail} · ${syncState}`
-                  : "Sign in to sync"
+                  : "Profile & account"
               }
-              href="/login"
-              aria-current={path === "/login" ? "page" : undefined}
+              href="/profile"
+              aria-current={path === "/profile" ? "page" : undefined}
             >
               <CircleUserRound size={21} />
               <div className="min-w-0">
@@ -97,7 +98,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                     </div>
                   </>
                 ) : (
-                  "Sign in to sync"
+                  "Profile & account"
                 )}
               </div>
             </Link>

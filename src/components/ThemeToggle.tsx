@@ -20,12 +20,19 @@ export default function ThemeToggle() {
       applyTheme(current);
       setTheme(current);
     }
+    function changed() {
+      setTheme(
+        document.documentElement.dataset.theme === "dark" ? "dark" : "light",
+      );
+    }
     function storage(event: StorageEvent) {
       if (!event.key || event.key === themeKey) refresh();
     }
     refresh();
+    window.addEventListener("stufe-theme-change", changed);
     window.addEventListener("storage", storage);
     return () => {
+      window.removeEventListener("stufe-theme-change", changed);
       window.removeEventListener("storage", storage);
       clearTimeout(fallback.current);
       document.documentElement.classList.remove("theme-transitioning");
@@ -37,7 +44,7 @@ export default function ThemeToggle() {
     if (next === root.dataset.theme && !active.current) return;
     function commit() {
       applyTheme(next);
-      setTheme(next);
+      window.dispatchEvent(new Event("stufe-theme-change"));
       try {
         localStorage.setItem(themeKey, next);
       } catch {}

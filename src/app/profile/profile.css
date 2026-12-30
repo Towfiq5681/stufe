@@ -1,0 +1,336 @@
+.profile-page {
+  max-width: 854px;
+  margin: auto;
+  display: grid;
+  gap: 18px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.profile-page h1 {
+  font-size: clamp(28px, 3vw, 36px);
+  margin-bottom: 6px;
+}
+.profile-page :is(button, a, input) {
+  min-height: 44px;
+}
+.profile-page .panel {
+  padding: 24px 28px;
+}
+.identity-line,
+.name-line,
+.cloud-state span,
+.snapshot dt,
+.settings-list h2,
+.profile-data summary,
+.profile-action,
+.identity form,
+.sync-link,
+.logout-actions,
+.logout-actions button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.identity-line {
+  gap: 16px;
+}
+.monogram {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  aspect-ratio: 1;
+  flex: none;
+  background: var(--button-fill);
+  color: var(--button-text);
+  border-radius: 30%;
+  font-size: 22px;
+  font-weight: 750;
+  letter-spacing: -0.04em;
+}
+.person {
+  min-width: 0;
+  flex: 1;
+}
+.name-line {
+  gap: 4px;
+}
+.name-line h2 {
+  font-size: 22px;
+}
+.name-line button {
+  display: grid;
+  place-items: center;
+  color: var(--accent-primary);
+  min-width: 44px;
+}
+.identity p,
+.cloud-state small,
+.snapshot dt,
+.settings-list small,
+.profile-data p {
+  color: var(--ink-secondary);
+  font-size: 13px;
+  font-weight: 500;
+}
+.cloud-state {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+}
+.cloud-state span {
+  font-size: 13px;
+  font-weight: 650;
+  border-radius: 20px;
+  padding: 7px 12px;
+  background: var(--bg-subtle);
+  gap: 6px;
+}
+.cloud-state [data-sync="synced"] {
+  background: var(--mastered-soft);
+  color: var(--state-mastered);
+}
+.cloud-state [data-sync="error"],
+.logout-actions .danger {
+  background: var(--alert-soft);
+  color: var(--alert-text);
+}
+.cloud-state small {
+  font-size: 12px;
+}
+.identity form {
+  margin-top: 14px;
+  flex-wrap: wrap;
+  align-items: end;
+  font-size: 14px;
+  font-weight: 650;
+}
+.identity form label {
+  flex: 1 1 180px;
+}
+.identity form input,
+.settings-list input[type="date"] {
+  border: 1px solid var(--divider);
+  border-radius: 11px;
+  min-width: 0;
+  margin-top: 5px;
+  padding: 9px 12px;
+  background: var(--bg-surface);
+  font-size: 16px;
+}
+.identity form button,
+.profile-action,
+.logout-actions button,
+.sync-link {
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--accent-primary);
+  border-radius: 12px;
+}
+.profile-action,
+.logout-actions button {
+  padding: 0 14px;
+  background: var(--accent-faint);
+}
+.sync-link {
+  width: fit-content;
+  margin-top: 10px;
+}
+.snapshot {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: 20px;
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 22px;
+}
+.snapshot > div + div {
+  border-left: 1px solid var(--border-subtle);
+  padding-left: clamp(12px, 1.7vw, 26px);
+}
+.snapshot dt {
+  gap: 7px;
+  font-weight: 600;
+}
+.snapshot svg {
+  width: 16px;
+  color: var(--accent-primary);
+}
+.snapshot dd {
+  font: 650 25px/1.25 var(--font-mono);
+  letter-spacing: -0.04em;
+  margin-top: 8px;
+}
+.snapshot dd span {
+  font: 550 15px var(--font-sans);
+  color: var(--ink-secondary);
+  letter-spacing: normal;
+}
+.settings-list h2,
+.profile-data summary {
+  font-size: 18px;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+}
+.settings-list h2 {
+  margin-bottom: 12px;
+}
+.settings-list h2 svg,
+.profile-data summary svg {
+  color: var(--accent-primary);
+}
+.settings-list > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 72px;
+  padding-block: 10px;
+  font-weight: 650;
+  font-size: 15px;
+}
+.settings-list > div + div {
+  border-top: 1px solid var(--border-subtle);
+}
+.settings-list > div:last-child {
+  padding-bottom: 0;
+}
+.settings-list small {
+  display: block;
+  margin-top: 3px;
+}
+.settings-list .segments {
+  margin: 0;
+}
+.settings-list input[type="date"] {
+  width: 176px;
+  margin: 0;
+  font-size: 15px;
+}
+.settings-list input[role="switch"] {
+  appearance: none;
+  display: block;
+  cursor: pointer;
+  flex: none;
+  width: 50px;
+  padding: 0;
+  height: 44px;
+  border: none;
+  margin: 0;
+  background: transparent;
+  position: relative;
+}
+.settings-list input[role="switch"]::before,
+.settings-list input[role="switch"]::after {
+  content: "";
+  position: absolute;
+  top: 7px;
+  left: 0;
+  width: 50px;
+  height: 30px;
+  border-radius: 20px;
+  background: var(--ink-secondary);
+}
+.settings-list input[role="switch"]::after {
+  width: 24px;
+  height: 24px;
+  left: 3px;
+  top: 10px;
+  background: var(--button-text);
+}
+.settings-list input:checked::before {
+  background: var(--button-fill);
+}
+.settings-list input:checked::after {
+  transform: translateX(20px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .settings-list input::after {
+    transition: transform var(--dur-state) var(--ease-out-expo);
+  }
+}
+.profile-page .profile-data {
+  padding-block: 10px;
+}
+.profile-data summary {
+  cursor: pointer;
+  min-height: 48px;
+}
+.profile-data summary svg:last-child {
+  margin-left: auto;
+}
+.profile-data[open] summary svg:last-child {
+  transform: rotate(180deg);
+}
+.profile-data .anki-download {
+  width: 100%;
+  margin: 10px 0;
+}
+.logout-actions {
+  flex-wrap: wrap;
+  justify-content: end;
+  font-size: 14px;
+}
+@media (hover: hover) {
+  .profile-action:enabled:hover,
+  .logout-actions button:enabled:hover,
+  .name-line button:hover {
+    background: var(--accent-soft);
+    border-radius: 12px;
+  }
+}
+@media (max-width: 1060px) {
+  .identity-line {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .person {
+    flex-basis: calc(100% - 80px);
+  }
+  .cloud-state {
+    margin-right: auto;
+  }
+  .snapshot {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 19px;
+  }
+  .snapshot > div:nth-child(3) {
+    padding-left: 0;
+    border: 0;
+  }
+}
+@media (max-width: 600px), (min-width: 768px) and (max-width: 880px) {
+  .profile-page .panel {
+    padding-inline: 16px;
+  }
+  .snapshot dt {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .snapshot dd {
+    font-size: 22px;
+  }
+  .snapshot svg {
+    width: 14px;
+  }
+  .settings-list > div:has(.segments) {
+    align-items: stretch;
+    flex-direction: column;
+    padding-block: 14px;
+  }
+  .settings-list .segments {
+    width: 100%;
+  }
+  .settings-list .segments button {
+    flex: 1;
+    padding-inline: 2px;
+    font-size: 14px;
+  }
+  .settings-list input[type="date"] {
+    font-size: 16px;
+    width: 165px;
+  }
+  .settings-list small {
+    font-size: 12px;
+  }
+  .profile-page .settings-list > div {
+    font-size: 14px;
+  }
+}

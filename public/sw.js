@@ -1,5 +1,5 @@
-const CACHE = "stufe-v2-shell-2";
-const CORE = ["/", "/learn", "/roadmap", "/review", "/practice"];
+const CACHE = "stufe-v2-shell-3";
+const CORE = ["/", "/learn", "/roadmap", "/review", "/practice", "/profile"];
 const shell = (path) => CORE.includes(path) || path.startsWith("/learn/");
 const asset = (path) =>
   path.startsWith("/_next/static/") ||

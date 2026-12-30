@@ -14,7 +14,34 @@ import type { CEFRLevel } from "@/types/learning";
 function useSessionState(signedIn: boolean) {
   const [level, setLevel] = useState<CEFRLevel>("A1");
   const [scenario, setScenario] = useState<Scenario>("conversation");
-  const [language, setLanguage] = useState<ReplyLanguage>("de");
+  const [language, changeLanguage] = useState<ReplyLanguage>(() => {
+    try {
+      return localStorage.getItem("stufe-tutor-language") === "en"
+        ? "en"
+        : "de";
+    } catch {
+      return "de";
+    }
+  });
+  const [auto, changeAuto] = useState(() => {
+    try {
+      return localStorage.getItem("stufe-auto-speak") === "true";
+    } catch {
+      return false;
+    }
+  });
+  function setLanguage(value: ReplyLanguage) {
+    changeLanguage(value);
+    try {
+      localStorage.setItem("stufe-tutor-language", value);
+    } catch {}
+  }
+  function setAuto(value: boolean) {
+    changeAuto(value);
+    try {
+      localStorage.setItem("stufe-auto-speak", String(value));
+    } catch {}
+  }
   const [checked, setChecked] = useState<string[]>([]);
   const [missions, setMissions] = useState(false);
   const [selected, select] = useState("");
@@ -64,6 +91,8 @@ function useSessionState(signedIn: boolean) {
     setScenario,
     language,
     setLanguage,
+    auto,
+    setAuto,
     voice,
   };
 }

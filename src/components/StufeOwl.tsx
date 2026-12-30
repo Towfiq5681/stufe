@@ -9,7 +9,13 @@ import { useVoiceSession } from "./VoiceSession";
 const sine = { duration: 3.2, repeat: Infinity, ease: "easeInOut" } as const;
 const no = () => false;
 
-export default function StufeOwl({ launcher = false }: { launcher?: boolean }) {
+export default function StufeOwl({
+  launcher = false,
+  mood,
+}: {
+  launcher?: boolean;
+  mood?: "idle" | "listening" | "thinking" | "alert" | "celebrate";
+}) {
   const { voice } = useVoiceSession();
   const { status, meters, grading, waiting } = voice;
   const busy = useSyncExternalStore(onThinkingChange, isThinking, no);
@@ -17,17 +23,19 @@ export default function StufeOwl({ launcher = false }: { launcher?: boolean }) {
   const [visible, setVisible] = useState(false);
   const [interaction, interact] = useState<"idle" | "hover" | "press">("idle");
   const [joy, setJoy] = useState(false);
-  const state = joy
-    ? "celebrate"
-    : status === "Speaking"
-      ? "speaking"
-      : status === "Muted"
-        ? "muted"
-        : grading || busy || waiting || status === "Connecting"
-          ? "thinking"
-          : status === "Listening"
-            ? "listening"
-            : interaction;
+  const state =
+    mood ??
+    (joy
+      ? "celebrate"
+      : status === "Speaking"
+        ? "speaking"
+        : status === "Muted"
+          ? "muted"
+          : grading || busy || waiting || status === "Connecting"
+            ? "thinking"
+            : status === "Listening"
+              ? "listening"
+              : interaction);
   const x = useMotionValue(0),
     y = useMotionValue(0);
   const eyeX = useSpring(x, gentleSpring),
@@ -173,11 +181,11 @@ export default function StufeOwl({ launcher = false }: { launcher?: boolean }) {
     talking = state === "speaking",
     thinking = state === "thinking";
   const pulse = visible && listening,
-    hop = visible && joy;
+    hop = visible && state === "celebrate";
   const hover = interaction === "hover",
     press = interaction === "press";
   const accent =
-    joy || talking
+    state === "celebrate" || talking
       ? "#52B79C"
       : thinking || hover || press
         ? "#F16847"

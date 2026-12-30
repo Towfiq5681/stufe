@@ -24,6 +24,8 @@ type Snapshot = {
   unsaved: boolean;
   syncState: SyncState;
   userEmail: string | null;
+  displayName: string;
+  lastSync: number | null;
   notice: string;
 };
 const initial: Snapshot = {
@@ -31,6 +33,8 @@ const initial: Snapshot = {
   unsaved: false,
   syncState: "local",
   userEmail: null,
+  displayName: "",
+  lastSync: null,
   notice: "",
 };
 let snapshot = initial;
@@ -69,7 +73,9 @@ export async function syncNow() {
     if (stale()) return;
     const unsaved =
       (progress !== local || snapshot.unsaved) && !saveProgress(progress);
+    const lastSync = Date.now();
     publish({
+      lastSync,
       state: { today: localDate(), progress },
       unsaved,
       syncState: "synced",
@@ -77,6 +83,7 @@ export async function syncNow() {
     });
     if (!unsaved) {
       try {
+        localStorage.setItem(currentKey() + ".lastSync", String(lastSync));
         localStorage.setItem(currentKey() + ".synced", progress.updatedAt);
       } catch {
         /* The cloud save already succeeded. */
@@ -131,14 +138,21 @@ export function startProgress() {
     if (state)
       configureTimers(currentKey(), state.today, state.progress.dailyGoal);
   });
-  function session(id?: string, email?: string) {
+  function session(id?: string, email?: string, displayName = "") {
     cancel();
     account = id;
     const notice = selectCache(id);
+    let lastSync = null;
+    try {
+      lastSync =
+        Number(localStorage.getItem(currentKey() + ".lastSync")) || null;
+    } catch {}
     publish({
       state: { today: localDate(), progress: loadProgress() },
       unsaved: false,
       userEmail: email ?? null,
+      displayName,
+      lastSync,
       notice: notice ?? "",
       syncState: id ? "syncing" : "local",
     });
@@ -146,11 +160,17 @@ export function startProgress() {
   }
   let initialized = false;
   const auth = supabase?.auth.onAuthStateChange((_event, s) => {
+    const name = s?.user.user_metadata?.display_name;
+    const displayName = typeof name === "string" ? name : "";
     if (!initialized || s?.user.id !== account) {
       initialized = true;
-      session(s?.user.id, s?.user.email);
-    } else if (s?.user.email && s.user.email !== snapshot.userEmail)
-      publish({ userEmail: s.user.email });
+      session(s?.user.id, s?.user.email, displayName);
+    } else if (
+      s?.user.email &&
+      (s.user.email !== snapshot.userEmail ||
+        displayName !== snapshot.displayName)
+    )
+      publish({ userEmail: s.user.email, displayName });
   });
   if (!supabase) session();
   function storage(e: StorageEvent) {
@@ -165,8 +185,11 @@ export function startProgress() {
     }
     // A delayed peer must not roll back the cache, even on reload.
     const sameHistory = incoming.restoredAt === current.restoredAt;
-    if (sameHistory ? incoming.updatedAt < current.updatedAt :
-        (incoming.restoredAt ?? "") < (current.restoredAt ?? "")) {
+    if (
+      sameHistory
+        ? incoming.updatedAt < current.updatedAt
+        : (incoming.restoredAt ?? "") < (current.restoredAt ?? "")
+    ) {
       saveProgress(current);
       return;
     }

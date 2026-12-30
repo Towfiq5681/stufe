@@ -61,6 +61,7 @@ export function StudyLink(props: ComponentProps<"a"> & { href: string }) {
   return <NextLink {...props} prefetch={online === null ? false : undefined} />;
 }
 
+export function useOnline() {return useContext(Network) !== false;}
 export function OfflineStatus() {
   const connected = useContext(Network);
   const { unsaved } = useProgress();

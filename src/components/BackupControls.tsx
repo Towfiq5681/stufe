@@ -23,7 +23,7 @@ export default function BackupControls({
     setError("");
     try {
       const backup = await readBackup(file);
-      if (!input.current?.closest("dialog")?.open || currentKey() !== key)
+      if (!input.current || input.current.closest("dialog")?.open === false || currentKey() !== key)
         return;
       if (
         !window.confirm(

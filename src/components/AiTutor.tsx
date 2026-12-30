@@ -111,9 +111,9 @@ function Conversation({
   scenario,
   active,
 }: Pick<Chat, "level" | "scenario"> & { active: boolean }) {
-  const { language, weakSpots } = useVoiceSession();
+  const { language, weakSpots,auto,setAuto } = useVoiceSession();
   const rec = useAudioRecorder(active);
-  const [auto, setAuto] = useState(false);
+
   const supported = useSpeechSupported();
   const speak = useRef(false);
   useEffect(() => {
