@@ -30,6 +30,12 @@ async function warm(cache, paths) {
   async function download(url, document = false) {
     if (seen.has(url.href)) return;
     seen.add(url.href);
+    // Reuse immutable hashes when warming another lesson on the same build.
+    if (
+      url.pathname.startsWith("/_next/static/") &&
+      (await cache.match(url.href))
+    )
+      return;
     const response = await fetch(url, {
       credentials: "omit",
       cache: "no-cache",
@@ -37,14 +43,21 @@ async function warm(cache, paths) {
     });
     if (!response.ok) return;
     await store(cache, url.href, response.clone(), document);
-    if (!document && !url.pathname.endsWith(".css")) return;
+    // Turbopack also loads shared animation chunks from JS at runtime.
+    const script = url.pathname.endsWith(".js");
+    if (!document && !script && !url.pathname.endsWith(".css")) return;
     const text = await response.text();
     const pattern = document
       ? /(?:src|href)="([^"]+)"/g
-      : /url\(["']?([^"')]+)["']?\)/g;
+      : script
+        ? /"(static\/chunks\/[\w.-]+\.js)"/g
+        : /url\(["']?([^"')]+)["']?\)/g;
     const pending = [];
     for (const [, ref] of text.matchAll(pattern)) {
-      const child = new URL(ref.replaceAll("&amp;", "&"), url);
+      const child = new URL(
+        script ? "/_next/" + ref : ref.replaceAll("&amp;", "&"),
+        url,
+      );
       if (child.origin === location.origin && asset(child.pathname))
         pending.push(download(child));
     }
