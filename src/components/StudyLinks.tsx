@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { StudyLink as Link } from "./OfflineSupport";
 import { ArrowRight, Headphones, Layers, PenLine } from "lucide-react";
 import { studyLinks, pipeline } from "@/data/lessons/pipeline";
 import type { CEFRLevel } from "@/types/learning";

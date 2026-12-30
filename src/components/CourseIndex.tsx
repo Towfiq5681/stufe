@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { StudyLink as Link } from "./OfflineSupport";
 import { ArrowRight, CircleCheck, Clock3 } from "lucide-react";
 import { useState } from "react";
 import type { course } from "@/data/lessons";

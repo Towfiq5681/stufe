@@ -1,7 +1,7 @@
 "use client";
 import { LayoutGroup, motion } from "motion/react";
 import { snappySpring } from "@/lib/motion";
-import dynamic from "next/dynamic";
+import MistakeNotebook from "@/components/MistakeNotebook";
 import { useSearchParams } from "next/navigation";
 import { stages } from "@/lib/curriculum-plan";
 import { vocabThemes } from "@/types/srs";
@@ -14,7 +14,6 @@ import CardEditor from "@/components/CardEditor";
 import { useProgress } from "@/lib/use-progress";
 import type { VocabCard, LevelFilter, ThemeFilter } from "@/types/srs";
 
-const MistakeNotebook = dynamic(() => import("@/components/MistakeNotebook"));
 type Modal =
   { kind: "import" | "add" } | { kind: "edit" | "delete"; card: VocabCard };
 

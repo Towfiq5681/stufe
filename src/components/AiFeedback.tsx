@@ -7,7 +7,7 @@ import type { OutputPrompt } from "@/data/output-prompts";
 import RecorderControls from "./RecorderControls";
 import Speaker from "./Speaker";
 import { useState, useEffect, useRef } from "react";
-import Link from "next/link";
+import { StudyLink as Link } from "./OfflineSupport";
 import { Check, Minus } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import type {

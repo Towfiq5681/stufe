@@ -4,7 +4,7 @@ import Disclosure from "./Disclosure";
 import { Switch } from "./SegmentedControl";
 import { MissionPicker, MissionBrief, PostCallReport } from "./VoiceMissions";
 import { useEffect, useRef } from "react";
-import Link from "next/link";
+import { StudyLink as Link } from "./OfflineSupport";
 import { Mic, MicOff, Phone, PhoneOff } from "lucide-react";
 import { ReplyLanguageToggle, useVoiceSession } from "./VoiceSession";
 import { clockLabel } from "@/lib/daily-timers";

@@ -46,11 +46,13 @@ function PracticeTabs({ exam }: { exam?: ExamModule }) {
     ? 3
     : requested === "output"
       ? 1
-      : requested === "exams"
-        ? 3
-        : requested === "read-listen"
-          ? 4
-          : 0;
+      : requested === "tutor"
+        ? 2
+        : requested === "exams"
+          ? 3
+          : requested === "read-listen"
+            ? 4
+            : 0;
   const [live, setLive] = useState(true);
   const [tab, setTab] = useState(initialTab);
   const tabList = useRef<HTMLDivElement>(null);

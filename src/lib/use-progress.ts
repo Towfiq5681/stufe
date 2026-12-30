@@ -54,6 +54,7 @@ export async function syncNow() {
   const id = account;
   const local = snapshot.state?.progress;
   if (!id || !local) return;
+  if (!navigator.onLine) return publish({ syncState: "local" });
   const controller = new AbortController();
   request = controller;
   const started = revision;

@@ -2,7 +2,7 @@
 import StudyLinks from "./StudyLinks";
 import { examLink } from "@/data/lessons/pipeline";
 import { examResults } from "@/lib/exam-results";
-import Link from "next/link";
+import { StudyLink as Link } from "./OfflineSupport";
 import type { course } from "@/data/lessons";
 import { ArrowRight, BookOpen } from "lucide-react";
 import { AnimatePresence } from "motion/react";

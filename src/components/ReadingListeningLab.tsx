@@ -1,11 +1,12 @@
 "use client";
 
-import dynamic from "next/dynamic";
+import DictationLab from "./DictationLab";
+import ShadowingLab from "./ShadowingLab";
 import Reveal from "./Reveal";
 import Disclosure from "./Disclosure";
 import { Levels, Switch } from "./SegmentedControl";
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import { StudyLink as Link } from "./OfflineSupport";
 import {
   Check,
   Headphones,
@@ -29,8 +30,6 @@ import Speaker from "./Speaker";
 const levels = ["A1", "A2", "B1", "B2"] as const;
 type Level = (typeof levels)[number];
 
-const DictationLab = dynamic(() => import("./DictationLab"));
-const ShadowingLab = dynamic(() => import("./ShadowingLab"));
 const modes = {
   passages: "Passages",
   dictation: "Dictation",

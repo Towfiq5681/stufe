@@ -3,7 +3,7 @@
 import Reveal from "./Reveal";
 import { useEffect, useRef, useState } from "react";
 import StudyLinks from "./StudyLinks";
-import Link from "next/link";
+import { StudyLink as Link } from "./OfflineSupport";
 import { ArrowLeft, ArrowRight, Check, CircleCheck, RotateCcw } from "lucide-react";
 import type { Lesson, LessonCell } from "@/data/lessons/types";
 import { useProgress } from "@/lib/use-progress";

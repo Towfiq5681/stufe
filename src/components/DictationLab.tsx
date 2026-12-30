@@ -64,6 +64,10 @@ function Exercise({
         ],
         stamp,
       ),
+      dailyDictationCounts: {
+        ...p.dailyDictationCounts,
+        [day]: (p.dailyDictationCounts[day] ?? 0) + 1,
+      },
       dailyListeningCounts: right
         ? {
             ...p.dailyListeningCounts,

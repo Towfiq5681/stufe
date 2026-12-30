@@ -3299,3 +3299,21 @@ dialog { overscroll-behavior: contain; }
   .fix-filters button { padding-inline: 9px; gap: 5px; }
   .notebook header button { width: 100%; justify-content: center; }
 }
+
+.offline-status {
+  background: var(--accent-soft);
+  color: var(--accent-primary);
+  padding: 8px 10px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 650;
+  margin-top: 12px;
+}
+.offline-status svg { flex: none; }
+@media (max-width: 767px) {
+  aside:has(.offline-status) { flex-wrap: wrap; }
+  .offline-status { order: 10; flex-basis: 100%; justify-content: center; }
+}

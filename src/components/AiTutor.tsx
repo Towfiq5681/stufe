@@ -1,6 +1,6 @@
 "use client";
 import { useState, useRef, useEffect } from "react";
-import Link from "next/link";
+import { StudyLink as Link } from "./OfflineSupport";
 import type { CEFRLevel } from "@/types/learning";
 import type { AiInput, Reply } from "@/lib/ai-schema";
 import { Corrections, requestAi } from "./AiFeedback";

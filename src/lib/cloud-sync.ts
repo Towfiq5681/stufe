@@ -65,6 +65,13 @@ export function mergeStudyHistory(base: UserProgress, other: UserProgress) {
       changed = true;
     }
   }
+  const dailyDictationCounts = { ...base.dailyDictationCounts };
+  for (const [date, count] of Object.entries(other.dailyDictationCounts)) {
+    if ((dailyDictationCounts[date] ?? 0) < count) {
+      dailyDictationCounts[date] = count;
+      changed = true;
+    }
+  }
   const dailyListeningCounts = { ...base.dailyListeningCounts };
   for (const [date, count] of Object.entries(other.dailyListeningCounts)) {
     if ((dailyListeningCounts[date] ?? 0) < count) {
@@ -82,6 +89,7 @@ export function mergeStudyHistory(base: UserProgress, other: UserProgress) {
   return {
     ...base,
     mistakes,
+    dailyDictationCounts,
     dailyListeningCounts,
     shadowingCounts,
     completedMissionIds: [...missions].sort(),

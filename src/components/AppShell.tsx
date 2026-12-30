@@ -1,4 +1,5 @@
 "use client";
+import { OfflineStatus } from "./OfflineSupport";
 import { MotionConfig } from "motion/react";
 import ThemeToggle from "./ThemeToggle";
 import StufeMark from "./StufeMark";
@@ -8,7 +9,7 @@ import { useEffect } from "react";
 import { startProgress, useProgress } from "@/lib/use-progress";
 import { syncLabels } from "@/lib/cloud-sync";
 import { CircleUserRound } from "lucide-react";
-import Link from "next/link";
+import { StudyLink as Link } from "./OfflineSupport";
 import { usePathname } from "next/navigation";
 import {
   CalendarDays,
@@ -85,6 +86,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               )}
             </div>
           </Link>
+          <OfflineStatus />
         </aside>
         <main className="md:ml-[240px]">
           <div className="workspace mx-auto">

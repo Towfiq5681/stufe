@@ -70,6 +70,7 @@ export function hasHistory(p: UserProgress) {
         p.dailyNewCounts,
         p.dailyNewExtras,
         p.dailyListeningCounts,
+        p.dailyDictationCounts,
         p.shadowingCounts,
         p.dailyGrammarCounts,
         p.outputDrafts,
@@ -284,9 +285,10 @@ export function parse(json: string): {
     throw Error("Invalid exam attempts");
   if (data.updatedAt !== undefined && !validTimestamp(data.updatedAt))
     throw Error("Invalid progress timestamp");
-  const { shadowingCounts = {}, dailyListeningCounts = {}, completedPassageIds = [] } = data;
+  const { dailyDictationCounts = {}, shadowingCounts = {}, dailyListeningCounts = {}, completedPassageIds = [] } = data;
   if (
     !validShadowingCounts(shadowingCounts) ||
+    !dailyCounts(dailyDictationCounts) ||
     !dailyCounts(dailyListeningCounts) ||
     !Array.isArray(completedPassageIds) ||
     new Set(completedPassageIds).size !== completedPassageIds.length ||
@@ -322,6 +324,7 @@ export function parse(json: string): {
     data.mistakes === undefined ||
     data.completedPassageIds === undefined ||
     data.dailyListeningCounts === undefined ||
+    data.dailyDictationCounts === undefined ||
     data.shadowingCounts === undefined ||
     data.completedLessonIds === undefined ||
     data.lastLessonId === undefined ||
@@ -360,6 +363,7 @@ export function parse(json: string): {
       completedLessonIds,
       completedPassageIds,
       dailyListeningCounts,
+      dailyDictationCounts,
       shadowingCounts,
       lastLessonId,
       updatedAt: data.updatedAt ?? epoch,
@@ -402,6 +406,7 @@ export function loadProgress(today = localDate()): UserProgress {
     completedLessonIds: [],
     completedPassageIds: [],
     dailyListeningCounts: {},
+    dailyDictationCounts: {},
     shadowingCounts: {},
     lastLessonId: null,
     ...initialPractice(),

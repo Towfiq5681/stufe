@@ -1,7 +1,7 @@
 "use client";
 import { Sparkles } from "lucide-react";
 import { useState } from "react";
-import Link from "next/link";
+import { StudyLink as Link } from "./OfflineSupport";
 import type { CEFRLevel } from "@/types/learning";
 import type { VocabCard } from "@/types/srs";
 import type { GeneratedCard } from "@/lib/ai-schema";

@@ -3,7 +3,7 @@ import { grammarCategory, type RecordDrill } from "@/lib/mistakes";
 import { Levels, Switch } from "./SegmentedControl";
 import { useSearchParams } from "next/navigation";
 import { warmups } from "@/data/lessons/practice";
-import Link from "next/link";
+import { StudyLink as Link } from "./OfflineSupport";
 import { requestAi } from "./AiFeedback";
 import { useProgress } from "@/lib/use-progress";
 import type { GeneratedDrill } from "@/lib/ai-schema";

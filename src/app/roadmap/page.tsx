@@ -1,4 +1,6 @@
 "use client";
+import StudyAnalytics from "@/components/StudyAnalytics";
+import { Switch } from "@/components/SegmentedControl";
 import { vocabSeed } from "@/data/vocab-seed";
 import { Check } from "lucide-react";
 import { useState } from "react";
@@ -100,6 +102,7 @@ const plan = {
 };
 export default function Roadmap() {
   const { state, update, unsaved } = useProgress();
+  const [view,setView]=useState<"Roadmap" | "Analytics">("Roadmap");
   const [expanded, setExpanded] = useState<Partial<Record<CEFRLevel, boolean>>>(
     {},
   );
@@ -110,7 +113,11 @@ export default function Roadmap() {
   const day = getCurrentDay(progress.startDate, today);
   return (
     <>
-      <h1>Roadmap</h1>
+      <div className="roadmap-heading">
+        <h1>{view === "Analytics" ? "Fortschritt" : "Roadmap"}</h1>
+        <Switch label="Roadmap view" items={["Roadmap","Analytics"] as const} value={view} change={setView} />
+      </div>
+      {view === "Analytics" ? <StudyAnalytics progress={progress} today={today}/> : <>
       <p className="text-secondary mt-3 mb-6">
         {day ? (
           <span className="num">Day {day} of 300</span>
@@ -213,6 +220,7 @@ export default function Roadmap() {
           </section>
         );
       })}
+      </>}
     </>
   );
 }

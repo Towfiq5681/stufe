@@ -1,3 +1,4 @@
+import OfflineSupport from "@/components/OfflineSupport";
 import { themeInit } from "@/lib/theme";
 import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/plus-jakarta-sans";
@@ -29,7 +30,9 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: themeInit }} />
       </head>
       <body>
-        <AppShell>{children}</AppShell>
+        <OfflineSupport>
+          <AppShell>{children}</AppShell>
+        </OfflineSupport>
       </body>
     </html>
   );
