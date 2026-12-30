@@ -20,6 +20,8 @@ registerHooks({
   },
 });
 const { vocabSeed: cards } = await import("../src/data/vocab-seed.ts");
+const { vocabIds } = await import("../src/data/vocab/ids.ts");
+assert.deepEqual([...vocabIds].sort(), cards.map(c=>c.id).sort(), "Storage vocabulary IDs are out of date");
 const { parts, vocabThemes } = await import("../src/types/srs.ts");
 const { getDueCards } = await import("../src/lib/srs.ts");
 const { loadProgress, parse } = await import("../src/lib/storage.ts");

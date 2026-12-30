@@ -1,16 +1,18 @@
 "use client";
-import { LayoutGroup, motion } from "motion/react";
+import dynamic from "next/dynamic";
+import { LayoutGroup } from "motion/react";
+import * as motion from "motion/react-m";
 import { snappySpring } from "@/lib/motion";
-import MistakeNotebook from "@/components/MistakeNotebook";
+const MistakeNotebook = dynamic(() => import("@/components/MistakeNotebook"));
 import { useSearchParams } from "next/navigation";
 import { stages } from "@/lib/curriculum-plan";
 import { vocabThemes } from "@/types/srs";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { Plus, Upload } from "lucide-react";
 import FlashcardSession from "@/components/FlashcardSession";
-import DeckManager from "@/components/DeckManager";
-import CsvImporter from "@/components/CsvImporter";
-import CardEditor from "@/components/CardEditor";
+const DeckManager = dynamic(() => import("@/components/DeckManager"));
+const CsvImporter = dynamic(() => import("@/components/CsvImporter"));
+const CardEditor = dynamic(() => import("@/components/CardEditor"));
 import { useProgress } from "@/lib/use-progress";
 import type { VocabCard, LevelFilter, ThemeFilter } from "@/types/srs";
 

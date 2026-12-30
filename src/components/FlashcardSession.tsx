@@ -1,13 +1,9 @@
 "use client";
 import { capture } from "@/lib/mistakes";
-import {
-  AnimatePresence,
-  motion,
-  useIsPresent,
-  useReducedMotion,
-} from "motion/react";
+import { AnimatePresence, useIsPresent, useReducedMotion } from "motion/react";
+import * as motion from "motion/react-m";
 import { gentleSpring, fade } from "@/lib/motion";
-import Reveal from "./Reveal";
+import { useSpring } from "motion/react";
 import { Levels } from "./SegmentedControl";
 import { useEffectEvent, useEffect, useState } from "react";
 import VocabThemeFilter, { matchesTheme } from "./VocabThemeFilter";
@@ -237,7 +233,7 @@ export default function FlashcardSession({
           initial={false}
           custom={advance.direction}
         >
-          <FlashSurface key={advance.turn}>
+          <FlashSurface key={advance.turn + "-" + card?.id}>
             {card ? (
               <>
                 <div className="flex justify-between items-center gap-2 text-sm">
@@ -257,59 +253,70 @@ export default function FlashcardSession({
                     Test gender
                   </label>
                 </div>
-                <div className="term" aria-live="polite">
-                  <h2 lang="de">
-                    {card.gender && (back || !test) && (
-                      <span className="article" data-gender={card.gender}>
-                        {card.gender}
-                      </span>
-                    )}
-                    {card.german}
-                    <Speaker
-                      text={spokenTerm(card)}
-                      label="Play German term (S)"
-                    />
-                  </h2>
-                  <div className="answer" inert={!back}>
-                    <Reveal open={back}>
-                      {caseHint(card) && (
-                        <span className="case-hint">{caseHint(card)}</span>
-                      )}
-                      {card.plural && (
-                        <p className="text-secondary mt-2 text-sm">
-                          Plural{" "}
-                          <span lang="de" className="font-bold">
-                            {card.plural === "—" ? "—" : "die " + card.plural}
+                <FlipCard back={back} flip={flip}>
+                  {[false, true].map((answerSide) => (
+                    <div
+                      key={String(answerSide)}
+                      className="term flip-face"
+                      data-answer={answerSide}
+                      inert={answerSide !== back}
+                      aria-hidden={answerSide !== back}
+                    >
+                      <h2 lang="de">
+                        {card.gender && (answerSide || !test) && (
+                          <span className="article" data-gender={card.gender}>
+                            {card.gender}
                           </span>
+                        )}
+                        {card.german}
+                        <Speaker
+                          text={spokenTerm(card)}
+                          label="Play German term (S)"
+                        />
+                      </h2>
+                      {answerSide ? (
+                        <div className="answer">
+                          {caseHint(card) && (
+                            <span className="case-hint">{caseHint(card)}</span>
+                          )}
+                          {card.plural && (
+                            <p className="text-secondary mt-2 text-sm">
+                              Plural{" "}
+                              <span lang="de" className="font-bold">
+                                {card.plural === "—"
+                                  ? "—"
+                                  : "die " + card.plural}
+                              </span>
+                            </p>
+                          )}
+                          <p className="text-xl font-semibold mt-4 text-accent">
+                            {card.english}
+                          </p>
+                          {(card.exampleDe || card.exampleEn) && (
+                            <div className="example">
+                              <p lang="de">
+                                {card.exampleDe}
+                                <Speaker
+                                  text={card.exampleDe}
+                                  label="Play example sentence"
+                                />
+                              </p>
+                              <p className="text-secondary mt-1">
+                                {card.exampleEn}
+                              </p>
+                            </div>
+                          )}
+                        </div>
+                      ) : (
+                        <p className="text-secondary mt-4 text-sm">
+                          {test && card.gender
+                            ? "Recall the article and meaning."
+                            : "Recall the meaning."}
                         </p>
                       )}
-                      <p className="text-xl font-semibold mt-4 text-accent">
-                        {card.english}
-                      </p>
-                      {(card.exampleDe || card.exampleEn) && (
-                        <div className="example">
-                          <p lang="de">
-                            {card.exampleDe}
-                            <Speaker
-                              text={card.exampleDe}
-                              label="Play example sentence"
-                            />
-                          </p>
-                          <p className="text-secondary mt-1">
-                            {card.exampleEn}
-                          </p>
-                        </div>
-                      )}
-                    </Reveal>
-                  </div>
-                  {!back && (
-                    <p className="text-secondary mt-4 text-sm">
-                      {test && card.gender
-                        ? "Recall the article and meaning."
-                        : "Recall the meaning."}
-                    </p>
-                  )}
-                </div>
+                    </div>
+                  ))}
+                </FlipCard>
                 <motion.div
                   layout="position"
                   transition={gentleSpring}
@@ -426,8 +433,7 @@ function FlashSurface({
   const reduced = useReducedMotion();
   return (
     <motion.section
-      layout
-      initial={{ opacity: 0 }}
+      initial={{ opacity: 0.7 }}
       animate={{ opacity: 1 }}
       variants={{
         leave: (direction: string) => ({
@@ -452,5 +458,62 @@ function FlashSurface({
     >
       {children}
     </motion.section>
+  );
+}
+
+function FlipCard({
+  back,
+  flip,
+  children,
+}: {
+  back: boolean;
+  flip: () => void;
+  children: React.ReactNode;
+}) {
+  const reduced = useReducedMotion();
+  const x = useSpring(0, gentleSpring),
+    y = useSpring(0, gentleSpring);
+  function reset() {
+    x.set(0);
+    y.set(0);
+  }
+  return (
+    <div
+      className="flip-stage"
+      data-back={back}
+      onPointerLeave={reset}
+      onPointerCancel={reset}
+      onPointerMove={(e) => {
+        if (
+          reduced ||
+          e.pointerType === "touch" ||
+          !matchMedia("(hover: hover)").matches
+        )
+          return;
+        const b = e.currentTarget.getBoundingClientRect();
+        x.set(2 - (4 * (e.clientY - b.top)) / b.height);
+        y.set((4 * (e.clientX - b.left)) / b.width - 2);
+      }}
+    >
+      <button
+        type="button"
+        className="flip-target"
+        aria-label={back ? "Show question" : "Flip flashcard"}
+        onClick={flip}
+      />
+      <motion.div
+        className="flip-tilt"
+        style={reduced ? {} : { rotateX: x, rotateY: y }}
+      >
+        <motion.div
+          className="flip-rotor"
+          initial={false}
+          animate={{ rotateY: !reduced && back ? 180 : 0 }}
+          transition={gentleSpring}
+        >
+          {children}
+        </motion.div>
+      </motion.div>
+    </div>
   );
 }

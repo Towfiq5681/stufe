@@ -1,7 +1,7 @@
 "use client";
 import StudyAnalytics from "@/components/StudyAnalytics";
 import { Switch } from "@/components/SegmentedControl";
-import { vocabSeed } from "@/data/vocab-seed";
+import { vocabIds } from "@/data/vocab/ids";
 import { Check } from "lucide-react";
 import { useState } from "react";
 import { ChevronDown, Flag, ArrowUpRight } from "lucide-react";
@@ -108,7 +108,7 @@ export default function Roadmap() {
   );
   if (!state) return <p role="status">Loading roadmap…</p>;
   const { progress, today } = state;
-  const total = vocabSeed.length + progress.customCards.length;
+  const total = vocabIds.length + progress.customCards.length;
   const mastered = Object.values(progress.schedules).filter(s => s.intervalDays >= 21).length;
   const day = getCurrentDay(progress.startDate, today);
   return (
@@ -129,7 +129,7 @@ export default function Roadmap() {
         · Vocabulary targets are cumulative.
         <span className="block mt-2 text-sm">
           Review deck · <span className="num">{mastered.toLocaleString("en-US")} / {total.toLocaleString("en-US")}</span> mastered
-          {" "}({vocabSeed.length.toLocaleString("en-US")} built-in + {progress.customCards.length} custom)
+          {" "}({vocabIds.length.toLocaleString("en-US")} built-in + {progress.customCards.length} custom)
         </span>
       </p>
       {unsaved && (

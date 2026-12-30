@@ -1,4 +1,4 @@
-import { vocabSeed } from "@/data/vocab-seed";
+import { vocabIds } from "@/data/vocab/ids";
 import type { UserProgress } from "@/types/learning";
 import { examResults } from "./exam-results";
 import { localDate } from "./curriculum-plan";
@@ -28,8 +28,8 @@ export function studyDays(p: UserProgress, today: string) {
 }
 
 export function studyStats(p: UserProgress) {
-  const mastered = vocabSeed.filter(
-    (c) => p.schedules[c.id]?.intervalDays >= 21,
+  const mastered = vocabIds.filter(
+    (id) => p.schedules[id]?.intervalDays >= 21,
   ).length;
   const passed = examResults(p.examAttempts, "B2").results.filter(
     (r) => (r.score ?? 0) >= 60,
@@ -51,7 +51,7 @@ export function studyStats(p: UserProgress) {
       name: "Vocabulary mastered",
       action: "Review vocabulary",
       value: mastered,
-      goal: vocabSeed.length,
+      goal: vocabIds.length,
       weight: 20,
       detail: sum(p.dailyReviewCounts).toLocaleString("en-US") + " reviews",
       href: "/review",

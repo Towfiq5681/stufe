@@ -3074,21 +3074,6 @@ input:checked + .box svg path { stroke-dashoffset: 0; }
   border-radius: 50%;
   background: currentColor;
 }
-@media (prefers-reduced-motion: no-preference) {
-  :is([data-status="Speaking"], [data-status="Listening"]) .status-dot[data-hidden="false"]::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    border: 1px solid currentColor;
-    animation: voice-ring 2s ease-out infinite;
-  }
-}
-@keyframes voice-ring {
-  from { opacity: .55; transform: scale(1); }
-  to { opacity: 0; transform: scale(2.35); }
-}
-
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     transition-property: background-color, border-color, color, opacity !important;
@@ -3368,4 +3353,122 @@ dialog { overscroll-behavior: contain; }
   overflow-wrap: anywhere;
   max-width: 100%;
   min-width: 0;
+}
+
+/* Floating chrome keeps an opaque base on browsers without backdrop filters. */
+:root {
+  --glass-rim: rgba(255,255,255,.65);
+  --glass-fill: color-mix(in srgb, var(--bg-surface) 85%, transparent);
+}
+[data-theme="dark"] {
+  --glass-rim: rgba(108,155,242,.22);
+  --glass-fill: color-mix(in srgb, var(--bg-surface) 89%, transparent);
+}
+@supports ((backdrop-filter: blur(16px)) or (-webkit-backdrop-filter: blur(16px))) {
+  dialog.panel, #voice-drawer, nav a[aria-current] {
+    background: var(--glass-fill);
+    -webkit-backdrop-filter: blur(16px) saturate(150%);
+    backdrop-filter: blur(16px) saturate(150%);
+    box-shadow: inset 0 1px var(--glass-rim), 0 12px 54px var(--drawer-shadow);
+  }
+  nav a[aria-current] {
+    background: color-mix(in srgb,var(--accent-soft) 88%,transparent);
+    box-shadow: inset 0 1px var(--glass-rim);
+  }
+  dialog::backdrop {
+    -webkit-backdrop-filter: blur(16px) saturate(150%);
+    backdrop-filter: blur(16px) saturate(150%);
+  }
+  @media(max-width:767px){
+    body:has(.voice-shortcut) nav {right:0;padding-right:68px}
+    body:has(.voice-shortcut) nav::after {display:none}
+    nav[aria-label="Study"] {
+      background:var(--glass-fill);
+      box-shadow: inset 0 1px var(--glass-rim);
+      -webkit-backdrop-filter:blur(16px) saturate(150%);
+      backdrop-filter:blur(16px) saturate(150%);
+    }
+  }
+}
+.spotlight { position:relative }
+.spotlight .spotlight-layer {
+  position:absolute;
+  inset:-1px;
+  border-radius:inherit;
+  pointer-events:none;
+  opacity:0;
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .spotlight .spotlight-layer {
+    background: radial-gradient(180px circle at var(--mx) var(--my), color-mix(in srgb,var(--accent-primary) 10%,transparent),transparent);
+    transition:opacity var(--dur-state) var(--ease-out-expo);
+  }
+  .spotlight-layer::after {
+    content:"";
+    position:absolute;
+    inset:0;
+    border-radius:inherit;
+    border:1px solid var(--accent-primary);
+    mask-image:radial-gradient(125px circle at var(--mx) var(--my),black,transparent);
+  }
+  .spotlight[data-lit] > .spotlight-layer { opacity:1 }
+}
+.rolling-number {display:inline-block;text-align:right;font-variant-numeric:tabular-nums}
+.modules .rolling-number span {color:inherit;font:inherit}
+.flip-stage {position:relative;perspective:1200px}
+.flip-target {position:absolute;inset:0;width:100%;border-radius:12px}
+.flip-tilt,.flip-rotor {transform-style:preserve-3d;pointer-events:none}
+.flip-rotor {display:grid;grid-template-columns:minmax(0,1fr)}
+.flip-face {
+  grid-area:1/1;
+  -webkit-backface-visibility:hidden;
+  backface-visibility:hidden;
+  background:var(--bg-surface);
+  border-radius:14px;
+}
+.flip-face[data-answer=true] { transform:rotateY(180deg) }
+.flip-face:not([inert]) .speaker { pointer-events:auto }
+.flip-face[aria-hidden=true] .speaker {pointer-events:none}
+.call-status [data-status=Connecting] {color:var(--accent-primary);background:var(--accent-soft)}
+.call-status [role=status] {gap:14px;padding:9px 16px}
+.call-status .status-dot {width:10px;height:10px;flex:none;--voice-level:0}
+.call-status :is([data-status=Listening],[data-status=Speaking],[data-status=Connecting]) .status-dot::before,
+.call-status :is([data-status=Listening],[data-status=Speaking],[data-status=Connecting]) .status-dot::after {
+  content:"";
+  position:absolute;
+  border:1px solid currentColor;
+  border-radius:50%;
+  inset:-4px;
+  opacity:calc(.48 + var(--voice-level) * .34);
+  transform:scale(calc(1 + var(--voice-level) * .28));
+}
+.call-status .status-dot.status-dot::after {
+  inset:-7px;
+  opacity:calc(.23 + var(--voice-level) * .36);
+  transform:scale(calc(1 + var(--voice-level) * .4));
+}
+@media (prefers-reduced-motion:no-preference){
+  [data-status=Connecting] .status-dot[data-hidden=false]::after {
+    animation:connect-breathe 2s var(--ease-in-out-subtle) infinite alternate;
+  }
+}
+@keyframes connect-breathe {from{transform:scale(.88);opacity:.25}to{transform:scale(1.25);opacity:.65}}
+@media (prefers-reduced-motion:reduce){
+  .route-frame { transform:none!important;filter:none!important;opacity:1!important }
+  .flip-tilt,.flip-rotor,.flip-face[data-answer=true] { transform:none!important }
+  .flip-face { transition:opacity var(--dur-fast) linear }
+  .flip-face[aria-hidden=true] {opacity:0}
+}
+
+.call-status [role=status] {min-width: 132px}
+.live-voice .call-bar ~ small {display:block; min-height:3lh}
+@container (min-width: 650px) {
+  .live-voice .call-bar ~ small { min-height:2lh }
+}
+@media (prefers-reduced-transparency: reduce) {
+  dialog.panel, #voice-drawer, nav[aria-label=Study] {
+    background:var(--bg-surface);
+    backdrop-filter:none;
+    -webkit-backdrop-filter:none;
+  }
 }

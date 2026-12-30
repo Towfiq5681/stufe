@@ -1,3 +1,4 @@
+import SpotlightCard from "./SpotlightCard";
 import { StudyLink as Link } from "./OfflineSupport";
 import { ArrowRight, Headphones, Layers, PenLine } from "lucide-react";
 import { studyLinks, pipeline } from "@/data/lessons/pipeline";
@@ -23,7 +24,7 @@ export default function StudyLinks({
   }[plan.drillMode];
   return (
     <div className="study-links">
-      <Link href={links.review} title={pipeline[id].vocabTheme}>
+      <SpotlightCard as="link" href={links.review} title={pipeline[id].vocabTheme}>
         <Layers size={16} />
         {compact ? (
           "Vocab pack"
@@ -32,8 +33,8 @@ export default function StudyLinks({
             Review vocab pack<small>{plan.vocabTheme}</small>
           </>
         )}
-      </Link>
-      <Link href={links.passage}>
+      </SpotlightCard>
+      <SpotlightCard as="link" href={links.passage}>
         <Headphones size={16} />
         Read &amp; listen
         {!compact && (
@@ -41,12 +42,12 @@ export default function StudyLinks({
             {passageTitle}
           </small>
         )}
-      </Link>
+      </SpotlightCard>
       {!compact && (
-        <Link href={links.drill}>
+        <SpotlightCard as="link" href={links.drill}>
           <PenLine size={16} />
           Active drill<small>{mode}</small>
-        </Link>
+        </SpotlightCard>
       )}
       {compact && (
         <Link className="open-lesson" href={"/learn/" + id}>

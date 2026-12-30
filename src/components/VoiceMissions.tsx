@@ -1,3 +1,4 @@
+import SpotlightCard from "./SpotlightCard";
 import { Check, ArrowRight, X, CheckCircle2 } from "lucide-react";
 import { findMission, type VoiceMission } from "@/data/voice-missions";
 import { missionPassed } from "@/lib/call-report";
@@ -11,7 +12,7 @@ export function MissionPicker() {
   return (
     <div className="mission-grid" role="group" aria-label="Choose a mission">
       {choices.map((m) => (
-        <button
+        <SpotlightCard as="button"
           key={m.id}
           aria-pressed={mission === m}
           onClick={() => select(m.id)}
@@ -22,7 +23,7 @@ export function MissionPicker() {
               <CheckCircle2 size={14} /> Passed
             </small>
           )}
-        </button>
+        </SpotlightCard>
       ))}
     </div>
   );

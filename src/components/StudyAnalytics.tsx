@@ -1,4 +1,5 @@
 "use client";
+import AnimatedNumber from "./AnimatedNumber";
 import { StudyLink as Link } from "./OfflineSupport";
 import { useState } from "react";
 import { ArrowRight } from "lucide-react";
@@ -94,7 +95,7 @@ export default function StudyAnalytics({
       <div className="analytics-overview">
         <section className="panel readiness">
           <h2>B2 exam readiness</h2>
-          <strong className="num">{score}%</strong>
+          <strong className="num"><AnimatedNumber value={score} />%</strong>
           <Link
             href={score === 100 ? "/practice?tab=exams&level=B2" : weakest.href}
           >

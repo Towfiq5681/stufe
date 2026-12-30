@@ -1,6 +1,6 @@
 "use client";
 import { OfflineStatus } from "./OfflineSupport";
-import { MotionConfig } from "motion/react";
+import { LazyMotion, domMax, MotionConfig } from "motion/react";
 import ThemeToggle from "./ThemeToggle";
 import StufeMark from "./StufeMark";
 import FloatingVoiceShortcut from "./FloatingVoiceShortcut";
@@ -34,6 +34,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const showVoice = path !== "/login" && path !== "/auth/callback";
   return (
     <MotionConfig reducedMotion="user">
+      <LazyMotion features={domMax} strict>
       <VoiceSession
         signedIn={!!userEmail && showVoice}
         key={userEmail ?? "guest"}
@@ -103,6 +104,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         </main>
         {showVoice && <FloatingVoiceShortcut />}
       </VoiceSession>
+    </LazyMotion>
     </MotionConfig>
   );
 }

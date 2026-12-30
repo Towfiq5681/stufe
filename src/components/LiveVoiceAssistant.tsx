@@ -47,6 +47,7 @@ export default function LiveVoiceAssistant({
     mission,
   } = useVoiceSession();
   const {
+    meters,
     status,
     elapsed,
     transcript,
@@ -61,13 +62,44 @@ export default function LiveVoiceAssistant({
   useEffect(() => {
     const dot = statusDot.current;
     if (!dot) return;
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    const meter =
+      status === "Listening" || status === "Speaking"
+        ? meters.current?.[status]
+        : null;
+    const samples = new Float32Array(meter?.fftSize ?? 0);
+    let frame = 0,
+      level = 0;
+    const stop = () => {
+      cancelAnimationFrame(frame);
+      dot.style.removeProperty("--voice-level");
+      dot.dataset.hidden = "true";
+    };
+    const tick = () => {
+      if (!meter || document.hidden || motion.matches) return stop();
+      meter.getFloatTimeDomainData(samples);
+      let sum = 0;
+      for (let i = 0; i < samples.length; i++) sum += samples[i] * samples[i];
+      const rms = Math.sqrt(sum / samples.length);
+      level = Math.max(level * 0.86, Math.min(1, rms * 6));
+      dot.style.setProperty("--voice-level", level.toFixed(3));
+      frame = requestAnimationFrame(tick);
+    };
     const sync = () => {
-      dot.dataset.hidden = String(document.hidden);
+      stop();
+      if (!visible || document.hidden || motion.matches) return;
+      dot.dataset.hidden = "false";
+      if (meter) tick();
     };
     sync();
     document.addEventListener("visibilitychange", sync);
-    return () => document.removeEventListener("visibilitychange", sync);
-  }, [signedIn]);
+    motion.addEventListener("change", sync);
+    return () => {
+      stop();
+      document.removeEventListener("visibilitychange", sync);
+      motion.removeEventListener("change", sync);
+    };
+  }, [meters, visible, status, signedIn]);
   const idle = status === "Idle",
     connecting = status === "Connecting",
     muted = status === "Muted";

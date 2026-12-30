@@ -1,5 +1,6 @@
 import { type RecordDrill } from "@/lib/mistakes";
-import { LayoutGroup, motion } from "motion/react";
+import { LayoutGroup } from "motion/react";
+import * as motion from "motion/react-m";
 import { snappySpring, tactileTap } from "@/lib/motion";
 import { Levels } from "./SegmentedControl";
 import { Check } from "lucide-react";

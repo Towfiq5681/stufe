@@ -1,4 +1,5 @@
 "use client";
+import AnimatedNumber from "./AnimatedNumber";
 import { Switch } from "./SegmentedControl";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { Headphones, Play } from "lucide-react";
@@ -534,7 +535,7 @@ export default function MockExamRunner({
         <>
           {submitted ? (
             <h3 role="status" data-right={result >= 60}>
-              {result}/100 · {result >= 60 ? "Pass" : "Retake needed"} · Saved
+              <AnimatedNumber value={result} />/100 · {result >= 60 ? "Pass" : "Retake needed"} · Saved
             </h3>
           ) : (
             <>

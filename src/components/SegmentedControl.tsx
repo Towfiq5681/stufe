@@ -1,4 +1,5 @@
-import { LayoutGroup, motion } from "motion/react";
+import { LayoutGroup } from "motion/react";
+import * as motion from "motion/react-m";
 import { snappySpring } from "@/lib/motion";
 import { useId } from "react";
 import type { LevelFilter } from "@/types/srs";

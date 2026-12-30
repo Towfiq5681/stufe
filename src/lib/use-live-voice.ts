@@ -88,6 +88,10 @@ export function useLiveVoice(active: boolean) {
   const { update } = useProgress();
   const call = useRef<Call | null>(null);
   const [sessionLanguage, setSessionLanguage] = useState<ReplyLanguage>("de");
+  const meters = useRef<{
+    Listening: AnalyserNode;
+    Speaking: AnalyserNode;
+  } | null>(null);
   const [status, setStatus] = useState<Status>("Idle");
   const [elapsed, setElapsed] = useState(0);
   const [transcript, setTranscript] = useState<Line[]>([]);
@@ -203,6 +207,9 @@ export function useLiveVoice(active: boolean) {
         capture.disconnect();
       }
       source?.disconnect();
+      meters.current?.Listening.disconnect();
+      meters.current?.Speaking.disconnect();
+      meters.current = null;
       stream?.getTracks().forEach((t) => t.stop());
       if (socket) {
         socket.onclose =
@@ -256,6 +263,7 @@ export function useLiveVoice(active: boolean) {
       const sound = context.createBufferSource();
       sound.buffer = buffer;
       sound.connect(context.destination);
+      if (meters.current) sound.connect(meters.current.Speaking);
       queued.add(sound);
       sound.onended = () => {
         queued.delete(sound);
@@ -394,6 +402,12 @@ export function useLiveVoice(active: boolean) {
         return;
       }
       source = audio.createMediaStreamSource(mic);
+      // Parallel analysis taps never route microphone samples to the speakers.
+      const Listening = audio.createAnalyser(),
+        Speaking = audio.createAnalyser();
+      Listening.fftSize = Speaking.fftSize = 512;
+      meters.current = { Listening, Speaking };
+      source.connect(Listening);
       source.connect(capture);
       capture.connect(audio.destination);
       const { data } = await supabase.auth.getSession();
@@ -466,6 +480,7 @@ export function useLiveVoice(active: boolean) {
     connect,
     disconnect: () => call.current?.end(),
     mute: () => call.current?.mute(),
+    meters,
     status,
     elapsed,
     transcript,

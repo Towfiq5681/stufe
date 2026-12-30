@@ -2,7 +2,7 @@ import { findMission } from "@/data/voice-missions";
 import { notebook } from "./mistakes";
 import { outputPrompts } from "@/data/output-prompts";
 import { parts } from "@/types/srs";
-import { vocabSeed } from "@/data/vocab-seed";
+import { vocabIds } from "@/data/vocab/ids";
 import {
   newCardLimits,
   examModules,
@@ -198,7 +198,7 @@ export function parse(json: string): {
     !record(gates)
   )
     throw Error("Invalid review data");
-  const ids = new Set(vocabSeed.map((c) => c.id));
+  const ids = new Set(vocabIds);
   for (const c of customCards) {
     if (
       !c ||

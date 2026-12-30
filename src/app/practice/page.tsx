@@ -1,7 +1,8 @@
 "use client";
 import "./exams.css";
 import "./gym.css";
-import { LayoutGroup, motion } from "motion/react";
+import { LayoutGroup } from "motion/react";
+import * as motion from "motion/react-m";
 import { snappySpring } from "@/lib/motion";
 import { useSearchParams } from "next/navigation";
 import { stages } from "@/lib/curriculum-plan";
@@ -9,12 +10,15 @@ import { examModules, type ExamModule } from "@/types/learning";
 import { Suspense, useRef, useLayoutEffect, useState } from "react";
 import { useProgress } from "@/lib/use-progress";
 import GrammarDrills from "@/components/GrammarDrills";
-import ReadingListeningLab from "@/components/ReadingListeningLab";
+import dynamic from "next/dynamic";
 import "./studio.css";
 import OutputLab from "@/components/OutputLab";
 import LiveVoiceAssistant from "@/components/LiveVoiceAssistant";
 import AiTutor, { TutorSignIn } from "@/components/AiTutor";
-import ExamSimulator from "@/components/ExamSimulator";
+const ReadingListeningLab = dynamic(
+  () => import("@/components/ReadingListeningLab"),
+);
+const ExamSimulator = dynamic(() => import("@/components/ExamSimulator"));
 
 const tabs = [
   "Grammar drills",
@@ -54,7 +58,13 @@ function PracticeTabs({ exam }: { exam?: ExamModule }) {
             ? 4
             : 0;
   const [live, setLive] = useState(true);
-  const [tab, setTab] = useState(initialTab);
+  // Mount heavy tools on first use, then retain their timers and answers.
+  const [tab, select] = useState(initialTab);
+  const [visited, setVisited] = useState([initialTab]);
+  function setTab(next: number) {
+    select(next);
+    setVisited((tabs) => (tabs.includes(next) ? tabs : [...tabs, next]));
+  }
   const tabList = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const bar = tabList.current;
@@ -215,26 +225,28 @@ function PracticeTabs({ exam }: { exam?: ExamModule }) {
             aria-labelledby="mode-3"
             hidden={tab !== 3}
           >
-            <ExamSimulator
-              key={userEmail ?? "guest"}
-              active={tab === 3}
-              initialModule={exam}
-              initialLevel={initialTab === 3 ? level : undefined}
-              today={state.today}
-              attempts={state.progress.examAttempts}
-              remove={(id) =>
-                update((p) => ({
-                  ...p,
-                  examAttempts: p.examAttempts.filter((a) => a.id !== id),
-                }))
-              }
-              log={(attempt) =>
-                update((p) => ({
-                  ...p,
-                  examAttempts: [...p.examAttempts, attempt],
-                }))
-              }
-            />
+            {visited.includes(3) && (
+              <ExamSimulator
+                key={userEmail ?? "guest"}
+                active={tab === 3}
+                initialModule={exam}
+                initialLevel={initialTab === 3 ? level : undefined}
+                today={state.today}
+                attempts={state.progress.examAttempts}
+                remove={(id) =>
+                  update((p) => ({
+                    ...p,
+                    examAttempts: p.examAttempts.filter((a) => a.id !== id),
+                  }))
+                }
+                log={(attempt) =>
+                  update((p) => ({
+                    ...p,
+                    examAttempts: [...p.examAttempts, attempt],
+                  }))
+                }
+              />
+            )}
           </div>
           <div
             role="tabpanel"
@@ -242,15 +254,19 @@ function PracticeTabs({ exam }: { exam?: ExamModule }) {
             aria-labelledby="mode-4"
             hidden={tab !== 4}
           >
-            <ReadingListeningLab
-              initialMode={
-                mode === "dictation" || mode === "shadowing" ? mode : "passages"
-              }
-              initialLevel={initialTab === 4 ? level : undefined}
-              passageId={params.get("passage")}
-              active={tab === 4}
-              key={userEmail ?? "guest"}
-            />
+            {visited.includes(4) && (
+              <ReadingListeningLab
+                initialMode={
+                  mode === "dictation" || mode === "shadowing"
+                    ? mode
+                    : "passages"
+                }
+                initialLevel={initialTab === 4 ? level : undefined}
+                passageId={params.get("passage")}
+                active={tab === 4}
+                key={userEmail ?? "guest"}
+              />
+            )}
           </div>
         </>
       )}

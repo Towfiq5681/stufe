@@ -1,4 +1,5 @@
-import { motion, useIsPresent, useReducedMotion } from "motion/react";
+import { useIsPresent, useReducedMotion } from "motion/react";
+import * as motion from "motion/react-m";
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { gentleSpring, fade } from "@/lib/motion";
 

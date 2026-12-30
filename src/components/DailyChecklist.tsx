@@ -1,3 +1,4 @@
+import AnimatedNumber from "./AnimatedNumber";
 import { clockLabel, timerAction, useDailyTimers } from "@/lib/daily-timers";
 import {
   Play,
@@ -55,7 +56,7 @@ export default function DailyChecklist({
           aria-live="polite"
         >
           <span>
-            <b className="text-accent">{minutes}</b> / {total} min
+            <b className="text-accent"><AnimatedNumber value={minutes} /></b> / {total} min
           </span>
           <svg
             width="26"

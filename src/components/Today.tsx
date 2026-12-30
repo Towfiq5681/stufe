@@ -1,4 +1,5 @@
 ﻿"use client";
+import SpotlightCard from "./SpotlightCard";
 import BackupControls from "./BackupControls";
 import StudyLinks from "./StudyLinks";
 import { examLink } from "@/data/lessons/pipeline";
@@ -137,7 +138,7 @@ export default function Today({ lessons }: { lessons: typeof course }) {
         projected={getProjectedLevel(dailyGoal)}
         pace={getPaceStatus(startDate, today, Math.min(300, dates.length))}
       />
-      <section className="panel guided-session">
+      <SpotlightCard as="section" className="panel guided-session">
         <Link
           className="resume-course"
           href={next ? "/learn/" + next.id : "/learn"}
@@ -186,7 +187,7 @@ export default function Today({ lessons }: { lessons: typeof course }) {
             <ArrowRight size={16} />
           </span>
         </Link>
-      </section>
+      </SpotlightCard>
       <DailyChecklist
         reviewed={progress.dailyReviewCounts[today] ?? 0}
         practiced={progress.dailyOutputCounts[today] ?? 0}

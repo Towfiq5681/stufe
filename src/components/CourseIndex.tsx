@@ -1,4 +1,5 @@
 "use client";
+import AnimatedNumber from "./AnimatedNumber";
 
 import { StudyLink as Link } from "./OfflineSupport";
 import { ArrowRight, CircleCheck, Clock3 } from "lucide-react";
@@ -26,7 +27,7 @@ export default function CourseIndex({ lessons }: { lessons: typeof course }) {
         <h1>Learn German</h1>
         <div className="overall-course">
           <p className="text-sm text-secondary" aria-live="polite">
-            <strong className="num text-accent">{totalDone} / {lessons.length}</strong> lessons completed
+            <strong className="num text-accent"><AnimatedNumber value={totalDone} /> / {lessons.length}</strong> lessons completed
           </p>
           <div className="score-track" role="progressbar" aria-label="Overall course progress"
             aria-valuenow={totalDone} aria-valuemin={0} aria-valuemax={lessons.length}>

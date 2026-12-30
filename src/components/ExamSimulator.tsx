@@ -1,4 +1,6 @@
 "use client";
+import SpotlightCard from "./SpotlightCard";
+import AnimatedNumber from "./AnimatedNumber";
 import { Switch } from "./SegmentedControl";
 import { examResults } from "@/lib/exam-results";
 import MockExamRunner from "./MockExamRunner";
@@ -288,7 +290,7 @@ export default function ExamSimulator({
         {results.map(({ module, score }) => {
           const Icon = icons[module];
           return (
-            <button
+            <SpotlightCard as="button"
               key={module}
               aria-pressed={name === module}
               disabled={running}
@@ -312,14 +314,14 @@ export default function ExamSimulator({
                   score === undefined ? "empty" : score >= 60 ? "pass" : "fail"
                 }
               >
-                {score !== undefined && <b className="num">{score} </b>}
+                {score !== undefined && <b className="num"><AnimatedNumber value={score} /> </b>}
                 {score === undefined
                   ? "No score"
                   : score >= 60
                     ? "Pass"
                     : "Retake needed"}
               </span>
-            </button>
+            </SpotlightCard>
           );
         })}
       </div>
