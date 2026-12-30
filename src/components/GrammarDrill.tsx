@@ -273,8 +273,8 @@ export default function GrammarDrill({
               )}
               <span>
                 Question{" "}
-                <span className="num">
-                  {index + 1} / {questions.length}
+                <span className="question-count">
+                  {index + 1}<span>/</span>{questions.length}
                 </span>
               </span>
             </div>

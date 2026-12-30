@@ -69,7 +69,7 @@ export default function CourseIndex({ lessons }: { lessons: typeof course }) {
         <ol className="course-list">
           {stage.map((l) => {
             const complete = ids.includes(l.id);
-            const resume = !complete && state?.progress.lastLessonId === l.id;
+            const resume = ids.length > 0 && !complete && state?.progress.lastLessonId === l.id;
             return (
               <li key={l.id}>
                 <Link href={"/learn/" + l.id} className="panel course-row" data-next={upNext === l}>
@@ -80,7 +80,7 @@ export default function CourseIndex({ lessons }: { lessons: typeof course }) {
                   </div>
                   <span className="course-action">
                     {complete && <CircleCheck size={17} aria-label="Completed" />}
-                    {complete ? "Review" : resume ? "Resume" : upNext===l ? "Up next" : "Start"}
+                    {complete ? "Review" : resume ? "Resume" : "Start"}
                     {!complete && <ArrowRight size={16} />}
                   </span>
                 </Link>

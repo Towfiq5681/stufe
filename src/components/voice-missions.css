@@ -8,6 +8,30 @@
 .live-voice .voice-options .filters:only-child {
   display: flex;
 }
+.mission-level {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: 13px;
+  color: var(--ink-secondary);
+}
+.mission-level select {
+  width: 84px;
+  margin: 0;
+  flex: none;
+  background-color: var(--bg-surface);
+  color: var(--accent-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding-inline: 10px;
+  min-height: 42px;
+  font-weight: 650;
+}
+.voice-toolbar .segments [aria-pressed="true"] .glass-lens > span {
+  background: color-mix(in srgb, var(--accent-primary) 10%, var(--lens-fill));
+}
 .mission-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

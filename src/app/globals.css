@@ -47,7 +47,7 @@
   --voice-shadow-hover: #182e514d;
   --drawer-shadow: #16161826;
   --overlay: #16161866;
-  --drawer-overlay: #1616182b;
+  --drawer-overlay: #16161866;
   --key-border: #ffffff66;
 }
 [data-theme="dark"] {
@@ -85,7 +85,7 @@
   --voice-shadow-hover: #080a1099;
   --drawer-shadow: #080a1080;
   --overlay: #090b10a8;
-  --drawer-overlay: #090b1080;
+  --drawer-overlay: #090b10ad;
 }
 @theme inline {
   --font-sans: "Plus Jakarta Sans Variable", sans-serif;
@@ -1084,6 +1084,7 @@ kbd {
   color: var(--accent-primary);
 }
 .drill h2 {
+  letter-spacing: normal;
   font-size: clamp(24px, 3vw, 34px);
   line-height: 1.45;
   text-align: center;
@@ -2496,6 +2497,8 @@ kbd {
   font-family: inherit;
 }
 #voice-drawer {
+  scrollbar-width: thin;
+  scrollbar-color: var(--ink-secondary) transparent;
   position: fixed;
   inset: auto 24px 24px auto;
   margin: 0;
@@ -2512,6 +2515,8 @@ kbd {
   color: var(--ink-primary);
 }
 #voice-drawer::backdrop {
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
   background: var(--drawer-overlay);
 }
 body:has(#voice-drawer[open]) {
@@ -2572,10 +2577,9 @@ body:has(#voice-drawer[open]) {
   display: grid;
   grid-template-columns: 1fr 1fr;
 }
-.drawer-body .panel {
-  border: 0;
+.drawer-body .live-voice > .panel {
+  padding: 20px;
   box-shadow: none;
-  padding: 0;
 }
 .drawer-body .panel h2 {
   font-size: 17px;
@@ -3023,7 +3027,7 @@ input:checked + .box svg path { stroke-dashoffset: 0; }
 
 }
 #voice-drawer { transform-origin: bottom right; }
-:is(#voice-drawer, .study-settings)[open]::backdrop {
+.study-settings[open]::backdrop {
   animation: appear var(--dur-fast) ease-out;
 }
 :is(#voice-drawer, .study-settings)[inert] {

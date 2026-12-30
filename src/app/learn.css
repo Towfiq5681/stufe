@@ -168,14 +168,15 @@
   justify-content: space-between;
   gap: 8px;
   padding-block: 12px;
+  padding-inline-end: 30px;
   margin-bottom: 20px;
   background: var(--bg-canvas);
 }
-@supports ((backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px))) {
+@supports ((backdrop-filter: blur(24px)) or (-webkit-backdrop-filter: blur(24px))) {
   .lesson-topbar {
-    background: color-mix(in srgb, var(--bg-canvas) 88%, transparent);
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
+    background: color-mix(in srgb, var(--bg-canvas) 97%, transparent);
+    -webkit-backdrop-filter: blur(24px);
+    backdrop-filter: blur(24px);
   }
 }
 .lesson-topbar .course-back { margin: 0; }
@@ -193,6 +194,7 @@
   .lesson-topbar {
     top: var(--header-height, calc(67px + env(safe-area-inset-top, 0px)));
     padding-block: 9px;
+    padding-inline-end: 16px;
     margin-bottom: 16px;
   }
   .lesson-topbar .num { font-size: 12px; }
@@ -314,6 +316,7 @@
   position: relative;
   display: grid;
   place-content: center;
+  padding-inline: 5px;
   min-height: 72px;
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
@@ -324,7 +327,7 @@
   font-size: 25px;
   line-height: 1.2;
 }
-.alphabet-grid small { font-size: 12px; white-space: nowrap; }
+.alphabet-grid small { font: 500 11px/1.5 var(--font-sans); letter-spacing: normal; white-space: nowrap; }
 .alphabet-grid button[data-special="true"] {
   border-color: color-mix(in srgb, var(--warm-text) 46%, var(--bg-surface));
   background: var(--warm-soft);

@@ -1,4 +1,6 @@
 "use client";
+import * as m from "motion/react-m";
+import type { CEFRLevel } from "@/types/learning";
 import ToolPanel from "./ToolPanel";
 import { SlidersHorizontal } from "lucide-react";
 import StufeOwl from "./StufeOwl";
@@ -112,9 +114,14 @@ export default function LiveVoiceAssistant({
   useEffect(() => {
     if (feed.current) feed.current.scrollTop = feed.current.scrollHeight;
   }, [transcript, visible]);
+  function chooseLevel(next: CEFRLevel) {
+    setLevel(next);
+    if (scenario === "debate" && next !== "B2") setScenario("conversation");
+  }
   return (
     <div className="live-voice">
-      <div className="voice-toolbar">
+      {/* Keep the lens in toolbar coordinates when the bottom sheet changes height. */}
+      <m.div layoutRoot className="voice-toolbar">
         <Switch
           label="Voice practice"
           items={["Free talk", "Missions (12)"] as const}
@@ -135,11 +142,7 @@ export default function LiveVoiceAssistant({
                   key={l}
                   disabled={!idle}
                   aria-pressed={level === l}
-                  onClick={() => {
-                    setLevel(l);
-                    if (scenario === "debate" && l !== "B2")
-                      setScenario("conversation");
-                  }}
+                  onClick={() => chooseLevel(l)}
                 >
                   {l}
                 </button>
@@ -168,8 +171,8 @@ export default function LiveVoiceAssistant({
             )}
           </div>
         </ToolPanel>
-      </div>
-      {mission && idle && <MissionPicker />}
+      </m.div>
+      {mission && idle && <MissionPicker chooseLevel={chooseLevel} />}
       <section className="panel">
         {mission ? (
           <MissionBrief avatar={!drawer} key={mission.id} mission={mission} />

@@ -1,3 +1,4 @@
+import type { CEFRLevel } from "@/types/learning";
 import StufeOwl from "./StufeOwl";
 import TouchButton from "@/components/TouchButton";
 import SpotlightCard from "./SpotlightCard";
@@ -9,25 +10,33 @@ import Speaker from "./Speaker";
 import Disclosure from "./Disclosure";
 import { SaveCorrections } from "./AiFeedback";
 
-export function MissionPicker() {
-  const { choices, select, mission, completed } = useVoiceSession();
+export function MissionPicker({ chooseLevel }: { chooseLevel: (level: CEFRLevel) => void }) {
+  const { choices, select, mission, completed, level } = useVoiceSession();
   return (
-    <div className="mission-grid" role="group" aria-label="Choose a mission">
-      {choices.map((m) => (
-        <SpotlightCard as="button"
-          key={m.id}
-          aria-pressed={mission === m}
-          onClick={() => select(m.id)}
-        >
-          <span lang="de">{m.title}</span>
-          {completed.includes(m.id) && (
-            <small>
-              <CheckCircle2 size={14} /> Passed
-            </small>
-          )}
-        </SpotlightCard>
-      ))}
-    </div>
+    <>
+      <label className="mission-level">
+        <span>3 missions per level · A1–B2</span>
+        <select aria-label="Mission level" value={level} onChange={(e) => chooseLevel(e.target.value as CEFRLevel)}>
+          {["A1", "A2", "B1", "B2"].map(l => <option key={l}>{l}</option>)}
+        </select>
+      </label>
+      <div className="mission-grid" role="group" aria-label="Choose a mission">
+        {choices.map((m) => (
+          <SpotlightCard as="button"
+            key={m.id}
+            aria-pressed={mission === m}
+            onClick={() => select(m.id)}
+          >
+            <span lang="de">{m.title}</span>
+            {completed.includes(m.id) && (
+              <small>
+                <CheckCircle2 size={14} /> Passed
+              </small>
+            )}
+          </SpotlightCard>
+        ))}
+      </div>
+    </>
   );
 }
 function Phrase({ phrase }: { phrase: string }) {

@@ -77,7 +77,7 @@ export default function CefrTimeline({
       </div>
       <details>
         <summary>
-          CEFR transit rail · <span className="num">{earned.toFixed(1)}%</span>{" "}
+          CEFR transit rail · <span className="rail-value">{earned.toFixed(1)}%</span>{" "}
           complete
         </summary>
         {pace && (
@@ -92,7 +92,7 @@ export default function CefrTimeline({
         </div>
         <div className="rail-summary flex justify-between flex-wrap gap-2">
           <div className="percent" aria-live="polite">
-            <span>{((finished / 300) * 100).toFixed(1)}%</span> complete
+            <span className="rail-value">{earned.toFixed(1)}%</span> complete
           </div>
           <div>
             Day <span>300</span> estimate <b>{projected}</b>

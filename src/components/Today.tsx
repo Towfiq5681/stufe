@@ -45,6 +45,7 @@ export default function Today({ lessons }: { lessons: typeof course }) {
   const active = activeMistakes(progress.mistakes);
   const top = [...countsFor(active)].sort((a, b) => b[1] - a[1])[0]?.[0];
   const next = lessons.find((l) => !progress.completedLessonIds.includes(l.id));
+  const resume = progress.completedLessonIds.length > 0 && progress.lastLessonId === next?.id;
   const ready = stages.filter(({ level }) => {
     const stage = lessons.filter((l) => l.level === level);
     return (
@@ -146,7 +147,7 @@ export default function Today({ lessons }: { lessons: typeof course }) {
             </h2>
           </div>
           <Link className="save" href={next ? "/learn/" + next.id : "/learn"}>
-            {next ? "Start lesson" : "Review course"} <ArrowRight size={17} />
+            {!next ? "Review course" : resume ? "Resume" : "Start lesson"} <ArrowRight size={17} />
           </Link>
         </div>
         {(next || active.length > 0) && (
