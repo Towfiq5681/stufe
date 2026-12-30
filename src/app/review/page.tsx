@@ -1,4 +1,5 @@
 "use client";
+import TouchButton from "@/components/TouchButton";
 import dynamic from "next/dynamic";
 import { LayoutGroup } from "motion/react";
 import * as motion from "motion/react-m";
@@ -96,14 +97,14 @@ function ReviewWorkspace({
     <>
       <header className="review-header">
         <h1>Review</h1>
-        <button className="reset" onClick={() => open({ kind: "import" })}>
+        <TouchButton className="reset" onClick={() => open({ kind: "import" })}>
           <Upload size={16} />
           Import CSV
-        </button>
-        <button className="reset" onClick={() => open({ kind: "add" })}>
+        </TouchButton>
+        <TouchButton className="reset" onClick={() => open({ kind: "add" })}>
           <Plus size={17} />
           Add card
-        </button>
+        </TouchButton>
       </header>
       <LayoutGroup id="review">
         <div className="practice-tabs" role="tablist" aria-label="Vocabulary">
@@ -231,12 +232,12 @@ function ReviewWorkspace({
               </p>
               <div className="flex gap-5 justify-end mt-6">
                 <button onClick={close}>Cancel</button>
-                <button
+                <TouchButton
                   className="save delete-card"
                   onClick={() => remove(modal.card)}
                 >
                   Delete card
-                </button>
+                </TouchButton>
               </div>
             </>
           ) : (

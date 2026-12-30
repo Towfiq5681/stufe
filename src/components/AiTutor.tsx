@@ -1,4 +1,5 @@
 "use client";
+import TouchButton from "@/components/TouchButton";
 import { useState, useRef, useEffect } from "react";
 import { StudyLink as Link } from "./OfflineSupport";
 import type { CEFRLevel } from "@/types/learning";
@@ -68,9 +69,9 @@ export default function AiTutor({ active }: { active: boolean }) {
             </option>
           ))}
         </select>
-        <button className="ai-reset" onClick={() => setSession((s) => s + 1)}>
+        <TouchButton className="ai-reset" onClick={() => setSession((s) => s + 1)}>
           <RotateCcw size={15} /> New session
-        </button>
+        </TouchButton>
       </div>
       <Conversation
         active={active}
@@ -253,7 +254,7 @@ function Conversation({
               ? "Send this recording to Gemini."
               : "Messages go to Gemini. This chat stays in this tab."}
           </small>
-          <button
+          <TouchButton
             className="save"
             disabled={
               (!text.trim() && !rec.clip) || pending || rec.phase !== "idle"
@@ -261,7 +262,7 @@ function Conversation({
           >
             <Send size={16} />
             {rec.clip ? "Send audio" : "Send"}
-          </button>
+          </TouchButton>
         </div>
       </form>
     </section>

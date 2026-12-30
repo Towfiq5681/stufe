@@ -1,4 +1,5 @@
 "use client";
+import TouchButton from "@/components/TouchButton";
 import SpotlightCard from "./SpotlightCard";
 import AnimatedNumber from "./AnimatedNumber";
 import { Switch } from "./SegmentedControl";
@@ -131,14 +132,14 @@ function ModuleClock({ name }: { name: ExamModule }) {
         {timeLabel(prep ? left - 900000 : left)}
       </div>
       <div className="flex gap-3">
-        <button className="save" disabled={!left} onClick={() => change(false)}>
+        <TouchButton className="save" disabled={!left} onClick={() => change(false)}>
           {running ? <Pause size={16} /> : <Play size={16} />}
           {running ? "Pause" : left < total ? "Resume" : "Start"}
-        </button>
-        <button className="reset" onClick={() => change(true)}>
+        </TouchButton>
+        <TouchButton className="reset" onClick={() => change(true)}>
           <RotateCcw size={16} />
           Reset
-        </button>
+        </TouchButton>
       </div>
     </div>
   );
@@ -219,7 +220,7 @@ function LogForm({
           )}
         </label>
       )}
-      <button className="save">Log attempt</button>
+      <TouchButton className="save">Log attempt</TouchButton>
     </form>
   );
 }

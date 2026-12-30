@@ -1,11 +1,18 @@
 "use client";
+import TouchButton from "@/components/TouchButton";
 import { capture } from "@/lib/mistakes";
 import { AnimatePresence, useIsPresent, useReducedMotion } from "motion/react";
 import * as motion from "motion/react-m";
 import { gentleSpring, fade } from "@/lib/motion";
-import { useSpring } from "motion/react";
+import { useSwipe } from "@/lib/use-swipe";
+import {
+  useSpring,
+  useMotionValue,
+  useTransform,
+  useDragControls,
+} from "motion/react";
 import { Levels } from "./SegmentedControl";
-import { useEffectEvent, useEffect, useState } from "react";
+import { useEffectEvent, useEffect, useState, useRef } from "react";
 import VocabThemeFilter, { matchesTheme } from "./VocabThemeFilter";
 import { CheckCircle2 } from "lucide-react";
 import { caseHint } from "@/data/vocab/governance";
@@ -50,6 +57,7 @@ export default function FlashcardSession({
   setFilter: (level: LevelFilter) => void;
   open: () => void;
 }) {
+  const actions = useRef<HTMLDivElement>(null);
   const audioSupported = useSpeechSupported();
   const { state, update } = useProgress();
 
@@ -100,6 +108,18 @@ export default function FlashcardSession({
   const mastered = cards.filter(
     (c) => schedules[c.id]?.intervalDays >= 21,
   ).length;
+
+  useEffect(() => {
+    if (!back || !active || !matchMedia("(max-width: 767px)").matches) return;
+    // The document reserves scroll padding for the dock and voice launcher.
+    actions.current?.scrollIntoView({
+      block: "nearest",
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "instant"
+        : "smooth",
+    });
+  }, [active, back]);
+
   function flip() {
     if (card) setRevealed(back ? "" : card.id);
   }
@@ -253,7 +273,7 @@ export default function FlashcardSession({
                     Test gender
                   </label>
                 </div>
-                <FlipCard back={back} flip={flip}>
+                <FlipCard rate={rate} back={back} flip={flip}>
                   {[false, true].map((answerSide) => (
                     <div
                       key={String(answerSide)}
@@ -320,6 +340,7 @@ export default function FlashcardSession({
                 <motion.div
                   layout="position"
                   transition={gentleSpring}
+                  ref={actions}
                   className="card-actions"
                 >
                   {back && intervals ? (
@@ -336,9 +357,9 @@ export default function FlashcardSession({
                       })}
                     </div>
                   ) : (
-                    <button className="save reveal" onClick={flip}>
+                    <TouchButton className="save reveal" onClick={flip}>
                       Show answer <kbd>Space</kbd>
-                    </button>
+                    </TouchButton>
                   )}
                 </motion.div>
               </>
@@ -359,7 +380,7 @@ export default function FlashcardSession({
                 </p>
                 <div className="flex gap-4 flex-wrap items-center justify-center">
                   {remaining > 0 && studied >= allowance && (
-                    <button
+                    <TouchButton
                       className="save"
                       onClick={() =>
                         update({
@@ -372,7 +393,7 @@ export default function FlashcardSession({
                       }
                     >
                       Study <span className="num">10</span> more new cards
-                    </button>
+                    </TouchButton>
                   )}
                   {scheduled.length > 0 && (
                     <button
@@ -462,15 +483,26 @@ function FlashSurface({
 }
 
 function FlipCard({
+  rate,
   back,
   flip,
   children,
 }: {
   back: boolean;
   flip: () => void;
+  rate: (rating: ReviewRating) => void;
   children: React.ReactNode;
 }) {
   const reduced = useReducedMotion();
+  const present = useIsPresent();
+  const controls = useDragControls();
+  const swipe = useMotionValue(0);
+  const rotate = useTransform(swipe, (value) => value / 35);
+  const left = useTransform(swipe, [-38, 0], [1, 0]);
+  const right = useTransform(swipe, [0, 38], [0, 1]);
+  const { dragged, handlers } = useSwipe("x", (direction) => {
+    if (present && back) rate(direction < 0 ? 1 : 3);
+  });
   const x = useSpring(0, gentleSpring),
     y = useSpring(0, gentleSpring);
   function reset() {
@@ -478,12 +510,20 @@ function FlipCard({
     y.set(0);
   }
   return (
-    <div
+    <motion.div
+      {...handlers}
+      drag={back ? "x" : false}
+      dragControls={controls}
+      dragListener={false}
+      dragConstraints={{ left: 0, right: 0 }}
+      dragElastic={reduced ? 0 : 0.35}
+      style={{ x: swipe, rotate: reduced ? 0 : rotate }}
       className="flip-stage"
       data-back={back}
       onPointerLeave={reset}
       onPointerCancel={reset}
       onPointerMove={(e) => {
+        if (e.buttons) return reset();
         if (
           reduced ||
           e.pointerType === "touch" ||
@@ -499,7 +539,12 @@ function FlipCard({
         type="button"
         className="flip-target"
         aria-label={back ? "Show question" : "Flip flashcard"}
-        onClick={flip}
+        onPointerDown={(event) => {
+          if (back && event.button === 0) controls.start(event);
+        }}
+        onClick={(event) => {
+          if (!event.detail || !dragged.current) flip();
+        }}
       />
       <motion.div
         className="flip-tilt"
@@ -514,6 +559,16 @@ function FlipCard({
           {children}
         </motion.div>
       </motion.div>
-    </div>
+      <motion.span
+        aria-hidden
+        className="swipe-edge again"
+        style={{ opacity: left }}
+      />
+      <motion.span
+        aria-hidden
+        className="swipe-edge good"
+        style={{ opacity: right }}
+      />
+    </motion.div>
   );
 }

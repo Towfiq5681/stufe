@@ -1,4 +1,5 @@
 "use client";
+import TouchButton from "@/components/TouchButton";
 import { useMemo, useState, useRef } from "react";
 import { X } from "lucide-react";
 import { csvHeader, parseCsv, customCard } from "@/lib/csv-import";
@@ -129,9 +130,9 @@ export default function CsvImporter({
         <button type="button" onClick={close}>
           Cancel
         </button>
-        <button className="save" disabled={!ready.length || loading || !!error}>
+        <TouchButton className="save" disabled={!ready.length || loading || !!error}>
           Import cards
-        </button>
+        </TouchButton>
       </div>
     </form>
   );

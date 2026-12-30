@@ -2,6 +2,11 @@
 import { useEffect, useRef, type ComponentProps } from "react";
 import { StudyLink } from "./OfflineSupport";
 
+import * as motion from "motion/react-m";
+import { touchMotion } from "@/lib/motion";
+
+const PressLink = motion.create(StudyLink);
+
 type Props =
   | ({ as: "button" } & ComponentProps<"button">)
   | ({ as: "section" } & ComponentProps<"section">)
@@ -59,22 +64,32 @@ export default function SpotlightCard({ as, ...props }: Props) {
   const className = "spotlight " + (props.className ?? "");
   if (as === "button")
     return (
-      <button {...(props as ComponentProps<"button">)} className={className}>
-        {children}
-      </button>
-    );
-  if (as === "link")
-    return (
-      <StudyLink
-        {...(props as ComponentProps<typeof StudyLink>)}
+      <motion.button
+        {...touchMotion}
+        {...(props as ComponentProps<typeof motion.button>)}
         className={className}
       >
         {children}
-      </StudyLink>
+      </motion.button>
+    );
+  if (as === "link")
+    return (
+      <PressLink
+        {...touchMotion}
+        {...(props as ComponentProps<typeof PressLink>)}
+        className={className}
+      >
+        {children}
+      </PressLink>
     );
   return (
-    <section {...(props as ComponentProps<"section">)} className={className}>
+    <motion.section
+      {...touchMotion}
+      tabIndex={-1}
+      {...(props as ComponentProps<typeof motion.section>)}
+      className={className}
+    >
       {children}
-    </section>
+    </motion.section>
   );
 }

@@ -1,4 +1,5 @@
 "use client";
+import TouchButton from "@/components/TouchButton";
 import { grammarCategory, type RecordDrill } from "@/lib/mistakes";
 import { Levels, Switch } from "./SegmentedControl";
 import { useSearchParams } from "next/navigation";
@@ -247,7 +248,7 @@ export default function GrammarDrill({
                 <option key={t}>{t}</option>
               ))}
             </select>
-            <button
+            <TouchButton
               className="save"
               disabled={loading}
               onClick={(e) => {
@@ -260,7 +261,7 @@ export default function GrammarDrill({
                 : batch
                   ? "Generate 5 more"
                   : "Generate 5 AI drills"}
-            </button>
+            </TouchButton>
           </div>
         ) : (
           <Link href="/login" className="ai-link">
@@ -332,9 +333,9 @@ export default function GrammarDrill({
                   expected={answered ? q.options[q.answer] : undefined}
                 />
                 {!answered && (
-                  <button className="save" disabled={loading || !input.trim()}>
+                  <TouchButton className="save" disabled={loading || !input.trim()}>
                     Check answer
-                  </button>
+                  </TouchButton>
                 )}
               </form>
             ) : (
@@ -385,14 +386,14 @@ export default function GrammarDrill({
                           "Check capitalization in the model answer. German nouns always start with a capital letter. "}
                         {q.rule}
                       </p>
-                      <button
+                      <TouchButton
                         className="save"
                         disabled={loading}
                         onClick={next}
                       >
                         {attempted === questions.length ? "Results" : "Next"}
                         <ArrowRight size={16} />
-                      </button>
+                      </TouchButton>
                     </div>
                   </div>
                 </div>
@@ -420,13 +421,13 @@ export default function GrammarDrill({
               correct
             </p>
             {!batch && (
-              <button
+              <TouchButton
                 className="save"
                 disabled={loading}
                 onClick={() => reset(level)}
               >
                 Practice again
-              </button>
+              </TouchButton>
             )}
           </div>
         )}

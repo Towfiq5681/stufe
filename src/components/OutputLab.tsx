@@ -1,4 +1,5 @@
 "use client";
+import TouchButton from "@/components/TouchButton";
 import Reveal from "./Reveal";
 import Disclosure from "./Disclosure";
 import { Levels, Switch } from "./SegmentedControl";
@@ -256,10 +257,10 @@ function Exercise({
                     ? "Draft saved"
                     : "Saves as you type")}
             </small>
-            <button className="save" disabled={!text.trim()} onClick={copy}>
+            <TouchButton className="save" disabled={!text.trim()} onClick={copy}>
               <Copy size={16} />
               Copy text
-            </button>
+            </TouchButton>
           </div>
           <Grader
             key={userEmail ?? "guest"}
@@ -284,10 +285,10 @@ function Exercise({
               <span className="num">{counts[state.today] ?? 0}</span> practiced
               today
             </span>
-            <button className="save" onClick={mark}>
+            <TouchButton className="save" onClick={mark}>
               <Check size={17} />
               Mark practiced
-            </button>
+            </TouchButton>
           </div>
         </>
       )}

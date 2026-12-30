@@ -294,7 +294,6 @@
   background: var(--accent-soft);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .alphabet-grid button:enabled:active:not(.voice-shortcut) { transform: scale(.96); }
 }
 
 .alphabet-grid button[data-special="true"][data-playing="true"] {

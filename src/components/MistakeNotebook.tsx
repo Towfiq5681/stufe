@@ -1,3 +1,4 @@
+import TouchButton from "@/components/TouchButton";
 import { AnimatePresence, useReducedMotion } from "motion/react";
 import * as motion from "motion/react-m";
 import { useState } from "react";
@@ -51,9 +52,9 @@ function SmartFix({
             ? "The rest are ready for another round."
             : "All clear for this round."}
         </p>
-        <button className="save" onClick={finish}>
+        <TouchButton className="save" onClick={finish}>
           Back to Fehlerbuch
-        </button>
+        </TouchButton>
       </section>
     );
   const right = matches(answer, current.correctAnswer);
@@ -137,16 +138,16 @@ function SmartFix({
         </div>
       )}
       <div className="fix-line">
-        <button type="button" className="reset" onClick={finish}>
+        <TouchButton type="button" className="reset" onClick={finish}>
           End drill
-        </button>
-        <button className="save" disabled={!answer.trim()}>
+        </TouchButton>
+        <TouchButton className="save" disabled={!answer.trim()}>
           {checked
             ? index + 1 === queue.length
               ? "See results"
               : "Next"
             : "Check answer"}
-        </button>
+        </TouchButton>
       </div>
     </form>
   );
@@ -172,13 +173,13 @@ export default function MistakeNotebook({
           <h2>Fehlerbuch</h2>
           <p>Most frequent misses first</p>
         </div>
-        <button
+        <TouchButton
           className="save"
           disabled={!items.length}
           onClick={() => setQueue(items.slice(0, 10))}
         >
           Drill my mistakes <ArrowRight size={16} />
-        </button>
+        </TouchButton>
       </header>
       <div className="fix-filters" role="group" aria-label="Mistake category">
         {filters.map((k) => (
@@ -234,7 +235,7 @@ export default function MistakeNotebook({
                 {listen(m)}
               </div>
               <p>{m.ruleNote}</p>
-              <button
+              <TouchButton
                 className="reset"
                 onClick={() =>
                   update((p) => ({
@@ -246,7 +247,7 @@ export default function MistakeNotebook({
                 }
               >
                 <Check size={16} /> Mark resolved
-              </button>
+              </TouchButton>
             </motion.article>
           ))}
         </AnimatePresence>

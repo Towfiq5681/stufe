@@ -1,4 +1,5 @@
 "use client";
+import TouchButton from "@/components/TouchButton";
 import { useState } from "react";
 import { X } from "lucide-react";
 import { parts, type VocabCard, type LevelFilter } from "@/types/srs";
@@ -147,7 +148,7 @@ export default function CardEditor({
         <button type="button" onClick={close}>
           Cancel
         </button>
-        <button className="save">{card ? "Save changes" : "Save card"}</button>
+        <TouchButton className="save">{card ? "Save changes" : "Save card"}</TouchButton>
       </div>
     </form>
   );

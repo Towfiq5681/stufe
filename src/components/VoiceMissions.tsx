@@ -1,3 +1,4 @@
+import TouchButton from "@/components/TouchButton";
 import SpotlightCard from "./SpotlightCard";
 import { Check, ArrowRight, X, CheckCircle2 } from "lucide-react";
 import { findMission, type VoiceMission } from "@/data/voice-missions";
@@ -98,9 +99,9 @@ export function PostCallReport() {
       </small>
       {!report ? (
         <>
-          <button className="save" onClick={gradeCall} disabled={grading}>
+          <TouchButton className="save" onClick={gradeCall} disabled={grading}>
             {grading ? "Reviewing call…" : "Get Post-Call Report"}
-          </button>
+          </TouchButton>
           <small>
             Shares up to 40 transcript turns and 6,000 characters with Gemini.
             Starting another call replaces this transcript.

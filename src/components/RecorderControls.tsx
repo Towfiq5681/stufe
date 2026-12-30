@@ -1,3 +1,4 @@
+import TouchButton from "@/components/TouchButton";
 import { Mic, Square, RotateCcw } from "lucide-react";
 import {
   recordingLimitMs,
@@ -19,7 +20,7 @@ export default function RecorderControls({
   return (
     <div className="rec-controls">
       <div className="rec-line">
-        <button
+        <TouchButton
           type="button"
           className="ai-reset"
           disabled={busy || phase === "opening" || phase === "encoding"}
@@ -43,7 +44,7 @@ export default function RecorderControls({
                   : compact
                     ? "Mic"
                     : "Record"}
-        </button>
+        </TouchButton>
         {(!compact || recording || clip) && (
           <span className="num" role="timer" data-recording={recording}>
             {clockLabel(Math.floor(elapsed / 1000) * 1000)} /{" "}
@@ -51,14 +52,14 @@ export default function RecorderControls({
           </span>
         )}
         {clip && (
-          <button
+          <TouchButton
             className="discard"
             type="button"
             disabled={busy}
             onClick={rec.reset}
           >
             Discard
-          </button>
+          </TouchButton>
         )}
       </div>
       {clip && (

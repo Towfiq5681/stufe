@@ -1,4 +1,5 @@
 "use client";
+import TouchButton from "@/components/TouchButton";
 import "./voice-missions.css";
 import Disclosure from "./Disclosure";
 import { Switch } from "./SegmentedControl";
@@ -183,7 +184,7 @@ export default function LiveVoiceAssistant({
               </div>
               <div className="call-buttons">
                 {idle ? (
-                  <button
+                  <TouchButton
                     className="save"
                     disabled={voice.grading}
                     onClick={() =>
@@ -198,21 +199,21 @@ export default function LiveVoiceAssistant({
                   >
                     <Phone size={17} />
                     Start voice session
-                  </button>
+                  </TouchButton>
                 ) : (
                   <>
-                    <button
+                    <TouchButton
                       className="ai-reset"
                       disabled={connecting}
                       onClick={mute}
                     >
                       {muted ? <Mic size={16} /> : <MicOff size={16} />}
                       {muted ? "Unmute" : "Mute"}
-                    </button>
-                    <button className="save hangup" onClick={disconnect}>
+                    </TouchButton>
+                    <TouchButton className="save hangup" onClick={disconnect}>
                       <PhoneOff size={16} />
                       {connecting ? "Cancel" : "End call"}
-                    </button>
+                    </TouchButton>
                   </>
                 )}
               </div>

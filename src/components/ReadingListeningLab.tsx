@@ -1,5 +1,6 @@
 "use client";
 
+import TouchButton from "@/components/TouchButton";
 import DictationLab from "./DictationLab";
 import ShadowingLab from "./ShadowingLab";
 import Reveal from "./Reveal";
@@ -170,9 +171,9 @@ function PassageLab({ active, initialLevel, passageId }: Props) {
               disabled={busy}
               onChange={(e) => setTopic(e.target.value)}
             />
-            <button className="save" disabled={busy || topic.trim().length < 2}>
+            <TouchButton className="save" disabled={busy || topic.trim().length < 2}>
               {busy ? "Generating…" : "Generate"}
-            </button>
+            </TouchButton>
           </form>
         ) : (
           <Link href="/login">Sign in to generate passages</Link>
@@ -275,13 +276,13 @@ function Player({ passage, active }: { passage: Passage; active: boolean }) {
   return (
     <>
       <div className="studio-player" role="group" aria-label="German audio">
-        <button
+        <TouchButton
           className="save"
           onClick={() => (playing ? stop() : play(cursor.current))}
         >
           {playing ? <Pause size={16} /> : <Play size={16} />}
           {playing ? "Pause" : "Play"}
-        </button>
+        </TouchButton>
         <button onClick={() => play(0)}>
           <RotateCcw size={15} />
           Replay
@@ -410,9 +411,9 @@ function Study({
           )}
         </div>
         {hidden ? (
-          <button className="studio-reveal" onClick={() => hide(false)}>
+          <TouchButton className="studio-reveal" onClick={() => hide(false)}>
             Reveal German text
-          </button>
+          </TouchButton>
         ) : (
           <div className="studio-copy" lang="de">
             {p.paragraphs.map((line, i) => (
@@ -473,9 +474,9 @@ function Study({
               <mark>{q.proofQuoteDe}</mark>
             </blockquote>
             {index < 3 ? (
-              <button className="save" onClick={() => go(index + 1)}>
+              <TouchButton className="save" onClick={() => go(index + 1)}>
                 Next question
-              </button>
+              </TouchButton>
             ) : (
               <div className="studio-row">
                 <strong>Passage complete · {score} / 4</strong>
@@ -487,7 +488,7 @@ function Study({
                 >
                   Retry
                 </button>
-                <button
+                <TouchButton
                   className="save"
                   onClick={() => {
                     title.current?.scrollIntoView({ block: "start" });
@@ -495,7 +496,7 @@ function Study({
                   }}
                 >
                   Next passage
-                </button>
+                </TouchButton>
               </div>
             )}
           </div>

@@ -1,7 +1,8 @@
+import TouchButton from "@/components/TouchButton";
 import { type RecordDrill } from "@/lib/mistakes";
 import { LayoutGroup } from "motion/react";
 import * as motion from "motion/react-m";
-import { snappySpring, tactileTap } from "@/lib/motion";
+import { touchMotion } from "@/lib/motion";
 import { Levels } from "./SegmentedControl";
 import { Check } from "lucide-react";
 import { useState } from "react";
@@ -49,8 +50,7 @@ export default function SentenceBuilder({
       <motion.button
         layout
         layoutId={"chip-" + i}
-        transition={snappySpring}
-        whileTap={tactileTap}
+        {...touchMotion}
         type="button"
         lang="de"
         key={i}
@@ -112,15 +112,15 @@ export default function SentenceBuilder({
           </div>
         </LayoutGroup>
         <div className="gym-actions">
-          <button
+          <TouchButton
             className="gym-reset"
             disabled={!placed.length}
             onClick={reset}
           >
             Reset
-          </button>
+          </TouchButton>
           {checked ? (
-            <button
+            <TouchButton
               className="save"
               onClick={() => {
                 reset();
@@ -128,9 +128,9 @@ export default function SentenceBuilder({
               }}
             >
               {index + 1 === list.length ? "Start again" : "Next sentence"}
-            </button>
+            </TouchButton>
           ) : (
-            <button
+            <TouchButton
               className="save"
               disabled={!!bank.length}
               onClick={() => {
@@ -150,7 +150,7 @@ export default function SentenceBuilder({
               }}
             >
               Check answer
-            </button>
+            </TouchButton>
           )}
         </div>
         {checked && (

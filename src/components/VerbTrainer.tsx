@@ -1,3 +1,4 @@
+import TouchButton from "@/components/TouchButton";
 import { type RecordDrill } from "@/lib/mistakes";
 import { Levels, Switch } from "./SegmentedControl";
 import { useRef, useState } from "react";
@@ -199,7 +200,7 @@ export default function VerbTrainer({
             )}
             <div className="gym-actions">
               {checked ? (
-                <button
+                <TouchButton
                   type="button"
                   key="advance"
                   className="save"
@@ -209,11 +210,11 @@ export default function VerbTrainer({
                   }}
                 >
                   {index + 1 === list.length ? "Start again" : "Next verb"}
-                </button>
+                </TouchButton>
               ) : (
-                <button type="submit" className="save" disabled={!ready}>
+                <TouchButton type="submit" className="save" disabled={!ready}>
                   Check answer
-                </button>
+                </TouchButton>
               )}
             </div>
           </form>

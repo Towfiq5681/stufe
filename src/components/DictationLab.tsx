@@ -1,3 +1,4 @@
+import TouchButton from "@/components/TouchButton";
 import { useRef, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { dictation, type DictationItem } from "@/data/dictation";
@@ -118,9 +119,9 @@ function Exercise({
               change={setText}
               input={() => input.current}
             />
-            <button className="save" disabled={!text.trim()}>
+            <TouchButton className="save" disabled={!text.trim()}>
               Check dictation
-            </button>
+            </TouchButton>
           </div>
         )}
       </form>
@@ -156,7 +157,7 @@ function Exercise({
           <p>{item.trapNote}</p>
           <small>Near-misses earn half credit. Aim for 85%.</small>
           <div className="line-row">
-            <button
+            <TouchButton
               className="reset"
               onClick={() => {
                 setResult(undefined);
@@ -165,10 +166,10 @@ function Exercise({
               }}
             >
               Try again
-            </button>
-            <button className="save" onClick={next}>
+            </TouchButton>
+            <TouchButton className="save" onClick={next}>
               Next sentence <ArrowRight size={16} />
-            </button>
+            </TouchButton>
           </div>
         </div>
       )}

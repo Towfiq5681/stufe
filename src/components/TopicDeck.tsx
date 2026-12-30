@@ -1,4 +1,5 @@
 "use client";
+import TouchButton from "@/components/TouchButton";
 import { Sparkles } from "lucide-react";
 import { useState } from "react";
 import { StudyLink as Link } from "./OfflineSupport";
@@ -124,9 +125,9 @@ export default function TopicDeck({
               setError("");
             }}
           />
-          <button className="save" disabled={busy}>
+          <TouchButton className="save" disabled={busy}>
             {busy ? "Generating…" : "Generate 10 cards"}
-          </button>
+          </TouchButton>
         </form>
       ) : (
         <Link className="ai-link" href="/login">
@@ -184,7 +185,7 @@ export default function TopicDeck({
             );
           })}
           <div className="preview-actions">
-            <button
+            <TouchButton
               className="save"
               disabled={busy || !selected.length}
               onClick={() => {
@@ -193,14 +194,14 @@ export default function TopicDeck({
               }}
             >
               Add selected cards ({selected.length})
-            </button>
-            <button
+            </TouchButton>
+            <TouchButton
               className="reset"
               disabled={busy}
               onClick={() => setPreview([])}
             >
               Discard
-            </button>
+            </TouchButton>
           </div>
         </div>
       )}

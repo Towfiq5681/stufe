@@ -1,4 +1,5 @@
 "use client";
+import TouchButton from "@/components/TouchButton";
 import AnimatedNumber from "./AnimatedNumber";
 import { Switch } from "./SegmentedControl";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
@@ -95,14 +96,14 @@ function useTracks({ parts, active }: { parts: ExamPart[]; active: boolean }) {
             {counts[i]}/{t.plays}
           </span>
         </span>
-        <button
+        <TouchButton
           className="reset"
           disabled={!supported || playing !== null || counts[i] >= t.plays}
           onClick={() => play(i)}
         >
           <Headphones size={16} />
           {playing === i ? "Playing…" : "Play track " + (i + 1)}
-        </button>
+        </TouchButton>
       </div>
     );
   }
@@ -211,9 +212,9 @@ function Receptive({
       {!submitted && (
         <div className="exam-line">
           <small>Unanswered items count as incorrect.</small>
-          <button className="save" onClick={submit}>
+          <TouchButton className="save" onClick={submit}>
             Submit answers
-          </button>
+          </TouchButton>
         </div>
       )}
     </>
@@ -331,9 +332,9 @@ function ProductionTask({
           <RecorderControls rec={rec} busy={pending || expired || submitted} />
         </>
       ) : !submitted && !expired ? (
-        <button className="reset" onClick={select}>
+        <TouchButton className="reset" onClick={select}>
           Select for recording
-        </button>
+        </TouchButton>
       ) : null}
       {!submitted && (
         <div className="exam-line">
@@ -355,13 +356,13 @@ function ProductionTask({
             />
           </label>
           {userEmail && (
-            <button
+            <TouchButton
               className="reset"
               disabled={pending || (writing ? words < 15 : !rec.clip)}
               onClick={grade}
             >
               {pending ? "Grading…" : "Grade with AI"}
-            </button>
+            </TouchButton>
           )}
         </div>
       )}
@@ -421,13 +422,13 @@ function Productive({
               : "Score your response."}{" "}
             {ready && total + "/100"}
           </p>
-          <button
+          <TouchButton
             className="save"
             disabled={!ready}
             onClick={() => finish(total)}
           >
             Save module
-          </button>
+          </TouchButton>
         </div>
       )}
     </>
@@ -499,7 +500,7 @@ export default function MockExamRunner({
           {level} · {name}
         </h2>
         {!deadline ? (
-          <button
+          <TouchButton
             className="save"
             onClick={() => {
               const duration = mock.minutes[name] * 60000;
@@ -509,15 +510,15 @@ export default function MockExamRunner({
             }}
           >
             <Play size={16} /> Start {name}
-          </button>
+          </TouchButton>
         ) : submitted ? (
-          <button className="reset" onClick={reset}>
+          <TouchButton className="reset" onClick={reset}>
             Try again
-          </button>
+          </TouchButton>
         ) : (
-          <button className="reset" onClick={() => setConfirm(!confirm)}>
+          <TouchButton className="reset" onClick={() => setConfirm(!confirm)}>
             End early
-          </button>
+          </TouchButton>
         )}
       </div>
       {!deadline ? (
@@ -542,12 +543,12 @@ export default function MockExamRunner({
               {confirm && (
                 <div className="exam-line">
                   Discard this attempt?
-                  <button className="reset" onClick={reset}>
+                  <TouchButton className="reset" onClick={reset}>
                     Discard
-                  </button>
-                  <button className="save" onClick={() => setConfirm(false)}>
+                  </TouchButton>
+                  <TouchButton className="save" onClick={() => setConfirm(false)}>
                     Continue
-                  </button>
+                  </TouchButton>
                 </div>
               )}
               <div className="exam-time" role="timer">

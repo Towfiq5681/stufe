@@ -1,4 +1,5 @@
 "use client";
+import TouchButton from "@/components/TouchButton";
 import { capture } from "@/lib/mistakes";
 import { useProgress } from "@/lib/use-progress";
 import type { CEFRLevel } from "@/types/learning";
@@ -119,7 +120,7 @@ export function SaveCorrections({
   const done = alreadySaved || saved === items;
   if (!items.length) return null;
   return (
-    <button
+    <TouchButton
       className="reset"
       type="button"
       disabled={done}
@@ -149,7 +150,7 @@ export function SaveCorrections({
       }}
     >
       {done ? "Saved to Fehlerbuch" : "Save corrections to Fehlerbuch"}
-    </button>
+    </TouchButton>
   );
 }
 export function Grader({
@@ -195,9 +196,9 @@ export function Grader({
         <small>
           {ready ? "Sends this draft to Gemini" : "Write at least 15 words"}
         </small>
-        <button className="save" disabled={!ready || pending} onClick={submit}>
+        <TouchButton className="save" disabled={!ready || pending} onClick={submit}>
           {pending ? "Grading…" : "Grade my draft"}
-        </button>
+        </TouchButton>
       </div>
       {error && <p role="alert">{error}</p>}
       {grade && (
@@ -316,13 +317,13 @@ export function SpeakingGrader({
         !grade && (
           <div className="lab-actions">
             <small>Grading sends this clip to Gemini.</small>
-            <button
+            <TouchButton
               className="save"
               onClick={submit}
               disabled={!rec.clip || pending}
             >
               {pending ? "Grading…" : "Grade my speaking"}
-            </button>
+            </TouchButton>
           </div>
         )
       )}

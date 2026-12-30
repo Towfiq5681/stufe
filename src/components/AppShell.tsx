@@ -1,6 +1,8 @@
 "use client";
 import { OfflineStatus } from "./OfflineSupport";
-import { LazyMotion, domMax, MotionConfig } from "motion/react";
+import * as motion from "motion/react-m";
+import { irisSpring } from "@/lib/motion";
+import { LayoutGroup, LazyMotion, domMax, MotionConfig } from "motion/react";
 import ThemeToggle from "./ThemeToggle";
 import StufeMark from "./StufeMark";
 import FloatingVoiceShortcut from "./FloatingVoiceShortcut";
@@ -35,76 +37,88 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <MotionConfig reducedMotion="user">
       <LazyMotion features={domMax} strict>
-      <VoiceSession
-        signedIn={!!userEmail && showVoice}
-        key={userEmail ?? "guest"}
-      >
-        <aside className="md:w-[240px] md:fixed md:inset-y-0 md:flex md:flex-col md:border-r">
-          <div className="brand-row">
-            <Link href="/" className="brand flex items-center gap-3">
-              <StufeMark />
-              Stufe
-            </Link>
-            <ThemeToggle />
-          </div>
-          <nav
-            className="fixed bottom-0 inset-x-0 flex md:static md:flex-col"
-            aria-label="Study"
-          >
-            {routes.map(([href, title, Icon]) => (
-              <Link
-                key={href}
-                href={href}
-                aria-current={
-                  path === href || path.startsWith(href + "/")
-                    ? "page"
-                    : undefined
-                }
-                className="flex flex-1 md:flex-none items-center flex-col md:flex-row"
-              >
-                <Icon size={21} />
-                {title}
+        <VoiceSession
+          signedIn={!!userEmail && showVoice}
+          key={userEmail ?? "guest"}
+        >
+          <aside className="md:w-[240px] md:fixed md:inset-y-0 md:flex md:flex-col md:border-r">
+            <div className="brand-row">
+              <Link href="/" className="brand flex items-center gap-3">
+                <StufeMark />
+                Stufe
               </Link>
-            ))}
-          </nav>
-          <Link
-            className="account-link"
-            href="/login"
-            aria-current={path === "/login" ? "page" : undefined}
-          >
-            <CircleUserRound size={21} />
-            <div className="min-w-0">
-              {userEmail ? (
-                <>
-                  <div className="truncate" title={userEmail}>{userEmail}</div>
-                  <div className="flex items-center gap-2 text-xs mt-1">
-                    <span className="sync-dot" data-sync={syncState} />
-                    {syncLabels[syncState]}
-                  </div>
-                </>
-              ) : (
-                "Sign in to sync"
-              )}
+              <ThemeToggle />
             </div>
-          </Link>
-          <OfflineStatus />
-        </aside>
-        <main className="md:ml-[240px]">
-          <div className="workspace mx-auto">
-            {notice && (
-              <div className="sync-notice" role="status">
-                {notice}
-                <button className="font-semibold" onClick={dismissNotice}>
-                  Dismiss
-                </button>
+            <LayoutGroup id="study-dock">
+              <nav
+                className="fixed bottom-0 inset-x-0 flex md:static md:flex-col"
+                aria-label="Study"
+              >
+                {routes.map(([href, title, Icon]) => (
+                  <Link
+                    key={href}
+                    href={href}
+                    aria-current={
+                      path === href || path.startsWith(href + "/")
+                        ? "page"
+                        : undefined
+                    }
+                    className="flex flex-1 md:flex-none items-center flex-col md:flex-row"
+                  >
+                    {(path === href || path.startsWith(href + "/")) && (
+                      <motion.span
+                        aria-hidden
+                        className="dock-pill"
+                        layoutId="current"
+                        transition={irisSpring}
+                      />
+                    )}
+                    <Icon size={21} />
+                    {title}
+                  </Link>
+                ))}
+              </nav>
+            </LayoutGroup>
+            <Link
+              className="account-link"
+              href="/login"
+              aria-current={path === "/login" ? "page" : undefined}
+            >
+              <CircleUserRound size={21} />
+              <div className="min-w-0">
+                {userEmail ? (
+                  <>
+                    <div className="truncate" title={userEmail}>
+                      {userEmail}
+                    </div>
+                    <div className="flex items-center gap-2 text-xs mt-1">
+                      <span className="sync-dot" data-sync={syncState} />
+                      {syncLabels[syncState]}
+                    </div>
+                  </>
+                ) : (
+                  "Sign in to sync"
+                )}
               </div>
-            )}
-            {children}
-          </div>
-        </main>
-        {showVoice && <FloatingVoiceShortcut />}
-      </VoiceSession>
-    </LazyMotion>
+            </Link>
+            <OfflineStatus />
+          </aside>
+          <main className="md:ml-[240px]">
+            <div className="workspace mx-auto">
+              {notice && (
+                <div className="sync-notice" role="status">
+                  {notice}
+                  <button className="font-semibold" onClick={dismissNotice}>
+                    Dismiss
+                  </button>
+                </div>
+              )}
+              {children}
+            </div>
+          </main>
+          {showVoice && <FloatingVoiceShortcut />}
+        </VoiceSession>
+      </LazyMotion>
     </MotionConfig>
   );
 }

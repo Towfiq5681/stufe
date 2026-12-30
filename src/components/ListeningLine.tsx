@@ -1,3 +1,4 @@
+import TouchButton from "@/components/TouchButton";
 import {
   useCallback,
   useEffect,
@@ -121,7 +122,7 @@ export function ReferenceBar({
   return (
     <div className="reference">
       <div className="reference-actions">
-        <button
+        <TouchButton
           type="button"
           className="save"
           disabled={disabled}
@@ -142,7 +143,7 @@ export function ReferenceBar({
             <i />
             <i />
           </span>
-        </button>
+        </TouchButton>
         {children}
       </div>
       <Switch

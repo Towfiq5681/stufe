@@ -1,4 +1,5 @@
 "use client";
+import TouchButton from "@/components/TouchButton";
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, CloudOff, RefreshCw, LogOut } from "lucide-react";
@@ -65,15 +66,15 @@ export default function Login() {
             )}
             {unsaved && <p role="alert">Local storage is unavailable.</p>}
             <div className="flex flex-wrap gap-3 mt-6">
-              <button
+              <TouchButton
                 className="save"
                 disabled={busy || syncState === "syncing"}
                 onClick={syncNow}
               >
                 <RefreshCw size={16} />
                 Sync now
-              </button>
-              <button
+              </TouchButton>
+              <TouchButton
                 className="reset"
                 disabled={busy}
                 onClick={() =>
@@ -91,7 +92,7 @@ export default function Login() {
               >
                 <LogOut size={16} />
                 Sign out
-              </button>
+              </TouchButton>
             </div>
           </>
         ) : (
@@ -160,13 +161,13 @@ export default function Login() {
                 />
               </label>
               <small>At least 8 characters</small>
-              <button disabled={busy} className="save w-full mt-5">
+              <TouchButton disabled={busy} className="save w-full mt-5">
                 {busy
                   ? "Please wait…"
                   : creating
                     ? "Create account"
                     : "Sign in"}
-              </button>
+              </TouchButton>
             </form>
           </>
         )}

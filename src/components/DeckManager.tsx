@@ -1,4 +1,5 @@
 "use client";
+import TouchButton from "@/components/TouchButton";
 import { Levels } from "./SegmentedControl";
 import { useState } from "react";
 import VocabThemeFilter, { matchesTheme } from "./VocabThemeFilter";
@@ -104,9 +105,9 @@ export default function DeckManager({
             {cards.length.toLocaleString("en-US")}
           </span>
         </h2>
-        <button type="button" className="anki-download" disabled={!cards.length} onClick={()=>exportAnki(cards)}>
+        <TouchButton type="button" className="anki-download" disabled={!cards.length} onClick={()=>exportAnki(cards)}>
           <Download size={16} aria-hidden/>Export Anki (.tsv)
-        </button>
+        </TouchButton>
         </div>
         {!cards.length && (
           <p className="text-secondary mt-4">
@@ -186,7 +187,7 @@ export default function DeckManager({
           );
         })}
         {cards.length > visible && (
-          <button
+          <TouchButton
             type="button"
             className="show-more"
             onClick={() => setVisible((n) => n + pageSize)}
@@ -197,7 +198,7 @@ export default function DeckManager({
             </span>{" "}
             more (<span className="num">{cards.length - visible}</span>{" "}
             remaining)
-          </button>
+          </TouchButton>
         )}
       </section>
     </>

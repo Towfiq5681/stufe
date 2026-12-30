@@ -1,3 +1,4 @@
+import TouchButton from "@/components/TouchButton";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Check, Mic, Play, Square } from "lucide-react";
 import { shadowing, type ShadowLine } from "@/data/shadowing";
@@ -118,14 +119,14 @@ function Exercise({
         disabled={busy}
         beforePlay={() => audio.current?.pause()}
       >
-        <button
+        <TouchButton
           className="reset"
           disabled={!rec.clip || busy}
           onClick={compare}
         >
           {playing ? <Square size={16} /> : <Play size={16} />}{" "}
           {playing ? "Stop" : "Your voice"}
-        </button>
+        </TouchButton>
       </ReferenceBar>
       <audio
         ref={audio}
@@ -136,7 +137,7 @@ function Exercise({
       />
       <div className="record-line">
         <div className="line-row">
-          <button
+          <TouchButton
             className="reset"
             disabled={rec.phase === "encoding"}
             onClick={() => {
@@ -164,14 +165,14 @@ function Exercise({
                   : rec.clip
                     ? "Re-record"
                     : "Record shadow"}
-          </button>
+          </TouchButton>
           <span className="num" data-recording={recording}>
             00:{String(Math.floor(rec.elapsed / 1000)).padStart(2, "0")} / 00:25
           </span>
           {rec.clip && (
-            <button className="reset" onClick={reset}>
+            <TouchButton className="reset" onClick={reset}>
               Reset
-            </button>
+            </TouchButton>
           )}
         </div>
         <small>
@@ -181,13 +182,13 @@ function Exercise({
         {(rec.error || error) && <p role="alert">{rec.error || error}</p>}
       </div>
       <div className="line-row">
-        <button className="save" disabled={busy || marked} onClick={mark}>
+        <TouchButton className="save" disabled={busy || marked} onClick={mark}>
           <Check size={16} />
           {marked ? "Shadowed" : "Mark shadowed"}
-        </button>
-        <button className="reset" onClick={next}>
+        </TouchButton>
+        <TouchButton className="reset" onClick={next}>
           Next line <ArrowRight size={16} />
-        </button>
+        </TouchButton>
       </div>
       <small role="status">
         Practiced <span className="num">{count}</span>{" "}

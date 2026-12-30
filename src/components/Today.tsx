@@ -1,4 +1,5 @@
 ﻿"use client";
+import TouchButton from "@/components/TouchButton";
 import SpotlightCard from "./SpotlightCard";
 import BackupControls from "./BackupControls";
 import StudyLinks from "./StudyLinks";
@@ -88,14 +89,14 @@ export default function Today({ lessons }: { lessons: typeof course }) {
           })}
         </div>
         <h1 className="mt-3">Today’s focus</h1>
-        <button
+        <TouchButton
           className="settings flex gap-2 items-center absolute right-0"
           aria-label="Study settings"
           onClick={() => { setRestored(false); setSettings(true); }}
         >
           <SlidersHorizontal size={17} />
           <span>Study settings</span>
-        </button>
+        </TouchButton>
         <div className="metrics flex items-center">
           {untilStart > 0 ? (
             <span>
@@ -275,7 +276,7 @@ export default function Today({ lessons }: { lessons: typeof course }) {
               }} />
               <div className="flex justify-end gap-5 mt-7">
                 <button type="reset">Cancel</button>
-                <button className="save">Save changes</button>
+                <TouchButton className="save">Save changes</TouchButton>
               </div>
             </form>
           </SpringDialog>

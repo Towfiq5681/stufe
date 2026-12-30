@@ -1,5 +1,6 @@
 "use client";
 
+import TouchButton from "@/components/TouchButton";
 import Reveal from "./Reveal";
 import { useEffect, useRef, useState } from "react";
 import StudyLinks from "./StudyLinks";
@@ -56,12 +57,12 @@ function AlphabetBoard({ letters }: { letters: NonNullable<Lesson["sections"][nu
       </p>
       <div className="alphabet-grid" role="group" aria-label="German alphabet">
         {letters.map(([letter, name, spokenText]) => (
-          <button type="button" key={letter} aria-label={`Hear German letter ${letter} (${name})`}
+          <TouchButton type="button" key={letter} aria-label={`Hear German letter ${letter} (${name})`}
             data-special={"ÄÖÜß".includes(letter)} data-playing={active?.letter === letter} onClick={() => play(letter, spokenText)}>
             {active?.letter === letter && <span className="sound-ring" aria-hidden key={active.turn} />}
             <strong lang="de">{letter}</strong>
             <small lang="de">{name}</small>
-          </button>
+          </TouchButton>
         ))}
       </div>
     </>
@@ -141,12 +142,12 @@ function Checkpoint({ questions }: { questions: Lesson["checkpoint"] }) {
                   {question.explanation}
                   {last && <b className="num block mt-2">{score} / {questions.length} correct</b>}
                 </p>
-                <button className="save" onClick={() => {
+                <TouchButton className="save" onClick={() => {
                   if (last) setAnswers([]);
                   setStep(last ? 0 : step + 1);
                 }}>
                   {last ? <>Retry <RotateCcw size={15} /></> : <>Next question <ArrowRight size={16} /></>}
-                </button>
+                </TouchButton>
               </div>
             </div>
           </div>
@@ -257,12 +258,12 @@ export default function LessonViewer({ lesson, nextId, passageTitle }: { passage
       </section>
       {unsaved && <p role="alert">Your progress could not be saved on this device.</p>}
       <footer>
-        <button className="save lesson-completion" data-complete={!!complete} disabled={complete || !state} onClick={() =>
+        <TouchButton className="save lesson-completion" data-complete={!!complete} disabled={complete || !state} onClick={() =>
           update(p => p.completedLessonIds.includes(id) ? p : {
             ...p, lastLessonId: id, completedLessonIds: [...p.completedLessonIds, id].sort(),
           })}>
           <CircleCheck size={18} />{complete ? "Lesson completed" : "Mark lesson complete"}
-        </button>
+        </TouchButton>
         <Link href={nextId ? "/learn/" + nextId : examHref ?? "/learn"}>
           {nextId ? "Next lesson" : examHref ? "Goethe B2 exam" : "Course index"} <ArrowRight size={17} />
         </Link>
