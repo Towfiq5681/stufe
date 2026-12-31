@@ -21,6 +21,23 @@ nav.apple-bar[aria-label="Study"] {
   box-shadow: inset 0 1px var(--glass-rim);
 
 }
+.apple-bar.segments {
+  overflow: clip;
+}
+.apple-bar.segments > button:focus-visible {
+  outline-offset: -2px;
+}
+/* The drawer changes height from the bottom. Keep its thumb in track coordinates. */
+.apple-bar.fixed-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+  padding: 4px;
+}
+.fixed-pair > .glass-lens {
+  inset: 4px auto 4px 4px;
+  width: calc(50% - 4px);
+}
 .apple-bar > .glass-glint {
   content: "";
   position: absolute;

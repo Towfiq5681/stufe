@@ -15,7 +15,11 @@ const OutputLab = dynamic(() => import("@/components/OutputLab"), {
   loading: () => <p role="status">Loading…</p>,
 });
 const LiveVoiceAssistant = dynamic(() => import("@/components/LiveVoiceAssistant"), {
-  loading: () => <p role="status">Loading…</p>,
+  loading: () => (
+    <div role="status" aria-label="Loading voice tutor" className="pt-16">
+      <div className="panel h-64 motion-safe:animate-pulse" />
+    </div>
+  ),
 });
 const ReadingListeningLab = dynamic(
   () => import("@/components/ReadingListeningLab"),

@@ -123,6 +123,7 @@ export default function LiveVoiceAssistant({
       {/* Keep the lens in toolbar coordinates when the bottom sheet changes height. */}
       <m.div layoutRoot className="voice-toolbar">
         <Switch
+          fixedPair={drawer}
           label="Voice practice"
           items={["Free talk", "Missions (12)"] as const}
           value={missions ? "Missions (12)" : "Free talk"}

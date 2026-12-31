@@ -25,13 +25,15 @@ const LensMotion = createContext<{
   x: MotionValue<number>;
   scaleX: MotionValue<number>;
 } | null>(null);
-export function GlassLens() {
+export function GlassLens({ right }: { right?: boolean } = {}) {
   const drag = useContext(LensMotion);
   return (
     <m.span
       aria-hidden
       className="glass-lens"
-      layoutId="selection"
+      layoutId={right === undefined ? "selection" : undefined}
+      initial={false}
+      animate={right === undefined ? undefined : { x: right ? "100%" : "0%" }}
       transition={springBouncy}
     >
       <m.span style={drag ?? undefined} />

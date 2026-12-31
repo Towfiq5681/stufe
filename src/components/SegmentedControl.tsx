@@ -5,18 +5,21 @@ export function Switch<T extends string | number>({
   items,
   disabled = false,
   caption,
+  fixedPair = false,
   value,
   change,
 }: {
   label: string;
   disabled?: boolean;
+  fixedPair?: boolean;
   caption?: (item: T) => string;
   items: readonly T[];
   value: T;
   change: (v: T) => void;
 }) {
   return (
-    <AppleToggleBar className="segments" label={label}>
+    <AppleToggleBar className={fixedPair ? "segments fixed-pair" : "segments"} label={label}>
+      {fixedPair && <GlassLens right={value === items[1]} />}
       {items.map((item) => (
         <button
           type="button"
@@ -25,7 +28,7 @@ export function Switch<T extends string | number>({
           aria-pressed={value === item}
           onClick={() => change(item)}
         >
-          {value === item && <GlassLens />}
+          {!fixedPair && value === item && <GlassLens />}
           <span className="glass-content">
             {caption ? caption(item) : item}
           </span>

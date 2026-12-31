@@ -33,6 +33,7 @@ import CefrTimeline from "@/components/CefrTimeline";
 export default function Today({ lessons }: { lessons: typeof course }) {
   const [restored, setRestored] = useState(false);
   const [settings, setSettings] = useState(false);
+  const closeSettings = () => setSettings(false);
   const { state, update, unsaved } = useProgress();
   if (!state)
     return (
@@ -106,7 +107,8 @@ export default function Today({ lessons }: { lessons: typeof course }) {
         <TouchButton
           className="settings flex gap-2 items-center absolute right-0"
           aria-label="Study settings"
-          onClick={() => {
+          onClick={(event) => {
+            event.currentTarget.focus({ preventScroll: true });
             setRestored(false);
             setSettings(true);
           }}
@@ -187,7 +189,7 @@ export default function Today({ lessons }: { lessons: typeof course }) {
       />
       <AnimatePresence>
         {settings && (
-          <SpringDialog close={() => setSettings(false)}>
+          <SpringDialog close={closeSettings}>
             <form
               onSubmit={(event) => {
                 event.preventDefault();
@@ -212,7 +214,7 @@ export default function Today({ lessons }: { lessons: typeof course }) {
                 <h2 id="settings-title">Study settings</h2>
                 <button
                   type="button"
-                  onClick={() => setSettings(false)}
+                  onClick={closeSettings}
                   aria-label="Close"
                 >
                   <X />
@@ -265,7 +267,7 @@ export default function Today({ lessons }: { lessons: typeof course }) {
                 }}
               />
               <div className="flex justify-end gap-5 mt-7">
-                <button type="reset">Cancel</button>
+                <button type="button" onClick={closeSettings}>Cancel</button>
                 <TouchButton className="save">Save changes</TouchButton>
               </div>
             </form>

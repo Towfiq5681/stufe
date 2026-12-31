@@ -29,7 +29,7 @@
   min-height: 42px;
   font-weight: 650;
 }
-.voice-toolbar .segments [aria-pressed="true"] .glass-lens > span {
+.voice-toolbar .segments .glass-lens > span {
   background: color-mix(in srgb, var(--accent-primary) 10%, var(--lens-fill));
 }
 .mission-grid {
