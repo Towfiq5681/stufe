@@ -1,6 +1,5 @@
 import { CircleCheck, Clock3, TrendingUp } from "lucide-react";
-import { getPaceStatus, stages } from "@/lib/curriculum-plan";
-import type { CEFRLevel } from "@/types/learning";
+import { getPaceStatus, type getProjectedLevel, stages } from "@/lib/curriculum-plan";
 
 export default function CefrTimeline({
   day,
@@ -11,7 +10,7 @@ export default function CefrTimeline({
   day: number;
   finished: number;
   pace: ReturnType<typeof getPaceStatus>;
-  projected: CEFRLevel;
+  projected: ReturnType<typeof getProjectedLevel>;
 }) {
   // The start of today's interval is the number of sessions due.
   const position = ((day - 1) / 300) * 100;

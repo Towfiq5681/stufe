@@ -236,8 +236,7 @@ export default function Today({ lessons }: { lessons: typeof course }) {
                 <select id="study-goal" name="goal" defaultValue={dailyGoal}>
                   {goals.map((goal) => (
                     <option key={goal} value={goal}>
-                      {goal} min · estimated {getProjectedLevel(goal)} by Day
-                      300
+                      {goal} min · ~{getProjectedLevel(goal)} by Day 300 ({goal * 5} h)
                     </option>
                   ))}
                 </select>

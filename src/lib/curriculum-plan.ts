@@ -52,8 +52,10 @@ const durations = {
   150: [50, 50, 33, 17],
   180: [60, 60, 40, 20],
 };
-export function getProjectedLevel(goal: UserProgress["dailyGoal"]): CEFRLevel {
-  if (goal >= 150) return "B2";
+export function getProjectedLevel(goal: UserProgress["dailyGoal"]): CEFRLevel | "B1+" {
+  const hours = (goal * 300) / 60;
+  if (hours >= 850) return "B2";
+  if (hours >= 600) return "B1+";
   return goal >= 90 ? "B1" : "A2";
 }
 export function getTodayTasks(goal: UserProgress["dailyGoal"]): DailyTask[] {

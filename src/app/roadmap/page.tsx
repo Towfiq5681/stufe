@@ -114,7 +114,7 @@ export default function Roadmap() {
   return (
     <>
       <div className="roadmap-heading">
-        <h1>{view === "Analytics" ? "Fortschritt" : "Roadmap"}</h1>
+        <h1>{view === "Analytics" ? "Progress · Fortschritt" : "Roadmap"}</h1>
         <Switch label="Roadmap view" items={["Roadmap","Analytics"] as const} value={view} change={setView} />
       </div>
       {view === "Analytics" ? <StudyAnalytics progress={progress} today={today}/> : <>
@@ -126,10 +126,10 @@ export default function Roadmap() {
             Starts <span className="num">{progress.startDate}</span>
           </>
         )}{" "}
-        · Vocabulary targets are cumulative.
+        · Word targets are cumulative and include vocabulary from built-in cards, custom cards and immersion.
         <span className="block mt-2 text-sm">
           Review deck · <span className="num">{mastered.toLocaleString("en-US")} / {total.toLocaleString("en-US")}</span> mastered
-          {" "}({vocabIds.length.toLocaleString("en-US")} built-in + {progress.customCards.length} custom)
+          {" "}({vocabIds.length.toLocaleString("en-US")} built-in cards + {progress.customCards.length} custom)
         </span>
       </p>
       {unsaved && (
@@ -170,7 +170,7 @@ export default function Roadmap() {
                   <span className="stage-dates">
                     {stageDateRange(progress.startDate, start, end)}
                   </span>
-                  <span>{words} words</span>
+                  <span>{words} total words</span>
                   <span>
                     {done}/{checks.length} gates
                   </span>

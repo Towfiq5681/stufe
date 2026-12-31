@@ -4,9 +4,9 @@ export const a1 = deck("A1", [
   // Original schedule IDs.
   ["bahnhof", "Travel & Transit", "Bahnhof", "train station", "Wie komme ich zum Bahnhof?", "How do I get to the train station?", "der", "Bahnhöfe"],
   ["wohnung", "Home & City", "Wohnung", "apartment", "Unsere Wohnung hat drei Zimmer.", "Our apartment has three rooms.", "die", "Wohnungen"],
-  ["buch", "Work & Career", "Buch", "book", "Das Buch liegt auf dem Tisch.", "The book is on the table.", "das", "Bücher"],
+  ["buch", "Media & Society", "Buch", "book", "Das Buch liegt auf dem Tisch.", "The book is on the table.", "das", "Bücher"],
   ["freund", "People & Daily Life", "Freund", "friend (male)", "Max ist ein guter Freund von mir.", "Max is a good friend of mine.", "der", "Freunde"],
-  ["frage", "Exam & Argumentation", "Frage", "question", "Ich habe noch eine Frage.", "I have one more question.", "die", "Fragen"],
+  ["frage", "People & Daily Life", "Frage", "question", "Ich habe noch eine Frage.", "I have one more question.", "die", "Fragen"],
   ["kind", "People & Daily Life", "Kind", "child", "Das Kind spielt im Garten.", "The child is playing in the garden.", "das", "Kinder"],
   ["tag", "People & Daily Life", "Tag", "day", "Wir bleiben zwei Tage hier.", "We’re staying here for two days.", "der", "Tage"],
   ["stadt", "People & Daily Life", "Stadt", "city, town", "Ich wohne in einer kleinen Stadt.", "I live in a small town.", "die", "Städte"],

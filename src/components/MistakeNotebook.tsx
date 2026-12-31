@@ -191,7 +191,7 @@ export default function MistakeNotebook({
         </TouchButton>
       </header>
       <p className="text-sm text-secondary mb-3">
-        Fehlerbuch · Most frequent misses first
+        Mistake notebook (Fehlerbuch) · Most frequent misses first
       </p>
       {!items.length && (
         <div className="panel">
