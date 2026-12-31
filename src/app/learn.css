@@ -95,6 +95,7 @@
   line-height: 1.6;
 }
 .course-tabs { margin: 8px 0 26px; }
+.course-tabs button[aria-selected="true"] { border-bottom: 3px solid var(--accent-primary); }
 .course-tabs button { min-width: 54px; font-family: var(--font-mono); }
 .course-progress h2 { color: var(--ink-primary); }
 .course-progress .score-track { height: 7px; margin: 12px 0 6px; }

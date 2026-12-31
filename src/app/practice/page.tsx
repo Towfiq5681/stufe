@@ -1,4 +1,5 @@
 "use client";
+import TabSkeleton from "@/components/TabSkeleton";
 import "./exams.css";
 import "./gym.css";
 import AppleToggleBar, { GlassLens } from "@/components/AppleToggleBar";
@@ -12,7 +13,7 @@ import dynamic from "next/dynamic";
 import "./studio.css";
 import AiTutor, { TutorSignIn } from "@/components/AiTutor";
 const OutputLab = dynamic(() => import("@/components/OutputLab"), {
-  loading: () => <p role="status">Loading…</p>,
+  loading: () => <TabSkeleton label="Loading output" />,
 });
 const LiveVoiceAssistant = dynamic(() => import("@/components/LiveVoiceAssistant"), {
   loading: () => (
@@ -23,10 +24,10 @@ const LiveVoiceAssistant = dynamic(() => import("@/components/LiveVoiceAssistant
 });
 const ReadingListeningLab = dynamic(
   () => import("@/components/ReadingListeningLab"),
-  { loading: () => <p role="status">Loading…</p> },
+  { loading: () => <TabSkeleton label="Loading reading and listening" /> },
 );
 const ExamSimulator = dynamic(() => import("@/components/ExamSimulator"), {
-  loading: () => <p role="status">Loading…</p>,
+  loading: () => <TabSkeleton label="Loading exams" />,
 });
 
 const tabs = ["Grammar", "Read & Listen", "Output", "AI Tutor", "Exams"];

@@ -205,6 +205,10 @@ article.lesson-reader {
   margin: 0;
   justify-self: end;
 }
+.tool-layout .studio > .studio-row {
+  justify-self: start;
+  padding: 0 64px 16px 0;
+}
 .tool-layout .line-card,
 .tool-layout .gym-card,
 .tool-layout .studio-reader {
@@ -367,11 +371,29 @@ select.compact-level {
   text-overflow: ellipsis;
   padding: 0 6px;
 }
-.notebook .fix-line {
+.notebook header.fix-line {
   flex-wrap: nowrap;
-  gap: 6px;
+  gap: 14px;
+}
+.notebook .mistake-filter {
+  width: auto;
+  max-width: 220px;
+}
+.notebook header + p {
+  margin: 14px 0 20px;
+}
+.notebook header .save:disabled {
+  background: var(--bg-subtle);
+  color: var(--ink-secondary);
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none !important;
+}
+@media (max-width: 359px) {
+  .notebook header.fix-line { flex-wrap: wrap; }
 }
 .notebook .fix-line .save {
+  width: auto;
   flex: none;
 }
 .output-lab .review-tools,

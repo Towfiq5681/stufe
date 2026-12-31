@@ -156,6 +156,13 @@ nav.apple-bar[aria-label="Study"] {
   nav.apple-bar a {
     border-radius: 14px;
   }
+  aside .account-link[aria-current="page"] {
+    padding-block: 14px;
+    border-color: transparent;
+    border-radius: 14px;
+    background: var(--accent-soft);
+    box-shadow: inset 0 1px var(--glass-rim), inset 0 0 0 1px var(--glint), var(--lens-shadow);
+  }
   nav.apple-bar .glass-lens > span {
     background: var(--accent-soft);
   }
