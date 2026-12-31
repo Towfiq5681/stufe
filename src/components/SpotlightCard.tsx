@@ -38,8 +38,9 @@ export default function SpotlightCard({ as, ...props }: Props) {
         frame = 0;
         if (!el) return;
         const rect = el.getBoundingClientRect();
-        el.style.setProperty("--mx", x - rect.left + "px");
-        el.style.setProperty("--my", y - rect.top + "px");
+        if (layer.current)
+          layer.current.style.transform =
+            "translate3d(" + (x - rect.left) + "px," + (y - rect.top) + "px,0)";
         el.setAttribute("data-lit", "");
       });
     }
@@ -58,7 +59,9 @@ export default function SpotlightCard({ as, ...props }: Props) {
   const children = (
     <>
       {props.children}
-      <span aria-hidden className="spotlight-layer" ref={layer} />
+      <span aria-hidden className="spotlight-layer">
+        <span ref={layer} />
+      </span>
     </>
   );
   const className = "spotlight " + (props.className ?? "");

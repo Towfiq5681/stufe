@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import * as m from "motion/react-m";
 import { useMotionValue, useSpring, useTransform } from "motion/react";
-import { irisSpring, gentleSpring } from "@/lib/motion";
+import { springBouncy, trackingSpring, springPop } from "@/lib/motion";
 import { isThinking, onThinkingChange } from "@/lib/owl-events";
 import { useVoiceSession } from "./VoiceSession";
 
@@ -38,8 +38,8 @@ export default function StufeOwl({
               : interaction);
   const x = useMotionValue(0),
     y = useMotionValue(0);
-  const eyeX = useSpring(x, gentleSpring),
-    eyeY = useSpring(y, gentleSpring);
+  const eyeX = useSpring(x, trackingSpring),
+    eyeY = useSpring(y, trackingSpring);
   const level = useMotionValue(0);
   const mouth = useTransform(level, [0, 1], [1, 2.6]);
   const aura = useTransform(level, [0, 1], [0.93, 1.12]);
@@ -214,21 +214,29 @@ export default function StufeOwl({
         initial={false}
         style={{ originX: "32px", originY: "34px" }}
         animate={{
-          y: hop ? [0, -7, 0] : visible && state === "idle" ? [0, -1, 0] : 0,
+          y: hop
+            ? -6
+            : visible && hover
+              ? -2
+              : visible && state === "idle"
+                ? [0, -1, 0]
+                : 0,
           rotate: !visible ? 0 : listening ? -6 : thinking ? [-3, 3, -3] : 0,
           scaleY:
             visible && press
-              ? 0.87
+              ? 0.96
               : visible && state === "idle"
                 ? [1, 1.025, 1]
                 : 1,
-          scaleX: visible && press ? 1.06 : 1,
+          scaleX: visible && press ? 0.96 : 1,
         }}
         transition={{
-          ...irisSpring,
+          ...springBouncy,
           ...(visible && state === "idle" ? { y: sine, scaleY: sine } : {}),
           ...(visible && thinking ? { rotate: sine } : {}),
-          ...(hop ? { y: { duration: 0.48, ease: "easeOut" } } : {}),
+          ...(hop
+            ? { y: { ...springPop, repeat: 1, repeatType: "mirror" as const } }
+            : {}),
         }}
       >
         {[1, -1].map((side) => (
@@ -241,7 +249,7 @@ export default function StufeOwl({
               fill="#A6C6FB"
               initial={false}
               animate={{ rotate: hop ? [0, 56, 0, 56, 0] : 0 }}
-              transition={hop ? { duration: 0.48 } : irisSpring}
+              transition={hop ? { duration: 0.48 } : springBouncy}
             />
           </g>
         ))}
@@ -253,7 +261,7 @@ export default function StufeOwl({
         <m.g
           initial={false}
           animate={{ opacity: pulse ? [1, 0.6, 1] : 1 }}
-          transition={pulse ? { ...sine, duration: 1.6 } : irisSpring}
+          transition={pulse ? { ...sine, duration: 1.6 } : springBouncy}
           fill={accent}
         >
           <rect x="5" y="27" width="8" height="16" rx="4" />
@@ -275,7 +283,7 @@ export default function StufeOwl({
               strokeLinecap="round"
               initial={false}
               animate={{ y: visible && (hover || press) ? -2 : 0 }}
-              transition={irisSpring}
+              transition={springBouncy}
             />
             <m.g
               style={{

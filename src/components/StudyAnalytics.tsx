@@ -1,4 +1,5 @@
 "use client";
+import { springStagger } from "@/lib/motion";
 import AnimatedNumber from "./AnimatedNumber";
 import { StudyLink as Link } from "./OfflineSupport";
 import { useState } from "react";
@@ -123,7 +124,7 @@ export default function StudyAnalytics({
       <section className="panel skills">
         <h2>Skill breakdown</h2>
         <div>
-          {pillars.map((x) => (
+          {pillars.map((x, index) => (
             <div key={x.name} className="skill">
               <header>
                 <h3>{x.name}</h3>
@@ -133,7 +134,7 @@ export default function StudyAnalytics({
                 </span>
               </header>
               <div className="skill-track" aria-hidden>
-                <div style={{ transform: "scaleX(" + x.ratio + ")" }} />
+                <div style={{ animationDelay: springStagger(index)+"ms", transform: "scaleX(" + x.ratio + ")" }} />
               </div>
               <footer>
                 <span>{x.detail}</span>

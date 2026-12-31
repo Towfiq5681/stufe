@@ -13,8 +13,7 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { useReducedMotion } from "motion/react";
-import * as m from "motion/react-m";
-import { gentleSpring } from "@/lib/motion";
+
 import { supabase, isCloudConfigured } from "@/lib/supabase";
 import { useProgress } from "@/lib/use-progress";
 import StufeOwl from "@/components/StufeOwl";
@@ -288,16 +287,7 @@ function Auth() {
                     </small>
                   </>
                 )}
-                <m.div
-                  initial={false}
-                  animate={{
-                    height: reset ? 0 : "auto",
-                    opacity: reset ? 0 : 1,
-                  }}
-                  transition={reduce ? { duration: 0 } : gentleSpring}
-                  inert={reset}
-                  className="password-area"
-                >
+                <div className="password-area" hidden={reset}>
                   <div className="password-label">
                     <label htmlFor="auth-password">
                       {recovery ? "New password" : "Password"}
@@ -345,18 +335,10 @@ function Auth() {
                   <small id="password-note" aria-live="polite">
                     {invalidPassword ? "Use at least 8 characters." : ""}
                   </small>
-                </m.div>
-                <m.div
-                  initial={false}
-                  animate={{
-                    height: create ? "auto" : 0,
-                    opacity: create ? 1 : 0,
-                  }}
-                  transition={reduce ? { duration: 0 } : gentleSpring}
-                  className="password-area"
-                >
+                </div>
+                <div className="password-area" hidden={!create}>
                   {create && <p>We’ll email you a confirmation link.</p>}
-                </m.div>
+                </div>
                 {(!online || error) && (
                   <div role="alert">
                     <CircleAlert size={18} />

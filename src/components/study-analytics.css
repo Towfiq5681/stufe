@@ -155,7 +155,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .skill-track div {
-    animation: study-fill var(--dur-progress) var(--ease-out-expo);
+    animation: study-fill var(--dur-progress) var(--ease-out-expo) backwards;
   }
   @keyframes study-fill {
     from {

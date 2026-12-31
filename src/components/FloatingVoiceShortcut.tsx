@@ -3,7 +3,10 @@ import { useState, useRef } from "react";
 import { AnimatePresence } from "motion/react";
 import SpringDialog from "./SpringDialog";
 import { X } from "lucide-react";
-import LiveVoiceAssistant from "./LiveVoiceAssistant";
+import dynamic from "next/dynamic";
+const LiveVoiceAssistant = dynamic(() => import("./LiveVoiceAssistant"), {
+  loading: () => <p role="status">Opening voice controls…</p>,
+});
 import { useVoiceSession } from "./VoiceSession";
 
 import StufeOwl from "./StufeOwl";

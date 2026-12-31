@@ -10,9 +10,13 @@ import { useProgress } from "@/lib/use-progress";
 import GrammarDrills from "@/components/GrammarDrills";
 import dynamic from "next/dynamic";
 import "./studio.css";
-import OutputLab from "@/components/OutputLab";
-import LiveVoiceAssistant from "@/components/LiveVoiceAssistant";
 import AiTutor, { TutorSignIn } from "@/components/AiTutor";
+const OutputLab = dynamic(() => import("@/components/OutputLab"), {
+  loading: () => <p role="status">Loading…</p>,
+});
+const LiveVoiceAssistant = dynamic(() => import("@/components/LiveVoiceAssistant"), {
+  loading: () => <p role="status">Loading…</p>,
+});
 const ReadingListeningLab = dynamic(
   () => import("@/components/ReadingListeningLab"),
   { loading: () => <p role="status">Loading…</p> },
@@ -185,11 +189,13 @@ function PracticeTabs({ exam }: { exam?: ExamModule }) {
             aria-labelledby="mode-2"
             hidden={tab !== 2}
           >
-            <OutputLab
-              initialLevel={initialTab === 2 ? level : undefined}
-              initialMode={mode === "speaking" ? "speaking" : "writing"}
-              active={tab === 2}
-            />
+            {visited.includes(2) && (
+              <OutputLab
+                initialLevel={initialTab === 2 ? level : undefined}
+                initialMode={mode === "speaking" ? "speaking" : "writing"}
+                active={tab === 2}
+              />
+            )}
           </div>
           <div
             role="tabpanel"
@@ -207,7 +213,9 @@ function PracticeTabs({ exam }: { exam?: ExamModule }) {
               <option value="text">Text chat</option>
             </select>
             <div hidden={!live}>
-              <LiveVoiceAssistant visible={tab === 3 && live} />
+              {visited.includes(3) && (
+                <LiveVoiceAssistant visible={tab === 3 && live} />
+              )}
             </div>
             <div hidden={live}>
               {userEmail ? (

@@ -7,7 +7,7 @@ import { applyTheme, themeKey, type Theme } from "@/lib/theme";
 
 export default function ThemeToggle() {
   const [theme, setTheme] = useState<Theme>("light");
-  const fallback = useRef<number>(undefined);
+
   const active = useRef<ViewTransition | null>(null);
 
   useEffect(() => {
@@ -34,8 +34,6 @@ export default function ThemeToggle() {
     return () => {
       window.removeEventListener("stufe-theme-change", changed);
       window.removeEventListener("storage", storage);
-      clearTimeout(fallback.current);
-      document.documentElement.classList.remove("theme-transitioning");
     };
   }, []);
 
@@ -52,18 +50,7 @@ export default function ThemeToggle() {
 
     active.current?.skipTransition();
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return commit();
-    if (!document.startViewTransition) {
-      clearTimeout(fallback.current);
-      root.classList.add("theme-transitioning");
-      // Resolve the temporary transition rules before changing the palette.
-      getComputedStyle(root).getPropertyValue("background-color");
-      commit();
-      fallback.current = window.setTimeout(
-        () => root.classList.remove("theme-transitioning"),
-        240,
-      );
-      return;
-    }
+    if (!document.startViewTransition) return commit();
 
     const rect = event.currentTarget.getBoundingClientRect();
     const x = rect.left + rect.width / 2;

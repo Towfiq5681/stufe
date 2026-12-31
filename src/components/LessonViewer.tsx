@@ -78,7 +78,7 @@ function AlphabetBoard({ letters }: { letters: NonNullable<Lesson["sections"][nu
       </p>
       <div className="alphabet-grid" role="group" aria-label="German alphabet">
         {letters.map(([letter, name, spokenText]) => (
-          <TouchButton type="button" key={letter} aria-label={`Hear German letter ${letter} (${name})`}
+          <TouchButton pop type="button" key={letter} aria-label={`Hear German letter ${letter} (${name})`}
             data-special={"ÄÖÜß".includes(letter)} data-playing={active?.letter === letter} onClick={() => play(letter, spokenText)}>
             {active?.letter === letter && <span className="sound-ring" aria-hidden key={active.turn} />}
             <strong lang="de">{letter}</strong>
@@ -107,27 +107,30 @@ function CellContent({ cell }: { cell: LessonCell }) {
 function ReadingProgress() {
   const bar = useRef<HTMLDivElement>(null);
   useEffect(() => {
+    let length = 0;
     const measure = () => {
-      const length = document.documentElement.scrollHeight - innerHeight;
+
       const fraction = length > 0 ? Math.min(1, Math.max(0, scrollY / length)) : 1;
       if (bar.current) bar.current.style.transform = "scaleX(" + fraction + ")";
     };
     // The mobile header grows when the offline notice or larger text wraps.
     const topbar = bar.current?.parentElement;
     const header = document.querySelector<HTMLElement>("aside:has(.brand-row)");
-    const observer = new ResizeObserver(() => {
+    const resize = () => {
+      length = document.documentElement.scrollHeight - innerHeight;
       if (header) topbar?.style.setProperty("--header-height", header.offsetHeight + "px");
       measure();
-    });
+    };
+    const observer = new ResizeObserver(resize);
     if (header) observer.observe(header);
     observer.observe(document.body);
     window.addEventListener("scroll", measure, { passive: true });
-    window.addEventListener("resize", measure);
-    measure();
+    window.addEventListener("resize", resize);
+    resize();
     return () => {
       observer.disconnect();
       window.removeEventListener("scroll", measure);
-      window.removeEventListener("resize", measure);
+      window.removeEventListener("resize", resize);
     };
   }, []);
   return <div className="reading-track" aria-hidden><div ref={bar} /></div>;

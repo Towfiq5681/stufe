@@ -6,7 +6,7 @@ import TouchButton from "@/components/TouchButton";
 import { capture } from "@/lib/mistakes";
 import { AnimatePresence, useIsPresent, useReducedMotion } from "motion/react";
 import * as motion from "motion/react-m";
-import { gentleSpring, fade } from "@/lib/motion";
+import { springSheet, trackingSpring, fade } from "@/lib/motion";
 import { useSwipe } from "@/lib/use-swipe";
 import {
   useSpring,
@@ -383,7 +383,7 @@ export default function FlashcardSession({
                 </FlipCard>
                 <motion.div
                   layout="position"
-                  transition={gentleSpring}
+                  transition={springSheet}
                   ref={actions}
                   className="card-actions"
                 >
@@ -392,11 +392,11 @@ export default function FlashcardSession({
                       {ratings.map((title, i) => {
                         const rating = (i + 1) as ReviewRating;
                         return (
-                          <button key={title} onClick={() => rate(rating)}>
+                          <TouchButton pop key={title} onClick={() => rate(rating)}>
                             <kbd>{rating}</kbd>
                             {title}
                             <small>{intervals[rating]}</small>
-                          </button>
+                          </TouchButton>
                         );
                       })}
                     </div>
@@ -498,8 +498,8 @@ function FlashSurface({
   const reduced = useReducedMotion();
   return (
     <motion.section
-      initial={{ opacity: 0.7 }}
-      animate={{ opacity: 1 }}
+      initial={{ opacity: 0.7, scale: reduced ? 1 : .985 }}
+      animate={{ opacity: 1, scale: 1 }}
       variants={{
         leave: (direction: string) => ({
           x: reduced
@@ -514,7 +514,7 @@ function FlashSurface({
         }),
       }}
       exit="leave"
-      transition={{ ...gentleSpring, opacity: fade }}
+      transition={{ ...springSheet, opacity: fade }}
       className="panel flash"
       ref={ref}
       inert={!present}
@@ -547,8 +547,8 @@ function FlipCard({
   const { dragged, handlers } = useSwipe("x", (direction) => {
     if (present && back) rate(direction < 0 ? 1 : 3);
   });
-  const x = useSpring(0, gentleSpring),
-    y = useSpring(0, gentleSpring);
+  const x = useSpring(0, trackingSpring),
+    y = useSpring(0, trackingSpring);
   function reset() {
     x.set(0);
     y.set(0);
@@ -598,7 +598,7 @@ function FlipCard({
           className="flip-rotor"
           initial={false}
           animate={{ rotateY: !reduced && back ? 180 : 0 }}
-          transition={gentleSpring}
+          transition={springSheet}
         >
           {children}
         </motion.div>

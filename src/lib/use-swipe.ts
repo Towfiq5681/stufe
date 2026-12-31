@@ -1,10 +1,11 @@
 import { useRef } from "react";
 import type { PanInfo } from "motion/react";
-import { irisSpring } from "./motion";
+import { springBouncy, springSheet } from "./motion";
 
 type DragEvent = MouseEvent | TouchEvent | PointerEvent;
 
 export function useSwipe(axis: "x" | "y", commit: (direction: number) => void) {
+  const snap = axis === "x" ? springBouncy : springSheet;
   const sample = useRef({ time: 0, velocity: 0 });
   const dragged = useRef(false);
   return {
@@ -15,8 +16,8 @@ export function useSwipe(axis: "x" | "y", commit: (direction: number) => void) {
       },
       dragMomentum: false,
       dragTransition: {
-        bounceStiffness: irisSpring.stiffness,
-        bounceDamping: irisSpring.damping,
+        bounceStiffness: snap.stiffness,
+        bounceDamping: snap.damping,
       },
       onDragStart(event: DragEvent) {
         dragged.current = true;

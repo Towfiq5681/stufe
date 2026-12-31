@@ -1568,6 +1568,7 @@ kbd {
   flex-shrink: 0;
 }
 .speaker {
+  position:relative;
   margin-left: 8px;
   border: 1px solid var(--border-subtle);
   background: var(--bg-surface);
@@ -2515,8 +2516,7 @@ kbd {
   color: var(--ink-primary);
 }
 #voice-drawer::backdrop {
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
+
   background: var(--drawer-overlay);
 }
 body:has(#voice-drawer[open]) {
@@ -2911,16 +2911,39 @@ body:has(#voice-drawer[open]) {
 }
 
 /* Interaction feedback keeps layout and pointer targets stable. */
-button, .save, nav a, .task, .box, .topics label, .task strong, .status-dot {
-  transition: color var(--tint, var(--dur-fast)), background-color var(--tint, var(--dur-fast)),
-    border-color var(--tint, var(--dur-fast)), opacity var(--dur-fast),
-    transform 100ms var(--ease-in-out-subtle);
+button, .save, nav a, .course-row, .box {
+  transition: opacity var(--dur-fast), transform var(--bounce);
 }
-[role="tab"], [aria-pressed], .task, .task strong, .box, .topics label, .timer-toggle {
-  --tint: var(--dur-state);
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  :is(.course-row, .save, .speaker, .profile-action, .timer-toggle, .options button, .filters button):not([data-touch], :disabled):hover {
+    transform: translateY(-2px);
+  }
 }
-button:enabled:active:not([data-touch], .voice-shortcut, .gym-slot button, .gym-bank button), a.save:active:not([data-touch]) {
-  transform: scale(.985);
+@media (prefers-reduced-motion:no-preference) {
+  button:enabled:active:not([data-touch], .voice-shortcut, .flip-target, .calendar-marker, .apple-bar button),
+  :is(.course-row, a.save, .box):active:not([data-touch]) {
+    transform: scale(.96);
+    transition-duration: 75ms;
+    transition-timing-function: ease-out;
+  }
+  .apple-bar > :is(button,a):active .glass-content { transform:scale(.96);transition:transform 75ms ease-out }
+  .speaker { transition:transform var(--pop); }
+  input:checked + .box, .lesson-completion[data-complete=true] svg,
+  [data-result=right] svg, .sentence-check, .fix-good, .term > .lucide-circle-check,
+  .gym-field[data-result=correct] p, .feedback[data-verdict=right] strong {
+    animation: answer-pop var(--pop);
+  }
+  .feedback strong,.fix-good { display:inline-block }
+  :is(button,.gym-field,.gym-slot)[data-result=wrong], .feedback[data-verdict=wrong] strong,.fix-miss {
+    animation: answer-shake 220ms var(--ease-in-out-subtle);
+  }
+  .password-area:not([hidden]) {animation: unfold var(--dur-state) var(--ease-out-expo)}
+}
+@keyframes answer-pop {from {transform:scale(.84)} to {transform:scale(1)}}
+@keyframes answer-shake {
+  0%,100% {transform:translateX(0)}
+  30% {transform:translateX(-4px)}
+  70% {transform:translateX(4px)}
 }
 :is(button, a, summary, label, select, textarea, input, [role="button"]) {
   touch-action: manipulation;
@@ -2968,8 +2991,7 @@ button:enabled:active:not([data-touch], .voice-shortcut, .gym-slot button, .gym-
   grid-template-rows: 1fr;
 }
 .fold {
-  transition: grid-template-rows var(--dur-fold) var(--ease-out-expo),
-    opacity var(--dur-fold) var(--ease-out-expo);
+  transition: opacity var(--dur-fold) var(--ease-out-expo);
 }
 .fold[inert] { grid-template-rows: 0fr; opacity: 0; }
 .fold > div, .study-settings form {
@@ -2983,8 +3005,8 @@ button:enabled:active:not([data-touch], .voice-shortcut, .gym-slot button, .gym-
 .study-settings form { overflow: auto; padding: 4px; scrollbar-width: none; }
 
 @keyframes unfold {
-  from { grid-template-rows: 0fr; opacity: 0; }
-  to { grid-template-rows: 1fr; opacity: 1; }
+  from { transform: translateY(-4px); opacity: 0; }
+  to { transform: none; opacity: 1; }
 }
 .result-fold {
   animation: unfold var(--dur-fold) var(--ease-out-expo);
@@ -2998,13 +3020,6 @@ button:enabled:active:not([data-touch], .voice-shortcut, .gym-slot button, .gym-
 .topics label:has(:checked), .task:has(:checked):not([data-running="true"]) {
   background-color: var(--mastered-soft);
 }
-.lesson-completion svg path, .box svg path {
-  stroke-dasharray: 24;
-  stroke-dashoffset: 24;
-  transition: stroke-dashoffset 160ms var(--ease-in-out-subtle);
-}
-.lesson-completion[data-complete="true"] svg path,
-input:checked + .box svg path { stroke-dashoffset: 0; }
 .earned, .score-track > span {
   transform-origin: left;
   transition: transform var(--dur-progress) var(--ease-out-expo);
@@ -3017,9 +3032,17 @@ input:checked + .box svg path { stroke-dashoffset: 0; }
   animation: fill-score var(--dur-progress) var(--ease-out-expo);
 }
 @keyframes fill-score { from { transform: scaleX(0); } }
-.checklist circle[pathLength] {
-  transition: stroke-dashoffset 420ms var(--ease-out-expo);
+.study-ring { display:flex; width:26px;height:26px; }
+.study-ring i {position:relative; width:50%;overflow:hidden}
+.study-ring i::before {
+  content:""; position:absolute; width:200%; height:100%;
+  border:3.5px solid var(--state-mastered);border-radius:50%;
+  clip-path:inset(0 50% 0 0);transform:rotate(var(--second-half));
+  transition:transform 420ms var(--ease-out-expo);
 }
+.study-ring i:first-child::before {clip-path:inset(0 0 0 50%)}
+.study-ring i:last-child::before {right:0;transform:rotate(var(--first-half))}
+.study-ring {border-radius:50%;box-shadow:inset 0 0 0 3.5px var(--bg-subtle)}
 
 /* Voice session */
 .voice-shortcut svg { transition: transform var(--dur-state) var(--ease-out-expo); }
@@ -3053,7 +3076,8 @@ input:checked + .box svg path { stroke-dashoffset: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
-    transition-property: background-color, border-color, color, opacity !important;
+    transition-property: opacity !important;
+    animation: none !important;
   }
   button:enabled:active:not([data-touch], .voice-shortcut, .gym-slot button, .gym-bank button), a.save:active:not([data-touch]) {
     transform: none;
@@ -3077,11 +3101,7 @@ dialog { background-color: var(--bg-surface); }
   mix-blend-mode: normal;
 }
 .theme-ripple *:not(.theme-toggle svg) { transition-duration: 0s !important; }
-@media (prefers-reduced-motion: no-preference) {
-  .theme-transitioning, .theme-transitioning *:not(.theme-toggle svg) {
-    transition: background-color 240ms, color 240ms, border-color 240ms !important;
-  }
-}
+
 @media (prefers-reduced-motion: reduce) {
   .theme-toggle svg { transform: none !important; transition: none; }
   :root * { --tint: 0ms; }
@@ -3317,7 +3337,7 @@ dialog { overscroll-behavior: contain; }
   --glass-fill: color-mix(in srgb, var(--bg-surface) 89%, transparent);
 }
 @supports ((backdrop-filter: blur(16px)) or (-webkit-backdrop-filter: blur(16px))) {
-  dialog.panel, #voice-drawer, nav a[aria-current] {
+  dialog.panel, #voice-drawer {
     background: var(--glass-fill);
     -webkit-backdrop-filter: blur(16px) saturate(150%);
     backdrop-filter: blur(16px) saturate(150%);
@@ -3327,10 +3347,7 @@ dialog { overscroll-behavior: contain; }
     background: color-mix(in srgb,var(--accent-soft) 88%,transparent);
     box-shadow: inset 0 1px var(--glass-rim);
   }
-  dialog::backdrop {
-    -webkit-backdrop-filter: blur(16px) saturate(150%);
-    backdrop-filter: blur(16px) saturate(150%);
-  }
+
 }
 .spotlight { position:relative }
 .spotlight .spotlight-layer {
@@ -3342,16 +3359,15 @@ dialog { overscroll-behavior: contain; }
 }
 @media (hover:hover) and (prefers-reduced-motion:no-preference) {
   .spotlight .spotlight-layer {
-    background: radial-gradient(180px circle at var(--mx) var(--my), color-mix(in srgb,var(--accent-primary) 10%,transparent),transparent);
+    overflow: clip;
     transition:opacity var(--dur-state) var(--ease-out-expo);
   }
-  .spotlight-layer::after {
-    content:"";
+  .spotlight-layer > span {
     position:absolute;
-    inset:0;
-    border-radius:inherit;
-    border:1px solid var(--accent-primary);
-    mask-image:radial-gradient(125px circle at var(--mx) var(--my),black,transparent);
+    width:360px;
+    height:360px;
+    inset:-180px auto auto -180px;
+    background:radial-gradient(circle, color-mix(in srgb,var(--accent-primary) 12%,transparent),transparent 70%);
   }
   .spotlight[data-lit] > .spotlight-layer { opacity:1 }
 }
@@ -3417,7 +3433,7 @@ dialog { overscroll-behavior: contain; }
 
 /* Press transforms and shared layout are owned by Motion. */
 [data-touch] {
-  transition-property: color, background-color, border-color, opacity !important;
+  transition-property: opacity !important;
 }
 [data-touch]:active:not(:disabled) {
   box-shadow: inset 0 0 0 1px var(--glass-rim), inset 0 2px 12px rgb(255 255 255 / 14%);
@@ -3494,3 +3510,5 @@ dialog { overscroll-behavior: contain; }
   }
   #voice-drawer .drawer-body header {top:32px}
 }
+
+.speaker-pulse {position:absolute;inset:0;border:2px solid currentColor;border-radius:inherit;pointer-events:none;opacity:0}

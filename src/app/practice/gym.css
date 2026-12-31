@@ -19,9 +19,7 @@
   border-radius: 9px;
   padding: 6px 14px;
   color: var(--ink-secondary);
-  transition:
-    background-color var(--dur-fast),
-    color var(--dur-fast);
+
 }
 .gym-reset:disabled { opacity: .45; cursor: default; }
 .gym-forms + .gym-letters { justify-content: center; margin-top: 8px; }
@@ -234,7 +232,7 @@
 
 .gym-slot {
   position: relative;
-  transition: border-color var(--dur-state), background-color var(--dur-state);
+
 }
 .gym .gym-slot[data-result="correct"] {
   border-color: var(--state-mastered);
@@ -249,16 +247,3 @@
   border-radius: 50%;
   padding: 2px;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .gym-slot[data-result="wrong"] { animation: order-error 220ms var(--ease-in-out-subtle); }
-  .sentence-check path {
-    stroke-dasharray: 24;
-    animation: order-check var(--dur-state) var(--ease-out-expo);
-  }
-}
-@keyframes order-error {
-  0%, 100% { transform: translateX(0); }
-  30% { transform: translateX(-4px); }
-  70% { transform: translateX(4px); }
-}
-@keyframes order-check { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }

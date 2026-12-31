@@ -365,7 +365,7 @@ export default function GrammarDrill({
               {answered ? (
                 <div className="fold result-fold">
                   <div>
-                    <div className="feedback" data-answered="true">
+                    <div className="feedback" data-verdict={right ? "right":"wrong"} data-answered="true">
                       <p>
                         <strong>{right ? "Correct." : "Incorrect."}</strong>{" "}
                         {typed &&

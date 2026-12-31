@@ -12,7 +12,7 @@ import {
   type MistakeEntry,
 } from "@/lib/mistakes";
 import { useProgress } from "@/lib/use-progress";
-import { snappySpring, fade } from "@/lib/motion";
+import { springBouncy, fade } from "@/lib/motion";
 import { matches } from "./GymControls";
 import Speaker from "./Speaker";
 
@@ -215,7 +215,7 @@ export default function MistakeNotebook({
                 scale: reduce ? 1 : 0.98,
                 pointerEvents: "none",
               }}
-              transition={{ ...snappySpring, opacity: fade }}
+              transition={{ ...springBouncy, opacity: fade }}
             >
               <div className="fix-line">
                 <strong>

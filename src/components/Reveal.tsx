@@ -1,6 +1,6 @@
 import { AnimatePresence, useReducedMotion } from "motion/react";
 import * as motion from "motion/react-m";
-import { gentleSpring, fade } from "@/lib/motion";
+import { springSheet, fade } from "@/lib/motion";
 import type { ReactNode } from "react";
 
 export default function Reveal({
@@ -12,15 +12,15 @@ export default function Reveal({
 }) {
   const reduce = useReducedMotion();
   return (
-    <AnimatePresence initial={false}>
+    <AnimatePresence initial={false} mode="popLayout">
       {open && (
         <motion.div
           className="spring-reveal"
-          initial={{ height: 0, opacity: 0 }}
-          animate={{ height: "auto", opacity: 1 }}
-          exit={{ height: 0, opacity: 0 }}
+          initial={{ y: reduce ? 0 : -4, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          exit={{ opacity: 0 }}
           transition={{
-            height: reduce ? { duration: 0 } : gentleSpring,
+            ...springSheet,
             opacity: fade,
           }}
         >

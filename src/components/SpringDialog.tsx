@@ -12,7 +12,7 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
-import { gentleSpring, fade } from "@/lib/motion";
+import { springSheet, fade } from "@/lib/motion";
 
 const mobile = "(max-width: 767px)";
 function watchViewport(change: () => void) {
@@ -72,7 +72,7 @@ export default function SpringDialog({
         // Track the finger through the dismiss threshold, then resist overscroll.
         if (!reduce && info.offset.y > 0)
           offset.set(
-            Math.min(110, info.offset.y) +
+            reduce ? 0 : Math.min(110, info.offset.y) +
               Math.max(0, info.offset.y - 110) * 0.45,
           );
       }}
@@ -83,7 +83,7 @@ export default function SpringDialog({
       initial={{ opacity: 0, ...(reduce ? {} : rest) }}
       animate={{ opacity: 1, ...(reduce ? {} : shown) }}
       exit={{ opacity: 0, ...(reduce ? {} : rest) }}
-      transition={{ ...gentleSpring, opacity: fade }}
+      transition={{ ...springSheet, opacity: fade }}
       onKeyDown={(e) => e.stopPropagation()}
       onCancel={(e) => {
         e.preventDefault();

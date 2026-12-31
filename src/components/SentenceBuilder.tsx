@@ -2,7 +2,7 @@ import TouchButton from "@/components/TouchButton";
 import { type RecordDrill } from "@/lib/mistakes";
 import { LayoutGroup } from "motion/react";
 import * as motion from "motion/react-m";
-import { touchMotion } from "@/lib/motion";
+import { popMotion } from "@/lib/motion";
 import { LevelSelect } from "./SegmentedControl";
 import { Check } from "lucide-react";
 import { useState } from "react";
@@ -50,7 +50,7 @@ export default function SentenceBuilder({
       <motion.button
         layout
         layoutId={"chip-" + i}
-        {...touchMotion}
+        {...popMotion}
         type="button"
         lang="de"
         key={i}

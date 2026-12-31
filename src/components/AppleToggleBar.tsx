@@ -3,7 +3,7 @@
 import {
   animate,
   LayoutGroup,
-  useMotionTemplate,
+  type MotionValue,
   useMotionValue,
   useMotionValueEvent,
   useReducedMotion,
@@ -11,23 +11,30 @@ import {
 } from "motion/react";
 import * as m from "motion/react-m";
 import {
+  createContext,
+  useContext,
   useId,
   useRef,
   type ReactNode,
   type PointerEvent,
   type Ref,
 } from "react";
-import { glassSpring } from "@/lib/motion";
+import { springBouncy, trackingSpring } from "@/lib/motion";
 
+const LensMotion = createContext<{
+  x: MotionValue<number>;
+  scaleX: MotionValue<number>;
+} | null>(null);
 export function GlassLens() {
+  const drag = useContext(LensMotion);
   return (
     <m.span
       aria-hidden
       className="glass-lens"
       layoutId="selection"
-      transition={glassSpring}
+      transition={springBouncy}
     >
-      <span />
+      <m.span style={drag ?? undefined} />
     </m.span>
   );
 }
@@ -66,31 +73,27 @@ export default function AppleToggleBar({
   const track = useRef<HTMLElement | null>(null);
   const x = useMotionValue(0),
     y = useMotionValue(0);
-  const sx = useSpring(x, glassSpring),
-    sy = useSpring(y, glassSpring);
+  const sx = useSpring(x, trackingSpring),
+    sy = useSpring(y, trackingSpring);
   const shift = useMotionValue(0),
-    stretch = useSpring(1, glassSpring);
-  const sheen = useMotionTemplate`radial-gradient(115px circle at ${sx}px ${sy}px,var(--glint),transparent)`;
-  const travel = useMotionTemplate`${shift}px`;
+    stretch = useSpring(1, springBouncy);
+  const centers = useRef<
+    { item: HTMLElement; center: number; radius: number }[]
+  >([]);
   useMotionValueEvent(sx, "change", (value) => {
     const el = track.current;
     if (!el || reduced || !el.hasAttribute("data-lit")) return;
-    for (const item of items(el)) {
-      const distance = Math.abs(value - item.offsetLeft - item.offsetWidth / 2);
-      item.style.setProperty(
-        "--near",
-        String(
-          Math.max(0, 1 - distance / Math.max(84, item.offsetWidth * 1.65)) **
-            2,
-        ),
-      );
+    for (const { item, center, radius } of centers.current) {
+      const near = Math.max(0, 1 - Math.abs(value - center) / radius) ** 2;
+      item.style.setProperty("--near", String(near));
     }
   });
   function reset(el: HTMLElement) {
     pointer.current = null;
     el.removeAttribute("data-lit");
-    for (const item of items(el)) item.style.removeProperty("--near");
-    if (shift.get()) animate(shift, 0, glassSpring);
+    for (const { item } of centers.current) item.style.removeProperty("--near");
+    centers.current = [];
+    if (shift.get()) animate(shift, 0, springBouncy);
     stretch.set(1);
   }
   function move(e: PointerEvent<HTMLElement>) {
@@ -102,7 +105,14 @@ export default function AppleToggleBar({
     const pos = e.clientX - rect.left - el.clientLeft + el.scrollLeft;
     if (!reduced) {
       track.current = el;
-      el.setAttribute("data-lit", "");
+      if (!el.hasAttribute("data-lit")) {
+        centers.current = items(el).map((item) => ({
+          item,
+          center: item.offsetLeft + item.offsetWidth / 2,
+          radius: Math.max(84, item.offsetWidth * 1.65),
+        }));
+        el.setAttribute("data-lit", "");
+      }
       x.set(pos);
       y.set(e.clientY - rect.top);
     }
@@ -129,13 +139,6 @@ export default function AppleToggleBar({
         className={className + " apple-bar"}
         aria-label={label}
         role={dock ? undefined : tabs ? "tablist" : "group"}
-        style={
-          {
-            "--sheen": sheen,
-            "--travel": travel,
-            "--stretch": stretch,
-          } as import("motion/react").MotionStyle
-        }
         onPointerDown={(e) => {
           suppress.current = false;
           if (
@@ -202,7 +205,12 @@ export default function AppleToggleBar({
           if (!dock) next.click();
         }}
       >
-        {children}
+        <span className="glass-glint" aria-hidden>
+          <m.span style={{ x: sx, y: sy }} />
+        </span>
+        <LensMotion.Provider value={{ x: shift, scaleX: stretch }}>
+          {children}
+        </LensMotion.Provider>
       </Tag>
     </LayoutGroup>
   );

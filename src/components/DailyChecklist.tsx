@@ -47,6 +47,7 @@ export default function DailyChecklist({
     0,
   );
   const total = tasks.reduce((sum, t) => sum + t.minutes, 0);
+  const sweep = total ? 360 * minutes / total : 0;
   return (
     <section className="panel checklist">
       <div className="flex items-center justify-between">
@@ -58,26 +59,10 @@ export default function DailyChecklist({
           <span>
             <b className="text-accent"><AnimatedNumber value={minutes} /></b> / {total} min
           </span>
-          <svg
-            width="26"
-            height="26"
-            viewBox="0 0 28 28"
-            fill="none"
-            strokeWidth="3.5"
-            aria-hidden
-          >
-            <circle cx="14" cy="14" r="11" stroke="var(--bg-subtle)" />
-            <circle
-              cx="14"
-              cy="14"
-              r="11"
-              stroke="var(--state-mastered)"
-              pathLength="100"
-              strokeDasharray="100"
-              strokeDashoffset={100 - (total > 0 ? (minutes / total) * 100 : 0)}
-              transform="rotate(-90 14 14)"
-            />
-          </svg>
+          <span className="study-ring" aria-hidden style={{
+            "--first-half": Math.min(180, sweep)+"deg",
+            "--second-half": Math.max(0, sweep-180)+"deg",
+          } as React.CSSProperties}><i/><i/></span>
         </div>
       </div>
       {tasks.map(({ id, title, minutes }) => {

@@ -23,7 +23,7 @@ export default function CourseIndex({ lessons }: { lessons: typeof course }) {
   const done = stage.filter((l) => ids.includes(l.id)).length;
   return (
     <>
-      <header className="flex flex-wrap items-baseline justify-between gap-2">
+      <header className="flex flex-wrap items-center justify-between gap-2">
         <h1>Learn German</h1>
         <div className="overall-course">
           <p className="text-sm text-secondary" aria-live="polite">
@@ -56,7 +56,7 @@ export default function CourseIndex({ lessons }: { lessons: typeof course }) {
       </div>
       <section role="tabpanel" id="stage-lessons" aria-labelledby={"level-" + levels[index]}>
         <div className="course-progress">
-          <div className="flex flex-wrap justify-between items-baseline gap-2">
+          <div className="flex flex-wrap justify-between items-center gap-2">
             <h2>{levels[index]} {stageNames[index]}</h2>
             <span><span className="num">{done} / {stage.length}</span> completed</span>
           </div>

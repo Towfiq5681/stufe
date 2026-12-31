@@ -1,3 +1,12 @@
+import { spring } from "motion";
+import { springBouncy, springPop } from "@/lib/motion";
+
+// Sample the same physics at build time for native controls and list rows.
+const timings = {
+  "--bounce": spring({ ...springBouncy, keyframes: [0, 1] }).toString(),
+  "--pop": spring({ ...springPop, keyframes: [0, 1] }).toString(),
+} as React.CSSProperties;
+
 import OfflineSupport from "@/components/OfflineSupport";
 import { themeInit } from "@/lib/theme";
 import type { Metadata, Viewport } from "next";
@@ -31,7 +40,7 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInit }} />
       </head>
-      <body>
+      <body style={timings}>
         <OfflineSupport>
           <AppShell>{children}</AppShell>
         </OfflineSupport>

@@ -19,20 +19,26 @@ nav.apple-bar[aria-label="Study"] {
   background: var(--glass-track);
   border: 1px solid color-mix(in srgb, var(--border-subtle) 74%, transparent);
   box-shadow: inset 0 1px var(--glass-rim);
-  -webkit-backdrop-filter: blur(24px) saturate(155%);
-  backdrop-filter: blur(24px) saturate(155%);
+
 }
-.apple-bar::before {
+.apple-bar > .glass-glint {
   content: "";
   position: absolute;
   inset: 0;
   pointer-events: none;
   border-radius: inherit;
-  background: var(--sheen);
+  overflow: clip;
   opacity: 0;
   transition: opacity var(--dur-state);
 }
-.apple-bar[data-lit]::before {
+.glass-glint > span {
+  position:absolute;
+  width:230px;
+  height:230px;
+  inset:-115px auto auto -115px;
+  background:radial-gradient(circle,var(--glint),transparent 70%);
+}
+.apple-bar[data-lit] > .glass-glint {
   opacity: 1;
 }
 .apple-bar > :is(button, a) {
@@ -65,8 +71,7 @@ nav.apple-bar[aria-label="Study"] {
     inset 0 1px var(--glass-rim),
     inset 0 0 0 1px var(--glint),
     var(--lens-shadow);
-  translate: var(--travel, 0px) 0;
-  scale: var(--stretch, 1) 1;
+
 }
 .apple-bar
   > :is([aria-current="page"], [aria-pressed="true"], [aria-selected="true"]) {
@@ -115,11 +120,11 @@ nav.apple-bar[aria-label="Study"] {
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .apple-bar .glass-content {
-    transform: translateY(calc(-1.5px * var(--near, 0)))
+    transform: translateY(calc(-2px * var(--near, 0)))
       scale(calc(1 + 0.045 * var(--near, 0)));
   }
   .apple-bar:not([data-lit]) .glass-content {
-    transition: transform var(--dur-state) var(--ease-out-expo);
+    transition: transform var(--bounce);
   }
 }
 @media (min-width: 768px) {
@@ -154,6 +159,8 @@ nav.apple-bar[aria-label="Study"] {
 @media (max-width: 767px) {
   nav.apple-bar[aria-label="Study"] {
     position: fixed;
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
+    backdrop-filter: blur(22px) saturate(180%);
     box-shadow:
       inset 0 1px var(--glass-rim),
       0 6px 24px var(--drawer-shadow);
@@ -236,10 +243,9 @@ nav.apple-bar[aria-label="Study"] {
 }
 @media (prefers-reduced-motion: reduce) {
   .apple-bar .glass-lens > span {
-    translate: none;
-    scale: none;
+    transform: none !important;
   }
-  .apple-bar::before {
+  .apple-bar > .glass-glint {
     display: none;
   }
 }
