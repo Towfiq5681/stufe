@@ -53,6 +53,25 @@ function cancel() {
   clearTimeout(pending);
   request?.abort();
 }
+async function flushName(id: string) {
+  if (!supabase) return;
+  const key = currentKey() + ".pendingName";
+  let name: string | null;
+  try {
+    name = localStorage.getItem(key);
+  } catch {
+    return;
+  }
+  if (!name?.trim() || name.length > 60) return;
+  const { data } = await supabase.auth.getSession();
+  if (account !== id || data.session?.user.id !== id) return;
+  const { error } = await supabase.auth.updateUser({
+    data: { display_name: name },
+  });
+  if (error) throw error;
+  if (localStorage.getItem(key) === name) localStorage.removeItem(key);
+}
+
 export async function syncNow() {
   cancel();
   const id = account;
@@ -89,6 +108,15 @@ export async function syncNow() {
         /* The cloud save already succeeded. */
       }
     }
+    try {
+      await flushName(id);
+    } catch {
+      if (account === id)
+        publish({
+          notice:
+            "Display name saved locally. Sync again to update your account.",
+        });
+    }
   } catch {
     if (!stale()) publish({ syncState: "error" });
   }
@@ -96,6 +124,7 @@ export async function syncNow() {
 function debounce() {
   if (!account) return;
   cancel();
+  if (!navigator.onLine) return publish({ syncState: "local" });
   publish({ syncState: "syncing" });
   pending = setTimeout(syncNow, 800);
 }
@@ -141,22 +170,30 @@ export function startProgress() {
   function session(id?: string, email?: string, displayName = "") {
     cancel();
     account = id;
-    const notice = selectCache(id);
+    let notice = selectCache(id);
+    let unsaved = false;
+    const progress = loadProgress(localDate(), (message) => {
+      notice = message;
+      unsaved = true;
+    });
     let lastSync = null;
     try {
       lastSync =
         Number(localStorage.getItem(currentKey() + ".lastSync")) || null;
     } catch {}
     publish({
-      state: { today: localDate(), progress: loadProgress() },
-      unsaved: false,
+      state: { today: localDate(), progress },
+      unsaved,
       userEmail: email ?? null,
       displayName,
       lastSync,
       notice: notice ?? "",
       syncState: id ? "syncing" : "local",
     });
-    if (id) pending = setTimeout(syncNow, 0);
+    if (id) {
+      clearTimeout(pending);
+      pending = setTimeout(syncNow, 0);
+    }
   }
   let initialized = false;
   const auth = supabase?.auth.onAuthStateChange((_event, s) => {

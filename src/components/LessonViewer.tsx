@@ -78,10 +78,10 @@ function AlphabetBoard({ letters }: { letters: NonNullable<Lesson["sections"][nu
       </p>
       <div className="alphabet-grid" role="group" aria-label="German alphabet">
         {letters.map(([letter, name, spokenText]) => (
-          <TouchButton pop type="button" key={letter} aria-label={`Hear German letter ${letter} (${name})`}
+          <TouchButton pop type="button" key={letter} aria-label={`Hear German letter ${letter} ${name}`}
             data-special={"ÄÖÜß".includes(letter)} data-playing={active?.letter === letter} onClick={() => play(letter, spokenText)}>
             {active?.letter === letter && <span className="sound-ring" aria-hidden key={active.turn} />}
-            <strong lang="de">{letter}</strong>
+            <strong lang="de">{letter}</strong>{" "}
             <small lang="de">{name}</small>
           </TouchButton>
         ))}

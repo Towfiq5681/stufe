@@ -33,7 +33,9 @@ export function selectCache(userId?: string) {
         return;
       }
       if (hasHistory(account)) {
-        const guestWins = local.updatedAt > account.updatedAt;
+        const guestWins = local.restoredAt !== account.restoredAt
+          ? (local.restoredAt ?? epoch) > (account.restoredAt ?? epoch)
+          : local.updatedAt > account.updatedAt;
         localStorage.setItem(key + ".backup", guestWins ? stored : guest);
         if (!guestWins) {
           localStorage.removeItem(guestKey);
@@ -95,6 +97,7 @@ function validDate(value: unknown): value is string {
 function validTimestamp(value: unknown) {
   return (
     typeof value === "string" &&
+    /^\d{4}-/.test(value) &&
     Number.isFinite(Date.parse(value)) &&
     new Date(value).toISOString() === value
   );
@@ -400,7 +403,7 @@ export function saveProgress(progress: UserProgress) {
     return false;
   }
 }
-export function loadProgress(today = localDate()): UserProgress {
+export function loadProgress(today = localDate(), warn?: (message: string) => void): UserProgress {
   const seed: UserProgress = {
     version: 3,
     updatedAt: epoch,
@@ -426,11 +429,19 @@ export function loadProgress(today = localDate()): UserProgress {
       const json = window.localStorage.getItem(key);
       if (json !== null) {
         const { progress, migrated } = parse(json);
-        if (migrated) saveProgress(progress);
+        if (migrated && !saveProgress(progress)) warn?.("Could not store migrated progress. Export a backup before leaving.");
         return progress;
       }
-      saveProgress(seed);
+      if (!saveProgress(seed)) warn?.("Storage unavailable. Export a backup before leaving.");
     } catch {
+      // Keep a damaged snapshot recoverable before a new edit replaces it.
+      try {
+        const raw = window.localStorage.getItem(key);
+        if (raw !== null) window.localStorage.setItem(key + ".damaged", raw);
+        warn?.("Couldn’t read saved progress. A copy was kept on this device. Restore a valid backup in Settings.");
+      } catch {
+        warn?.("Device storage unavailable. Export a backup before leaving.");
+      }
       return seed;
     }
   }

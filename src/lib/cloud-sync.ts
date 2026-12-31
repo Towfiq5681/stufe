@@ -1,4 +1,4 @@
-import {mergeMistakes} from "./mistakes";
+import { mergeMistakes } from "./mistakes";
 import { supabase } from "./supabase";
 import { currentKey, epoch, hasHistory, parse } from "./storage";
 import type { UserProgress } from "@/types/learning";
@@ -38,10 +38,12 @@ export function sameProgress(a: UserProgress, b: UserProgress) {
 export function mergeStudyHistory(base: UserProgress, other: UserProgress) {
   // A restore starts a new history. Never union discarded entries back into it.
   if (base.restoredAt !== other.restoredAt)
-    return (base.restoredAt ?? epoch) > (other.restoredAt ?? epoch) ? base : other;
+    return (base.restoredAt ?? epoch) > (other.restoredAt ?? epoch)
+      ? base
+      : other;
   const drafts = { ...base.outputDrafts };
-  const mistakes=mergeMistakes(base.mistakes,other.mistakes);
-  let changed = mistakes!==base.mistakes;
+  const mistakes = mergeMistakes(base.mistakes, other.mistakes);
+  let changed = mistakes !== base.mistakes;
   for (const [id, draft] of Object.entries(other.outputDrafts)) {
     if (!drafts[id] || draft.updatedAt > drafts[id].updatedAt) {
       drafts[id] = draft;
@@ -105,7 +107,8 @@ export async function reconcile(
   userId: string,
   local: UserProgress,
   signal: AbortSignal,
-) {
+  retry = true,
+): Promise<{ progress: UserProgress; notice: string }> {
   if (!supabase) throw Error("Cloud unavailable");
   const key = currentKey();
   const { data, error } = await supabase
@@ -122,13 +125,19 @@ export async function reconcile(
     const remote = parse(JSON.stringify(data.payload)).progress;
     remote.updatedAt = new Date(data.updated_at).toISOString();
 
-    const remoteWins = local.restoredAt !== remote.restoredAt
-      ? (remote.restoredAt ?? epoch) > (local.restoredAt ?? epoch)
-      : !hasHistory(local) || remote.updatedAt > local.updatedAt;
+    const remoteWins =
+      local.restoredAt !== remote.restoredAt
+        ? (remote.restoredAt ?? epoch) > (local.restoredAt ?? epoch)
+        : !hasHistory(local) || remote.updatedAt > local.updatedAt;
     if (sameProgress(local, remote))
       return { progress: remoteWins ? remote : local, notice };
     if (hasHistory(local) && hasHistory(remote)) {
-      const last = localStorage.getItem(key + ".synced");
+      let last: string | null = null;
+      try {
+        last = localStorage.getItem(key + ".synced");
+      } catch {
+        /* Storage denied. */
+      }
       if (last !== remote.updatedAt && last !== local.updatedAt) {
         try {
           localStorage.setItem(
@@ -155,14 +164,21 @@ export async function reconcile(
   if (progress.updatedAt === epoch)
     progress = { ...progress, updatedAt: nextStamp(epoch) };
   signal.throwIfAborted();
-  const result = await supabase
-    .from("user_progress")
-    .upsert(
-      { user_id: userId, payload: progress, updated_at: progress.updatedAt },
-      { onConflict: "user_id" },
-    )
-    .abortSignal(signal);
+  // Compare-and-swap: a restore or another device may have written after SELECT.
+  const table = supabase.from("user_progress");
+  const row = { payload: progress, updated_at: progress.updatedAt };
+  const write = data
+    ? table.update(row).eq("user_id", userId).eq("updated_at", data.updated_at)
+    : table.insert({ user_id: userId, ...row });
+  const result = await write
+    .select("updated_at")
+    .abortSignal(signal)
+    .maybeSingle();
   signal.throwIfAborted();
-  if (result.error) throw result.error;
+  if (result.error && result.error.code !== "23505") throw result.error;
+  if (!result.data) {
+    if (retry) return reconcile(userId, local, signal, false);
+    throw Error("Progress changed on another device. Sync again.");
+  }
   return { progress, notice };
 }

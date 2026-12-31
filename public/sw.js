@@ -1,5 +1,5 @@
-const CACHE = "stufe-v2-shell-3";
-const CORE = ["/", "/learn", "/roadmap", "/review", "/practice", "/profile"];
+const CACHE = "stufe-v2-shell-4";
+const CORE = ["/", "/learn", "/roadmap", "/review", "/practice", "/profile", "/login"];
 const shell = (path) => CORE.includes(path) || path.startsWith("/learn/");
 const asset = (path) =>
   path.startsWith("/_next/static/") ||
@@ -115,7 +115,8 @@ self.addEventListener("fetch", (event) => {
   if (
     request.method !== "GET" ||
     url.origin !== location.origin ||
-    /^\/(?:api|auth|login)(?:\/|$)/.test(url.pathname) ||
+    /^\/(?:api|auth)(?:\/|$)/.test(url.pathname) ||
+    (url.pathname === "/login" && !!url.search) ||
     request.headers.has("authorization") ||
     request.headers.has("range") ||
     request.headers.has("rsc") ||

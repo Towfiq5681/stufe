@@ -339,12 +339,10 @@ function Auth() {
                 <div className="password-area" hidden={!create}>
                   {create && <p>We’ll email you a confirmation link.</p>}
                 </div>
-                {(!online || error) && (
+                {online && error && (
                   <div role="alert">
                     <CircleAlert size={18} />
-                    {!online
-                      ? "You’re offline. Reconnect to use your account."
-                      : error}
+                    {error}
                   </div>
                 )}
                 {note && (
@@ -358,14 +356,16 @@ function Auth() {
                   disabled={busy || !online || !state}
                 >
                   {busy && <LoaderCircle className="spin" size={18} />}
-                  {busy
-                    ? "Please wait…"
-                    : recovery
-                      ? "Save password"
-                      : reset
-                        ? "Send reset link"
-                        : mode}
-                  {!busy && <ArrowRight size={17} />}
+                  {!online
+                    ? "Offline · Reconnect to continue"
+                    : busy
+                      ? "Please wait…"
+                      : recovery
+                        ? "Save password"
+                        : reset
+                          ? "Send reset link"
+                          : mode}
+                  {online && !busy && <ArrowRight size={17} />}
                 </TouchButton>
                 {reset && (
                   <button

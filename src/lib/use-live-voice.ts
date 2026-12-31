@@ -223,7 +223,7 @@ export function useLiveVoice(active: boolean) {
             null;
         socket.close();
       }
-      if (context && context.state !== "closed") void context.close();
+      if (context && context.state !== "closed") void context.close().catch(() => {});
       const duration = started ? Date.now() - started : 0;
       setElapsed(duration);
       clearTimeout(replyTimer);
@@ -417,6 +417,7 @@ export function useLiveVoice(active: boolean) {
         );
       });
       if (ended) {
+        if ("port" in capture) capture.port.close();
         capture.disconnect();
         return;
       }

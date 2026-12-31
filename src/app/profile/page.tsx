@@ -76,9 +76,8 @@ function Hub({
   } = useProgress();
   const { language, setLanguage, auto, setAuto } = useVoiceSession();
   const online = useOnline();
-  const [name, setName] = useState(
-    () => preference("pendingName") || displayName || preference("name"),
-  );
+  const [localName, setName] = useState(() => preference("name"));
+  const name = preference("pendingName") || displayName || localName;
   const [draft, edit] = useState<string | null>(null);
   const [notice, say] = useState("");
   const [busy, working] = useState(false);
@@ -101,8 +100,8 @@ function Hub({
   const stats = studyStats(progress);
   const status = !online
     ? unsaved
-      ? "Offline · Storage unavailable"
-      : "Offline — saved locally"
+      ? "Storage unavailable"
+      : "Offline · Saved"
     : userEmail
       ? syncLabels[syncState]
       : "Local mode";
@@ -134,7 +133,7 @@ function Hub({
     edit(null);
     say(
       userEmail && !remote
-        ? "Saved on this device only. Save again when connected to update your account."
+        ? "Saved locally. Your name will update on the next sync."
         : "Display name saved.",
     );
   }

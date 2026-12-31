@@ -1,3 +1,4 @@
+import { readBody } from "../../read-body";
 import { findMission } from "@/data/voice-missions";
 import { weakSpots, focusInstruction } from "@/lib/coaching";
 import { GoogleGenAI, Modality } from "@google/genai";
@@ -69,8 +70,7 @@ export async function POST(request: Request) {
     return error(503, "Live voice is not configured on this server.");
   let selection;
   try {
-    if (Number(request.headers.get("content-length")) > 4096) throw Error();
-    selection = input.parse(await request.json());
+    selection = input.parse(JSON.parse(await readBody(request, 4096)));
   } catch {
     return error(400, "Choose a valid level and voice scenario.");
   }

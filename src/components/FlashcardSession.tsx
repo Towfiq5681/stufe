@@ -132,7 +132,7 @@ export default function FlashcardSession({
     if (card) setRevealed(back ? "" : card.id);
   }
   function rate(rating: ReviewRating) {
-    if (!back || !schedule || !progress) return;
+    if (!active || !back || !schedule || !progress || rated.current) return;
     update((current, stamp) => ({
       ...current,
       mistakes:
@@ -202,7 +202,7 @@ export default function FlashcardSession({
       return;
     if (card && e.key.toLowerCase() === "s" && canSpeak()) {
       e.preventDefault();
-      if (!e.repeat) speakGerman(spokenTerm(card));
+      if (!e.repeat) speakGerman(test && !back ? card.german : spokenTerm(card));
       return;
     }
     if (e.key === " " || e.key === "Enter") {
@@ -268,6 +268,7 @@ export default function FlashcardSession({
               checked={test}
               onChange={(e) => {
                 setTest(e.target.checked);
+                if (card?.gender) setRevealed("");
               }}
             />
             Test gender
@@ -334,7 +335,7 @@ export default function FlashcardSession({
                         )}
                         {card.german}
                         <Speaker
-                          text={spokenTerm(card)}
+                          text={test && !answerSide ? card.german : spokenTerm(card)}
                           label="Play German term (S)"
                         />
                       </h2>

@@ -285,8 +285,11 @@
     flex-basis: calc(100% - 80px);
   }
   .cloud-state {
+    flex: 1 1 140px;
     margin-right: auto;
   }
+  .cloud-state:has(small) { min-height: 76px; align-content: start; }
+  .cloud-state span { padding: 7px 9px; font-size: 12px; }
   .snapshot {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     row-gap: 19px;

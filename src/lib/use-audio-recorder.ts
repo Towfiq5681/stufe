@@ -69,8 +69,11 @@ export function useAudioRecorder(
     clearTimeout(timer.current);
     setElapsed(Math.min(limitMs, Date.now() - started.current));
     setPhase("encoding");
-    if (device.state !== "inactive") device.stop();
-    release(device.stream);
+    try {
+      if (device.state !== "inactive") device.stop();
+    } finally {
+      release(device.stream);
+    }
   }, [limitMs]);
   function cancelOpening() {
     if (!opening.current) return;
@@ -86,7 +89,7 @@ export function useAudioRecorder(
         stop();
       }
     };
-    const leave = () => stop();
+    const leave = () => { cancelOpening(); stop(); };
     document.addEventListener("visibilitychange", hide);
     window.addEventListener("pagehide", leave);
     return () => {

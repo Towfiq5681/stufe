@@ -1,3 +1,4 @@
+import { readBody } from "../read-body";
 import { findMission } from "@/data/voice-missions";
 import { focusInstruction } from "@/lib/coaching";
 import { generatedPassage, passageSchema, ranges } from "@/lib/passage";
@@ -38,24 +39,6 @@ function limited(id: string) {
 }
 function error(status: number, message: string) {
   return Response.json({ error: message }, { status });
-}
-
-// Bound the body even when there is no Content-Length header.
-async function readBody(request: Request) {
-  const reader = request.body?.getReader();
-  if (!reader) return "";
-  if (Number(request.headers.get("content-length")) > 2_560_000) throw Error();
-  const decoder = new TextDecoder("utf-8", { fatal: true });
-  let body = "";
-  while (true) {
-    const { value, done } = await reader.read();
-    body += decoder.decode(value, { stream: !done });
-    if (body.length > 2_520_000) {
-      void reader.cancel();
-      throw Error();
-    }
-    if (done) return body;
-  }
 }
 
 const base =
@@ -125,7 +108,7 @@ export async function POST(request: Request) {
   if (!key) return error(503, "AI tutor is not configured on this server.");
   let body: string;
   try {
-    body = await readBody(request);
+    body = await readBody(request, 2_560_000, 2_520_000);
   } catch {
     return error(400, "Request too large. Try a shorter message or recording.");
   }
@@ -266,7 +249,7 @@ export async function POST(request: Request) {
   const responseJsonSchema = z.toJSONSchema(schema, { target: "draft-7" });
   delete responseJsonSchema.$schema;
   try {
-    const signal = AbortSignal.timeout(45000);
+    const signal = AbortSignal.any([request.signal, AbortSignal.timeout(45000)]);
     const result = await fetch(endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": key },

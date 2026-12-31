@@ -29,7 +29,7 @@ export function scheduleCard(
       (schedule.easeFactor + 0.1 - miss * (0.08 + miss * 0.02)).toFixed(2),
     ),
   );
-  const repetitions = rating === 1 ? 0 : schedule.repetitions + 1;
+  const repetitions = rating === 1 ? 0 : Math.min(Number.MAX_SAFE_INTEGER, schedule.repetitions + 1);
   let intervalDays = 1;
   if (rating === 2)
     intervalDays =
@@ -52,6 +52,8 @@ export function scheduleCard(
         : repetitions === 2
           ? 8
           : Math.max(2, Math.round(schedule.intervalDays * easeFactor * 1.3));
+  // Repeated Review Ahead sessions can otherwise exceed the ISO date range.
+  intervalDays = Math.min(36500, Math.max(1, intervalDays));
   const next = new Date(today + "T00:00:00Z");
   next.setUTCDate(next.getUTCDate() + intervalDays);
   return {

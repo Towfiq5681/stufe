@@ -30,6 +30,12 @@ function initial(): boolean | null {
 
 export default function OfflineSupport({ children }: { children: ReactNode }) {
   const path = usePathname();
+  useEffect(
+    () => () => {
+      window.speechSynthesis?.cancel();
+    },
+    [path],
+  );
   const connected = useSyncExternalStore(subscribe, online, initial);
 
   useEffect(() => {
@@ -61,14 +67,22 @@ export function StudyLink(props: ComponentProps<"a"> & { href: string }) {
   return <NextLink {...props} prefetch={online === null ? false : undefined} />;
 }
 
-export function useOnline() {return useContext(Network) !== false;}
+export function useOnline() {
+  return useContext(Network) !== false;
+}
 export function OfflineStatus() {
   const connected = useContext(Network);
   const { unsaved } = useProgress();
   return connected !== false ? null : (
     <div role="status" className="offline-status">
       <WifiOff size={15} aria-hidden />
-      Offline · {unsaved ? "Storage unavailable" : "Progress saved locally"}
+      <span>
+        Offline
+        <span className="max-md:sr-only">
+          {" "}
+          · {unsaved ? "Storage unavailable" : "Progress saved locally"}
+        </span>
+      </span>
     </div>
   );
 }

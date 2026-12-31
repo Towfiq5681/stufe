@@ -18,8 +18,6 @@ import {
   Map,
   Layers,
   PenLine,
-  ArrowLeft,
-  LockKeyhole,
 } from "lucide-react";
 const routes = [
   ["/", "Today", CalendarDays],
@@ -75,6 +73,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                 </Link>
               ))}
             </AppleToggleBar>
+            <OfflineStatus />
             <Link
               className="account-link"
               aria-label={
@@ -102,7 +101,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                 )}
               </div>
             </Link>
-            <OfflineStatus />
           </aside>
           <main className="md:ml-[240px]">
             <div className="workspace mx-auto">
@@ -121,31 +119,5 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         </VoiceSession>
       </LazyMotion>
     </MotionConfig>
-  );
-}
-export function Placeholder({
-  title,
-  phase,
-  description,
-}: {
-  title: string;
-  phase: number;
-  description: string;
-}) {
-  return (
-    <section className="panel p-8">
-      <LockKeyhole className="text-accent mb-5" />
-      <h1>{title}</h1>
-      <p className="my-5 text-secondary">
-        {description} unlocks in Phase {phase}.
-      </p>
-      <Link
-        className="inline-flex items-center gap-2 text-accent font-bold"
-        href="/"
-      >
-        <ArrowLeft size={18} />
-        Back to Today
-      </Link>
-    </section>
   );
 }

@@ -1432,7 +1432,14 @@ kbd {
   background: var(--accent-primary);
 }
 .sync-notice {
-  background: var(--bg-subtle);
+  position: fixed;
+  bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  left: 14px;
+  z-index: 35;
+  width: min(440px, calc(100vw - 102px));
+  border-radius: 14px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
   font-size: 14px;
   padding: 14px;
   margin-bottom: 18px;
@@ -3270,9 +3277,10 @@ dialog { overscroll-behavior: contain; }
   margin-top: 12px;
 }
 .offline-status svg { flex: none; }
+@media (min-width:768px) { .offline-status { order: 2; } }
 @media (max-width: 767px) {
-  aside:has(.offline-status) { flex-wrap: wrap; }
-  .offline-status { order: 10; flex-basis: 100%; justify-content: center; }
+  .offline-status { margin: 0 0 0 auto; padding: 5px 7px; }
+  .sync-notice { flex-direction: column; gap: 4px; align-items: start; margin: 0; }
 }
 
 /* Portability actions share the same compact touch target in both themes. */
